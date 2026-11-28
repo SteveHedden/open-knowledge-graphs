@@ -121,6 +121,48 @@ class PageMembershipBaselineTests(unittest.TestCase):
             (self.candidate / "data/page_qids.json").read_text(encoding="utf-8")
         )
 
+    def test_verified_repository_or_documentation_generates_page_without_homepage(self):
+        for field, value in (("sourceRepo", "https://github.com/example/ontology"),
+                             ("documentation", ["https://example.test/docs"])):
+            with self.subTest(field=field):
+                record = item("Q1", "no-homepage", "")
+                del record["homepage"]
+                record[field] = value
+                url = value[0] if isinstance(value, list) else value
+                self.write_candidate([record])
+                self.run_generator(good_urls=[url])
+                self.assertEqual(self.page_registry()["resource"], {"Q1": "no-homepage"})
+                rendered = (self.candidate / "site/resource/no-homepage/index.html").read_text()
+                self.assertIn(url, rendered)
+                self.assertNotIn('data-link-type="homepage"', rendered)
+                self.assertNotIn("homepage", record)
+
+    def test_unverified_fallback_does_not_generate_page(self):
+        record = item("Q1", "unverified", "")
+        record["sourceRepo"] = "https://example.test/repository"
+        self.write_candidate([record])
+        self.run_generator()
+        self.assertEqual(self.page_registry()["resource"], {})
+
+    def test_changed_fallback_requires_reverification(self):
+        record = item("Q1", "repository", "")
+        record["sourceRepo"] = "https://example.test/old"
+        self.write_baseline([record], {"Q1": "repository"})
+        membership = generate_pages.load_verified_page_membership(self.baseline)
+        unchanged, pending = generate_pages.split_membership_candidates([("resource", record)], membership)
+        self.assertEqual(unchanged, {("resource", "Q1")})
+        changed = {**record, "sourceRepo": "https://example.test/new"}
+        unchanged, pending = generate_pages.split_membership_candidates([("resource", changed)], membership)
+        self.assertEqual(unchanged, set())
+        self.assertEqual(pending, [changed])
+
+    def test_homepage_precedes_fallback_and_invalid_fallbacks_are_rejected(self):
+        record = item("Q1", "priority", "https://example.test/home")
+        record["sourceRepo"] = "https://example.test/repo"
+        self.assertEqual(generate_pages.publication_access_url(record), record["homepage"])
+        record.update(homepage="", sourceRepo="javascript:alert(1)", documentation=["relative/path"])
+        self.assertFalse(generate_pages.passes_content_filter(record))
+
     def test_unavailable_baseline_link_is_retried_and_hidden_without_losing_page(self):
         record = item("Q1", "existing", "https://example.test/broken")
         self.write_candidate([record])

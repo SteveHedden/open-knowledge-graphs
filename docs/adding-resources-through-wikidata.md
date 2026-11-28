@@ -338,6 +338,19 @@ release enrichment and page-generation pipeline. Inclusions are deduplicated
 against class-discovered items. Remove an exception when an appropriate supported
 class covers the item; additions require their own review.
 
+### Detail pages without a homepage
+
+A meaningful label and description plus a verified access page are sufficient
+for a detail page. When Wikidata has no homepage, publication checks the source
+repository, or the first valid documentation URL if no repository is recorded.
+The same content, availability and recheck rules apply. A download alone does
+not satisfy this HTML-page check. Existing homepage values retain precedence.
+
+This selection does not create a homepage claim or relabel a repository as a
+Homepage button. Source and documentation links retain their original roles.
+New or changed access URLs require verification before a page is admitted;
+previously published membership is bound to the exact selected access URL.
+
 ### Unavailable homepage links
 
 Keep accurate homepage history in Wikidata. OKG records checked URL availability
