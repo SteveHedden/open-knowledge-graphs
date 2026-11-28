@@ -1058,7 +1058,8 @@ kgjs:remotive a dcat:Dataset ;
 src:WikidataOntologyEligibilityPolicy a okg:SourceEligibilityPolicy ;
     okg:catalogDataset <https://openknowledgegraphs.com/datasets/ontologies> ;
     okg:sourceDataset src:WikidataDataset ;
-    okg:sourceExclusion src:exclude-Q116185807,
+    okg:sourceExclusion src:exclude-Q138494592,
+        src:exclude-Q116185807,
         src:exclude-Q116185838,
         src:exclude-Q120432101,
         src:exclude-Q124134779,
@@ -2279,3 +2280,10 @@ src:class-Q7397 a okg:SourceClassMapping ;
     okg:sourceClassId "Q7397" ;
     okg:sourceDataset src:WikidataDataset ;
     okg:targetTerm okg:Software .
+
+# Preserve the admission hold after correcting the placeholder Wikidata label.
+src:exclude-Q138494592 a okg:SourceExclusion ;
+    dcterms:description "Communications ontology: archived BioPortal metadata identifies an alpha OWL submission with an RDF processing error; no usable artifact or adequate current documentation has been verified. Review issue 239 before admission."@en ;
+    dcterms:source <https://github.com/SteveHedden/open-knowledge-graphs/issues/239>,
+        <https://web.archive.org/web/20250319094415/https://bioportal.bioontology.org/ontologies/ZAHRAHADDAD> ;
+    okg:sourceEntity wd:Q138494592 .
