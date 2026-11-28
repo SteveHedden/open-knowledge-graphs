@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate individual HTML pages for page-worthy catalog items.
 
-Criteria: English label + meaningful description + usable/access-restricted homepage,
+Criteria: English label + meaningful description + usable/access-restricted homepage, repository or documentation,
 or an explicitly reviewed historical-resource exception.
 Outputs pages to site/ontology/{slug}/ and site/software/{slug}/.
 Also generates sitemap.xml and a QID-to-slug mapping for the frontend.
@@ -87,15 +87,37 @@ SOFT_404_SIGNALS = [
 
 # --- Quality filters ---
 
+def publication_access_url(item):
+    """Select an access URL without changing the imported homepage metadata.
+
+    A supplied homepage keeps precedence (including its existing health policy).
+    Repository/documentation fallbacks only apply when no homepage is recorded.
+    Downloads are not checked here: the content verifier expects readable pages.
+    """
+    homepage = (item.get("homepage") or "").strip()
+    if homepage:
+        return homepage
+    documentation = item.get("documentation") or []
+    if isinstance(documentation, str):
+        documentation = [documentation]
+    for value in [item.get("sourceRepo"), *documentation]:
+        if isinstance(value, str):
+            url = value.strip()
+            parsed = urllib.parse.urlparse(url)
+            if parsed.scheme in {"http", "https"} and parsed.netloc:
+                return url
+    return ""
+
+
 def passes_content_filter(item):
-    """Label + meaningful description + homepage or reviewed historical evidence."""
+    """Label + meaningful description + access URL or reviewed historical evidence."""
     title = (item.get("title") or "").strip()
     if not title or re.fullmatch(r"Q[0-9]+", title):
         return False
     desc = (item.get("description") or "").strip().lower()
     if not desc or desc in GENERIC_DESCRIPTIONS or len(desc) < 15:
         return False
-    if not (item.get("homepage") or "").strip() and not historical_record(item):
+    if not publication_access_url(item) and not historical_record(item):
         return False
     return True
 
@@ -178,17 +200,17 @@ def cached_homepages_fresh(root, health):
     for dataset in ("ontologies", "software"):
         for item in _read_json(root / "data" / f"{dataset}.json")["items"]:
             if passes_content_filter(item) and not historical_record(item) and homepage_check_due(
-                health.get(item["homepage"].strip(), {})
+                health.get(publication_access_url(item), {})
             ):
                 return False
     return True
 
 
 async def check_links(items, health=None):
-    """Check homepages; distinguish access restrictions from broken links."""
+    """Check selected access URLs; distinguish restrictions from broken links."""
     health = health if health is not None else {}
-    urls = sorted({(i.get("homepage") or "").strip() for i in items
-                   if not historical_record(i) and (i.get("homepage") or "").strip()})
+    urls = sorted({publication_access_url(i) for i in items
+                   if not historical_record(i) and publication_access_url(i)})
     print(f"  Checking {len(urls)} URLs...")
     semaphore = asyncio.Semaphore(20)
 
@@ -309,7 +331,7 @@ def jobs_search_query(item):
 def require_json_ld_identity(item):
     """Reject page records whose required content or identity is missing."""
     required_fields = ("canonicalUrl", "title", "description", "homepage", "wikidataId")
-    if historical_record(item):
+    if historical_record(item) or publication_access_url(item):
         required_fields = tuple(field for field in required_fields if field != "homepage")
     missing = [field for field in required_fields if not is_non_empty_string(item.get(field))]
     if missing:
@@ -369,7 +391,7 @@ def make_json_ld(item, dataset):
         "@id": item["canonicalUrl"],
         "name": item["title"],
         "description": item["description"],
-        "url": item["canonicalUrl"] if historical_record(item) or item.get("homepageUnavailable") else item["homepage"],
+        "url": item["canonicalUrl"] if historical_record(item) or item.get("homepageUnavailable") else publication_access_url(item),
         "sameAs": item["wikidataId"],
     }
 
@@ -900,7 +922,7 @@ def load_verified_page_membership(baseline_root):
 
     An entirely empty baseline is valid for the first publication. Once a page
     registry exists, both catalog projections are required so verification is
-    bound to the exact homepage that was previously published.
+    bound to the exact selected access URL that was previously published.
     """
     baseline_root = Path(baseline_root).resolve()
     registry_path = baseline_root / "data" / "page_qids.json"
@@ -933,9 +955,9 @@ def load_verified_page_membership(baseline_root):
                 raise ValueError(
                     f"Baseline page registry contains {dataset} {qid}, but its catalog record is missing."
                 )
-            homepage = (item.get("homepage") or "").strip()
+            homepage = publication_access_url(item)
             if not homepage and not historical_record(item):
-                raise ValueError(f"Baseline page {dataset} {qid} has no homepage.")
+                raise ValueError(f"Baseline page {dataset} {qid} has no publication access URL.")
             membership[(dataset, qid)] = {
                 "homepage": homepage,
                 "slug": str(slug),
@@ -950,7 +972,7 @@ def split_membership_candidates(candidates, baseline_membership):
     for dataset, item in candidates:
         qid = extract_qid(item.get("wikidataId", ""))
         slug = slug_from_canonical_url(item.get("canonicalUrl", ""), dataset)
-        homepage = (item.get("homepage") or "").strip()
+        homepage = publication_access_url(item)
         baseline = baseline_membership.get((dataset, qid))
         if (
             baseline is not None
@@ -1022,11 +1044,11 @@ def main(argv=None):
         )
         # Recheck retained pages after expiry; retry failures to allow recovery.
         needs_check = [i for i in needs_check if not historical_record(i)]
-        scheduled = {i["homepage"].strip() for i in needs_check}
+        scheduled = {publication_access_url(i) for i in needs_check}
         for _, item in candidates:
             if historical_record(item):
                 continue
-            url = item["homepage"].strip()
+            url = publication_access_url(item)
             if homepage_check_due(health.get(url, {})) and url not in scheduled:
                 needs_check.append(item)
                 scheduled.add(url)
@@ -1048,7 +1070,7 @@ def main(argv=None):
         all_items = [item for _, item in candidates]
         good_urls = asyncio.run(check_links(all_items, health))
 
-    active_homepages = {(i.get("homepage") or "").strip() for i in ont + sw}
+    active_homepages = {publication_access_url(i) for i in ont + sw}
     health = {url: value for url, value in health.items() if url in active_homepages}
 
     # Step 3: Determine the final page-worthy set (same checks as before), so we
@@ -1071,10 +1093,10 @@ def main(argv=None):
         elif baseline_membership is not None:
             if (
                 (dataset, qid) not in unchanged_verified
-                and item["homepage"].strip() not in good_urls
+                and publication_access_url(item) not in good_urls
             ):
                 continue
-        elif good_urls is not None and item["homepage"].strip() not in good_urls:
+        elif good_urls is not None and publication_access_url(item) not in good_urls:
             continue
 
         survivors.append((dataset, item, qid, slug))
