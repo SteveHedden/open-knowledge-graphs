@@ -1058,7 +1058,8 @@ kgjs:remotive a dcat:Dataset ;
 src:WikidataOntologyEligibilityPolicy a okg:SourceEligibilityPolicy ;
     okg:catalogDataset <https://openknowledgegraphs.com/datasets/ontologies> ;
     okg:sourceDataset src:WikidataDataset ;
-    okg:sourceExclusion src:exclude-Q138494474,
+    okg:sourceExclusion src:exclude-Q1120915,
+        src:exclude-Q138494474,
         src:exclude-Q138494592,
         src:exclude-Q116185807,
         src:exclude-Q116185838,
@@ -2295,3 +2296,10 @@ src:exclude-Q138494474 a okg:SourceExclusion ;
     dcterms:source <https://github.com/SteveHedden/open-knowledge-graphs/issues/307>,
         <https://bioportal.bioontology.org/ontologies/EXON> ;
     okg:sourceEntity wd:Q138494474 .
+
+
+src:exclude-Q1120915 a okg:SourceExclusion ;
+    dcterms:description "CD Audio track pointer file format, outside the semantic-resource catalog scope. Preserve Wikidata file-format and metadata statements; reviewed in issue 307."@en ;
+    dcterms:source <https://github.com/SteveHedden/open-knowledge-graphs/issues/307>,
+        <https://www.sweetscape.com/010editor/repository/files/CDA.bt> ;
+    okg:sourceEntity wd:Q1120915 .
