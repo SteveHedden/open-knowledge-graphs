@@ -394,3 +394,15 @@ appear in the next pinned snapshot before its library can qualify.
 `uses` does not assert implementation or standards conformance. Normal metadata,
 license, and release handling still applies, and missing Wikidata statements can
 leave valid libraries undiscovered.
+
+### Licenses attached to version statements
+
+When a license applies to a specific version, P275 may be a qualifier on its
+P348 statement. Imports preserve these statements and their qualifier labels in
+`detailStatements`. The detail-page facts panel displays that license only when
+the statement identity and version match the selected `latestRelease`, and the
+selection is unambiguous. It explicitly includes the version scope (for example,
+`MIT License (version: 1.0.1)`). Historical version licenses remain in Sources and
+details. A selected version license takes precedence over flattened license text
+for that summary, but is never emitted as a resource-wide Schema.org license.
+The catalog table's existing flattened license field remains unchanged.

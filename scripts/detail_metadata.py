@@ -12,7 +12,7 @@ from rdflib import Literal, URIRef
 from rdflib.namespace import RDF
 from semantic_config import OKG
 
-FIELDS = {'P275': 'Licenses', 'P155': 'Predecessors', 'P156': 'Successors', 'P629': 'Edition of',
+FIELDS = {'P348': 'Versions', 'P275': 'Licenses', 'P155': 'Predecessors', 'P156': 'Successors', 'P629': 'Edition of',
           'P6216': 'Copyright status', 'P7510': 'Namespace identifiers',
           'P856': 'Official websites', 'P1324': 'Source repositories'}
 WB = 'http://wikiba.se/ontology#'
@@ -30,10 +30,14 @@ WHERE {{
  VALUES ?item {{ {values} }}
  {{ VALUES ?property {{ wd:P275 wd:P155 wd:P156 wd:P629 wd:P6216 wd:P7510 wd:P856 wd:P1324 }} }}
  UNION {{ ?property wikibase:propertyType wikibase:ExternalId . }}
+ UNION {{ BIND(wd:P348 AS ?property) }}
  ?property wikibase:claim ?claim ; wikibase:statementProperty ?statementProperty .
  ?item ?claim ?statement .
  ?statement ?statementProperty ?value ; wikibase:rank ?rank .
  FILTER(?rank != wikibase:DeprecatedRank)
+ FILTER(?property != wd:P348 || EXISTS {{
+   ?statement <http://www.wikidata.org/prop/qualifier/P275> ?versionLicense .
+ }})
  OPTIONAL {{ ?property rdfs:label ?propertyLabel . FILTER(LANG(?propertyLabel) = "en") }}
  OPTIONAL {{ ?value rdfs:label ?valueLabel . FILTER(LANG(?valueLabel) = "en") }}
  OPTIONAL {{
@@ -152,6 +156,31 @@ def render(entries, primary_urls=(), unavailable_urls=()):
                      for heading in sorted(groups)) + '</dl>' if groups else ''
 
 
+def selected_version_licenses(item):
+    """Project license qualifiers only from the exact selected release statement."""
+    release = item.get('latestRelease') or {}
+    if not release.get('statement') or release.get('selectionIssue'):
+        return []
+    result = []
+    for entry in item.get('detailStatements', []):
+        if (not entry['property'].endswith('/P348')
+                or entry['statement'] != release['statement']
+                or entry['value']['value'] != release.get('version')
+                or entry.get('rank') == WB + 'DeprecatedRank'):
+            continue
+        for qualifier in entry.get('qualifiers', []):
+            if not qualifier['property'].endswith('/P275'):
+                continue
+            scope = [{'property': entry['property'], 'propertyLabel': 'version',
+                      'value': entry['value'], 'label': release['version']}]
+            scope.extend(q for q in entry.get('qualifiers', [])
+                         if not q['property'].endswith('/P275'))
+            result.append({**qualifier, 'statement': entry['statement'],
+                           'rank': entry['rank'], 'qualifiers': scope,
+                           'selectedVersionLicense': True})
+    return result
+
+
 def summary_licenses(item):
     """Use the best statement rank before deciding how to display its scope.
 
@@ -159,6 +188,9 @@ def summary_licenses(item):
     statement must not cause an older unqualified statement to become the
     prominent license or the resource-wide Schema.org license.
     """
+    version_licenses = selected_version_licenses(item)
+    if version_licenses:
+        return version_licenses
     statements = [e for e in item.get('detailStatements', []) if e['property'].endswith('/P275')]
     if statements:
         current = [e for e in statements if e.get('rank') != WB + 'DeprecatedRank']
@@ -174,7 +206,8 @@ def license_summary_text(item):
     for entry in summary_licenses(item):
         # Keep ordinary scoped history in the detailed evidence panel. Only an
         # explicitly preferred scoped claim belongs in the prominent summary.
-        if entry.get('qualifiers') and entry.get('rank') != WB + 'PreferredRank':
+        if (entry.get('qualifiers') and entry.get('rank') != WB + 'PreferredRank'
+                and not entry.get('selectedVersionLicense')):
             continue
         text = license_display_name(entry['label'])
         scope = '; '.join(q['propertyLabel'] + ': ' + q['label']

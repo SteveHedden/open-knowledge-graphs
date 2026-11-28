@@ -234,3 +234,78 @@ def test_license_summary_rank_ties_deprecation_and_html_escaping():
                 homepage='https://example.org', wikidataId='https://www.wikidata.org/wiki/Q123')
     rendered = pages.make_page(item, 'resource', 'example')
     assert '<unsafe>' not in rendered and '&lt;unsafe&gt;' in rendered
+
+
+def version_license_item():
+    row = rows()[0]
+    row.update(property=binding('http://www.wikidata.org/entity/P348'),
+               propertyLabel=binding('software version identifier', 'literal'),
+               value=binding('1.0.1', 'literal'), valueLabel=binding('1.0.1', 'literal'),
+               qualifier=binding('http://www.wikidata.org/entity/P275'),
+               qualifierLabel=binding('copyright license', 'literal'),
+               qualifierValue=binding('http://www.wikidata.org/entity/Q334661'),
+               qualifierValueLabel=binding('MIT License', 'literal'))
+    entries = details.parse([row])['http://www.wikidata.org/entity/Q123']
+    graph = Graph(); subject = URIRef('https://example.org/cocoon/')
+    details.add_to_graph(graph, subject, entries)
+    entries = details.projection(Graph().parse(data=graph.serialize(format='turtle'), format='turtle'), subject)
+    return {'canonicalUrl': str(subject), 'title': 'Cocoon', 'latestVersion': '1.0.1',
+            'description': 'Cloud computing ontology', 'homepage': 'https://example.org/',
+            'wikidataId': 'https://www.wikidata.org/wiki/Q138362425',
+            'detailStatements': entries,
+            'latestRelease': {'statement': entries[0]['statement'], 'version': '1.0.1'}}
+
+
+def test_selected_version_license_roundtrip_summary_and_schema_scope():
+    item = version_license_item()
+    assert details.license_summary_text(item) == 'MIT License (version: 1.0.1)'
+    assert 'MIT License (version: 1.0.1)' in pages.make_page(item, 'resource', 'cocoon')
+    ld = json.loads(pages.make_json_ld(item, 'resource'))
+    assert 'license' not in ld  # Never imply MIT applies to all versions.
+    assert 'copyright license: MIT License' in ld['mainEntityOfPage']['citation'][0]['description']
+    assert '<dt>Versions</dt>' in details.render(item['detailStatements'])
+    assert 'wd:P348' in details.query(['Q123'])
+
+
+def test_version_license_requires_exact_unambiguous_selected_statement():
+    for field, value in [('statement', 'https://example.org/other'), ('version', '1.0'),
+                         ('selectionIssue', 'tied-release-candidates')]:
+        item = version_license_item(); item['latestRelease'][field] = value
+        assert details.license_summary_text(item) == ''
+    item = version_license_item(); del item['latestRelease']
+    assert details.license_summary_text(item) == ''
+    item = version_license_item(); item['detailStatements'][0]['rank'] = details.WB + 'DeprecatedRank'
+    assert details.license_summary_text(item) == ''
+
+
+def test_selected_version_license_overrides_flat_license_without_mutation():
+    item = version_license_item(); item['licenses'] = ['CC BY-NC 4.0']
+    before = deepcopy(item)
+    assert details.license_summary_text(item) == 'MIT License (version: 1.0.1)'
+    assert details.unqualified_licenses(item) == []
+    assert item == before
+    item['latestRelease']['version'] = '1.0'
+    assert details.license_summary_text(item) == 'CC BY-NC 4.0'
+
+
+def test_query_imports_licensed_versions_but_not_unlicensed_history():
+    graph = Graph().parse(data='''
+        @prefix wd: <http://www.wikidata.org/entity/> .
+        @prefix p: <http://www.wikidata.org/prop/> .
+        @prefix ps: <http://www.wikidata.org/prop/statement/> .
+        @prefix pq: <http://www.wikidata.org/prop/qualifier/> .
+        @prefix wb: <http://wikiba.se/ontology#> .
+        @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+        wd:P348 wb:claim p:P348; wb:statementProperty ps:P348 .
+        wd:P275 wb:qualifier pq:P275; rdfs:label "copyright license"@en .
+        wd:Q334661 rdfs:label "MIT License"@en .
+        wd:Q123 p:P348 <urn:version:old>, <urn:version:current> .
+        <urn:version:old> ps:P348 "1.0"; wb:rank wb:NormalRank .
+        <urn:version:current> ps:P348 "1.0.1"; wb:rank wb:NormalRank;
+            pq:P275 wd:Q334661 .
+    ''', format='turtle')
+    result = json.loads(graph.query(details.query(['Q123'])).serialize(format='json'))
+    entries = details.parse(result['results']['bindings'])['http://www.wikidata.org/entity/Q123']
+    assert len(entries) == 1
+    assert entries[0]['value']['value'] == '1.0.1'
+    assert entries[0]['qualifiers'][0]['label'] == 'MIT License'
