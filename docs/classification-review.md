@@ -39,16 +39,18 @@ expiration, source admission and deduplication still apply independently.
    python scripts/validate_shared_tags.py
    ```
 
-   The import appends immutable results to `curation/classification-reviews.ttl`.
+   The import writes small immutable records under `curation/classification-reviews/`.
+   Shared vocabulary contexts live under `data/classification-contexts/<kind>/`,
+   referenced by SHA-256 rather than copied into every decision.
    This is **reviewed**, not yet published. `shared_tags.py` applies compatible
    results and writes authoritative dataset RDF and synchronized projections.
    For production work, apply in an isolated staging checkout, run the affected
    catalog/jobs/snapshot checks, and use the coordinated publisher. Do not upload
    an ad hoc directory or bypass generation manifests and live verification.
-7. Commit the reviewed result log and intended data changes through the normal
+7. Commit the new review records, referenced contexts and intended data changes through the normal
    reviewed release path. Trigger **Publish Catalog Generation** for a code-only
    or review-only release using saved dataset snapshots. The publisher reapplies
-   the current review log after assembling pinned snapshots, so older refresh
+   the current review records after assembling pinned snapshots, so older refresh
    outputs cannot overwrite accepted newer reviews. It checks content and term
    compatibility again. New source content makes old reviews pending again.
 8. The independent **Classification Review Inbox** workflow reconciles against
@@ -118,6 +120,12 @@ and the normal catalog admission process before editing those records.
 
 ## Version 1 contracts
 
+Backlog schema version 2 replaces inline `vocabularyContext` maps with
+`vocabularyContextHash`. Resolve that hash at
+`data/classification-contexts/<kind>/<hash>.json`; the template command does this
+automatically. The reader also accepts legacy version 1 evidence with inline
+contexts, including older sealed dataset snapshots.
+
 The JSON backlog schema is
 [`backlog.schema.json`](../validation/classification-review-v1/backlog.schema.json).
 Each entry has a stable subject ID, kind, new/changed/missing reason, normalized
@@ -137,7 +145,8 @@ Unchanged fields can continue supporting unaffected assignments.
 `data/classification-history/<kind>.ttl` retains only human correction bindings,
 bound to their original fields so an invalidated correction cannot revive on a
 later unchanged refresh. Current assessment evidence stays in the dataset TTL;
-review decisions and pending-review evidence retain their existing storage.
+review decisions use the compact store described below. Normalized evidence
+fields are retained once per existing evidence identity, with shared context references.
 
 Legacy assessment history is compressed into the gitignored
 `archive/classification-history/<kind>-<sha256>.ttl.gz` before compaction. The
@@ -155,7 +164,7 @@ validated contextually by the importer. Every `okg:ClassificationReview` require
 | `reviewSchemaVersion` | `"1"` |
 | `tagSubject`, `recordKind` | Exact backlog subject IRI and kind |
 | `sourceContentHash`, `correctionsHash` | Exact reviewed backlog hashes |
-| `vocabularyContext` | JSON object literal copied from the reviewed backlog |
+| `vocabularyContext` | JSON object literal resolved from the backlog context hash (filled by `template`) |
 | `reviewScope` | JSON array literal: tools, activities, domains; also softwareType for software |
 | `reviewOutcome` | accepted, reviewed-empty, or deferred |
 | `reviewedBy`, `classificationMethod`, `reviewedAt` | Publishable reviewer, method, ISO timestamp |
@@ -173,17 +182,54 @@ Result and assignment IRIs are immutable: changed decisions need new IDs.
 
 Import rejects stale hashes, vocabulary transitions, correction changes, invented
 quotes, unknown terms, unsupported alternatives, self-use, and conflicting human
-rejections. It uses a local advisory lock and atomically replaces the result log.
+rejections. It uses a local advisory lock, validates the complete batch before writing any
+review, and atomically writes individual immutable JSON records.
 Repeat imports of the same result are idempotent. Workers may claim records in
 private tooling; a claim is not completion. Concurrent results are reconciled
 against the current evidence and selected by review timestamp plus stable ID.
 No worker may silently accept uncertainty just to empty the queue.
 
+## Compact review storage
+
+RDF remains the reviewed **input/interchange format**, so existing SHACL and
+contextual checks still apply. Git stores one JSON record per immutable review at
+`curation/classification-reviews/<kind>/<sha256-of-review-id>.json`. The small
+`index.json` identifies storage version 1. Each record retains its original review
+ID and digest, decision, source hash, correction hash, reviewer/date, supporting
+quotes and assignment identities. Vocabulary context maps are stored once per
+kind and context hash. Readers verify both context and review hashes.
+
+Publication expands these references in memory and applies the same review
+algorithm. It does **not** generate or recommit a cumulative RDF review log.
+Individual reviews remain separate so an ordinary tagging edit changes only a
+few small files. All historical reviews are preserved, including superseded,
+deferred and reviewed-empty outcomes. Current catalog RDF/JSON remain the public
+classification projection; normalized evidence remains available for audits.
+
+To migrate an older checkout once:
+
+```bash
+python scripts/classification_review.py migrate --archive-dir /absolute/private/archive
+```
+
+The archive directory must be outside the repository. Migration compresses and
+verifies the original log there, checks equality of all normalized review objects
+(including IDs and digests), compacts evidence/backlog context references, and
+checks every review's exact source snapshot before removing the old log. The
+public receipt at `audits/classification-storage-migration.json` contains counts
+and checksums only. Retain the private archive for byte-for-byte recovery; the
+publisher does not need it. Existing Git history is not rewritten.
+
+New imports into an unmigrated legacy checkout fail with an explicit migration
+instruction. Re-running migration on a completed store is harmless. Old sealed
+refresh snapshots remain readable; assembly converts their inline contexts and
+preserves newer context files instead of deleting them.
+
 ## Publication and recovery
 
-- The authoritative result log is publisher-owned. Independent dataset snapshots
-  carry their own immutable evidence and correction bindings; the publisher merges
-  correction bindings, compacts legacy history from older snapshots, and
+- The authoritative review store is publisher-owned. Independent dataset snapshots
+  carry their own immutable evidence, referenced vocabulary contexts and correction bindings; the publisher merges
+  correction bindings, compacts legacy history and inline contexts from older snapshots, and
   revalidates reviews before application.
 - The inbox runs separately, serialized under `classification-review-inbox`, with
   `issues: write` and `contents: read`. It finds one issue by a stable body marker,
@@ -194,7 +240,7 @@ No worker may silently accept uncertainty just to empty the queue.
   failures are reported in the workflow summary and cannot block data publication.
 - Run `python scripts/classification_issue.py --repository OWNER/REPO` to preview
   the issue. `--sync` performs the authorized GitHub write using `GH_TOKEN`.
-- Failed imports write no partial result batch. Failed publication leaves results
+- Import validation failures write no partial result batch. Failed publication leaves results
   reviewed/applied and the issue open. Retry the normal publisher; never manually
   mark an item published. Newly arrived evidence stays queued.
 - If acquisition succeeds but publication fails before committing the assembled

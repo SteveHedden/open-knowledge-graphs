@@ -1,0 +1,60 @@
+{
+  "assignmentNodes": {
+    "https://openknowledgegraphs.com/entities/java": "https://openknowledgegraphs.com/classification-reviews/taxonomy-20261121-494a377ea6059016/assignment-0",
+    "https://openknowledgegraphs.com/entities/sparql": "https://openknowledgegraphs.com/classification-reviews/taxonomy-20261121-494a377ea6059016/assignment-1",
+    "https://openknowledgegraphs.com/ontology#TechnologyWeb": "https://openknowledgegraphs.com/classification-reviews/taxonomy-20261121-494a377ea6059016/assignment-2"
+  },
+  "review": {
+    "assignments": [
+      {
+        "field": "programmingLanguages",
+        "quote": "Java",
+        "relation": "uses",
+        "requirementGroup": "",
+        "requirementStatus": "unspecified",
+        "state": "reviewed",
+        "target": "https://openknowledgegraphs.com/entities/java"
+      },
+      {
+        "field": "description",
+        "quote": "Fuseki is a SPARQL server.",
+        "relation": "supports",
+        "requirementGroup": "",
+        "requirementStatus": "unspecified",
+        "state": "reviewed",
+        "target": "https://openknowledgegraphs.com/entities/sparql"
+      },
+      {
+        "field": "description",
+        "quote": "Fuseki is a SPARQL server.",
+        "relation": "subject-domain",
+        "requirementGroup": "",
+        "requirementStatus": "unspecified",
+        "state": "reviewed",
+        "target": "https://openknowledgegraphs.com/ontology#TechnologyWeb"
+      }
+    ],
+    "correctionsHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "digest": "e84776b8b329f4f39f500c72571c4e29b6b7228a5c8cda711cbafd01fff5ed52",
+    "findings": [
+      "evidence-enrichment: normalized description does not establish a unique primary software function; verify primary purpose in official documentation."
+    ],
+    "id": "https://openknowledgegraphs.com/classification-reviews/taxonomy-20261121-494a377ea6059016",
+    "inputHash": "4047591238d5c4a3680ee14f509828c7cb463219ecb961102bd93b14ae8dffd3",
+    "kind": "software",
+    "method": "codex-direct-review",
+    "outcome": "deferred",
+    "reviewedAt": "2026-11-21T15:03:12.099082+00:00",
+    "reviewer": "Codex",
+    "scope": [
+      "tools",
+      "activities",
+      "domains",
+      "softwareType"
+    ],
+    "subject": "https://openknowledgegraphs.com/software/apache-jena-fuseki/",
+    "version": "1"
+  },
+  "storageVersion": 1,
+  "vocabularyContextHash": "6aca151107d9c71a70993767f3987d50904dbf08fcef63d9d5a091b083c1ab4a"
+}

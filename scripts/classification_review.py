@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Versioned, network-free review contracts shared by Codex and optional adapters.
 
-The RDF result log is authoritative. The JSON backlog is a reproducible index;
+Compact immutable review records are authoritative; RDF is the interchange format.
+The JSON backlog is a reproducible index;
 GitHub is a notification surface, never a source of assignments.
 """
 from __future__ import annotations
@@ -19,6 +20,7 @@ import os
 from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import RDF, DCTERMS
 import shared_tags as tags
+import classification_store as store
 
 O = tags.OKG
 VERSION = '1'
@@ -101,6 +103,9 @@ def parse_results(g):
 
 
 def load_results(root):
+    if (Path(root)/store.MARKER).exists():
+        if (Path(root)/RESULTS).exists():raise ValueError('Both compact and legacy review stores exist; complete migration before publication')
+        return store.load(root)
     path=Path(root)/RESULTS
     return parse_results(Graph().parse(path)) if path.exists() else []
 
@@ -121,7 +126,7 @@ def validate_result(r, record, terms, root):
     # terms from the exact evidence snapshot being reviewed.
     snapshot=Path(root)/'data/classification-evidence'/record["kind"]/f"{tags.digest([record['subject'],r['inputHash'],r['vocabularyContext']])}.json"
     if not snapshot.exists():raise ValueError('Missing exact evidence snapshot; rebuild backlog first')
-    saved=tags.read(snapshot)
+    saved=store.evidence(root,snapshot,record['kind'])
     if saved['fields']!=record['fields'] or saved['subject']!=record['subject']:raise ValueError('Evidence snapshot mismatch')
     if not all(r['vocabularyContext'].get(k)==v for k,v in saved['vocabularyContext'].items()):raise ValueError('Incomplete review vocabulary context')
     if r['outcome'] not in ('accepted','reviewed-empty','deferred'):raise ValueError('Invalid review outcome')
@@ -354,6 +359,7 @@ def build_backlog(root):
         h=tags.digest(r['fields']);sid=tags.digest([r['subject'],h,context(r,terms)]);path=f'data/classification-evidence/{r["kind"]}/{sid}.json'
         evidence={'schemaVersion':VERSION,'subject':r['subject'],'kind':r['kind'],'inputHash':h,
                   'fields':r['fields'],'source':r['source'],'vocabularyContext':context(r,terms)}
+        evidence['vocabularyContextHash']=store.save_context(root,r['kind'],evidence.pop('vocabularyContext'))
         if not (root/path).exists():atom_json(root/path,evidence)
         awaiting_review=None
         for candidate in sorted(reviews,key=lambda x:(x['reviewedAt'],x['id']),reverse=True):
@@ -366,13 +372,13 @@ def build_backlog(root):
             break
         entries.append({'id':r['subject'],'kind':r['kind'],'title':r['raw'].get('title',r['subject']),
             'source':r['source'],'reason':str(g.value(ass,O.reviewReason) or 'missing') if ass else 'missing',
-            'inputHash':h,'evidence':path,'vocabularyContext':context(r,terms),
+            'inputHash':h,'evidence':path,'vocabularyContextHash':evidence['vocabularyContextHash'],
             'correctionsHash':corrections_hash(root,r['subject']),
             'reviewScope':list(tags.DIMS)+(['softwareType'] if r['kind']=='software' else []),
             'status':'reviewed' if awaiting_review else ('applied' if review and status not in ('pending','deferred') else status),
             'review':awaiting_review['id'] if awaiting_review else review,'unresolved':list(map(str,g.objects(ass,O.unresolvedFinding))) if ass else [],
             'assignmentsRdf':f'data/{STEMS[r["kind"]]}.ttl','correctionsRdf':'curation/tag-decisions.ttl'})
-    payload={'schemaVersion':VERSION,'records':sorted(entries,key=lambda r:(r['kind'],r['id']))}
+    payload={'schemaVersion':'2','records':sorted(entries,key=lambda r:(r['kind'],r['id']))}
     import jsonschema
     jsonschema.validate(payload,tags.read(SCHEMA_ROOT/'backlog.schema.json'))
     atom_json(root/BACKLOG,payload)
@@ -395,12 +401,6 @@ def import_results(root,path):
         for result in reviews:
             if result['subject'] not in byid:raise ValueError('Record no longer exists')
             validate_result(result,byid[result['subject']],terms,root)
-        p=root/RESULTS;stored=Graph().parse(p) if p.exists() else Graph()
-        for result in reviews:
-            s=URIRef(result['id'])
-            if (s,RDF.type,O.ClassificationReview) in stored:
-                existing=next(x for x in parse_results(stored) if x['id']==result['id'])
-                if existing['digest']!=result['digest']:raise ValueError('Immutable review ID reused')
         # Reject arbitrary triples: only result subjects and linked assignments
         # are publishable, with a constrained predicate set and no blank nodes.
         nodes=set(g.subjects(RDF.type,O.ClassificationReview))|set(g.objects(None,O.tagAssignment))
@@ -408,10 +408,11 @@ def import_results(root,path):
         for s,pred,o in g:
             if s not in nodes or not isinstance(s,URIRef) or pred not in allowed:raise ValueError('Unexpected result content')
             if isinstance(o,Literal) and any(x in str(o) for x in ('/Users/','/private/tmp/','Bearer ','sk-ant-')):raise ValueError('Private implementation content in result')
-        for node in nodes:
-            if any(stored.triples((node,None,None))) and set(stored.triples((node,None,None)))!=set(g.triples((node,None,None))):
-                raise ValueError('Immutable result or assignment node reused')
-        stored+=g;tags.write_rdf(root/RESULTS,stored)
+        if (root/RESULTS).exists():
+            raise ValueError('Migrate the legacy review log before importing new results')
+        assignment_nodes={str(s):{str(g.value(a,O.tagTarget)):str(a) for a in g.objects(s,O.tagAssignment)}
+                          for s in g.subjects(RDF.type,O.ClassificationReview)}
+        store.write_reviews(root,reviews,assignment_nodes)
     return len(reviews)
 
 
@@ -426,7 +427,7 @@ def template(root, ident, output):
     fields={'reviewSchemaVersion':VERSION,'tagSubject':URIRef(ident),'recordKind':row['kind'],
             'sourceContentHash':row['inputHash'],'reviewOutcome':'deferred','reviewedBy':'REPLACE_WITH_REVIEWER',
             'classificationMethod':'codex-direct-review','reviewedAt':now,
-            'reviewScope':json.dumps(row['reviewScope']),'vocabularyContext':json.dumps(row['vocabularyContext'],sort_keys=True),
+            'reviewScope':json.dumps(row['reviewScope']),'vocabularyContext':json.dumps(store.resolve_context(root,row),sort_keys=True),
             'correctionsHash':row['correctionsHash'],'unresolvedFinding':'Draft: review has not been completed.'}
     for key,value in fields.items():g.add((s,O[key],value if isinstance(value,URIRef) else Literal(value)))
     output=Path(output)
@@ -435,13 +436,60 @@ def template(root, ident, output):
     return str(s)
 
 
+def migrate(root,archive_dir):
+    """Lossless storage migration; never reclassifies or rewrites decisions."""
+    root=Path(root);archive_dir=Path(archive_dir).resolve()
+    if archive_dir==root.resolve() or root.resolve() in archive_dir.parents:
+        raise ValueError('Archive directory must be outside the repository')
+    with lock(root):
+        legacy=root/RESULTS
+        if not legacy.exists():
+            if (root/store.MARKER).exists():return {'reviews':len(store.load(root)),'alreadyMigrated':True}
+            raise ValueError('No legacy classification review log')
+        original=legacy.read_bytes();checksum=hashlib.sha256(original).hexdigest()
+        archive_dir.mkdir(parents=True,exist_ok=True)
+        archive_path=archive_dir/(checksum+'.ttl.gz')
+        if not archive_path.exists():archive_path.write_bytes(gzip.compress(original,mtime=0))
+        if hashlib.sha256(gzip.decompress(archive_path.read_bytes())).hexdigest()!=checksum:
+            raise ValueError('Legacy review archive verification failed')
+        g=Graph().parse(legacy);reviews=parse_results(g)
+        nodes={str(s):{str(g.value(a,O.tagTarget)):str(a) for a in g.objects(s,O.tagAssignment)}
+               for s in g.subjects(RDF.type,O.ClassificationReview)}
+        store.write_reviews(root,reviews,nodes)
+        if store.load(root)!=reviews:raise ValueError('Classification migration changed review semantics')
+        # Retain exact normalized source fields, deduplicating only context maps.
+        for path in sorted((root/'data/classification-evidence').glob('*/*.json')):
+            store.compact_evidence(root,path,path.parent.name)
+        backlog=root/BACKLOG
+        if backlog.exists():
+            value=tags.read(backlog)
+            for row in value['records']:
+                row['vocabularyContextHash']=store.save_context(root,row['kind'],store.resolve_context(root,row))
+                row.pop('vocabularyContext',None)
+            value['schemaVersion']='2';atom_json(backlog,value)
+        # Verify the evidence each retained review needs before retiring the log.
+        for review in reviews:
+            key=tags.digest([review['subject'],review['inputHash'],review['vocabularyContext']])
+            path=root/'data/classification-evidence'/review['kind']/(key+'.json')
+            saved=store.evidence(root,path,review['kind'])
+            if saved['subject']!=review['subject'] or tags.digest(saved['fields'])!=review['inputHash'] or saved['vocabularyContext']!=review['vocabularyContext']:
+                raise ValueError('Classification migration changed source evidence')
+        legacy.unlink()
+        report={'storageVersion':1,'reviews':len(reviews),'legacySha256':checksum,
+                'normalizedReviewsSha256':tags.digest(reviews),'preservedReviewIdsAndDigests':True}
+        store.write(root/'audits/classification-storage-migration.json',report,immutable=True)
+        return report
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,default=tags.ROOT)
     sub=p.add_subparsers(dest='command',required=True);sub.add_parser('backlog')
     imp=sub.add_parser('import');imp.add_argument('results',type=Path)
     draft=sub.add_parser('template');draft.add_argument('--id',required=True);draft.add_argument('--output',required=True,type=Path)
+    migration=sub.add_parser('migrate');migration.add_argument('--archive-dir',required=True,type=Path)
     args=p.parse_args()
-    if args.command=='backlog':print(json.dumps({'records':len(build_backlog(args.root)['records'])}))
+    if args.command=='migrate':print(json.dumps(migrate(args.root,args.archive_dir)))
+    elif args.command=='backlog':print(json.dumps({'records':len(build_backlog(args.root)['records'])}))
     elif args.command=='template':print(template(args.root,args.id,args.output))
     else:print(json.dumps({'reviewed':import_results(args.root,args.results),'next':'Run shared_tags.py, validate, commit, and publish through the coordinated publisher.'}))
 if __name__=='__main__':main()

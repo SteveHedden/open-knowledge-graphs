@@ -379,6 +379,13 @@ def _context_allows(
         segment,
     ):
         return False
+    # A common noun is not enough to identify the Foundation product. Require
+    # an explicit product phrase at this occurrence, rather than graph/software
+    # context elsewhere in the sentence (for example, "cloud foundation").
+    if _policy_key(term.text) == "foundation":
+        return text[start:end] == "Foundation" and bool(re.match(
+            r"\s+(?:software|database|platform)\b", text[end:], re.IGNORECASE
+        ))
     if not term.requires_context and not term.employer_guard:
         return True
     if term.requires_context and not CONTEXT_RE.search(segment):
