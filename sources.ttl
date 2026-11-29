@@ -1058,7 +1058,11 @@ kgjs:remotive a dcat:Dataset ;
 src:WikidataOntologyEligibilityPolicy a okg:SourceEligibilityPolicy ;
     okg:catalogDataset <https://openknowledgegraphs.com/datasets/ontologies> ;
     okg:sourceDataset src:WikidataDataset ;
-    okg:sourceExclusion src:exclude-Q138494262,
+    okg:sourceExclusion src:exclude-Q138494613,
+        src:exclude-Q138494685,
+        src:exclude-Q138494729,
+        src:exclude-Q138494749,
+        src:exclude-Q138494262,
         src:exclude-Q138494495,
         src:exclude-Q138494057,
         src:exclude-Q138494641,
@@ -2371,3 +2375,27 @@ src:exclude-Q138494495 a okg:SourceExclusion ;
     dcterms:source <https://github.com/SteveHedden/open-knowledge-graphs/issues/307>,
         <https://ncbo.github.io/kg-bioportal/graphs/resource/PU/> ;
     okg:sourceEntity wd:Q138494495 .
+
+src:exclude-Q138494613 a okg:SourceExclusion ;
+    dcterms:description "Local exclusion: the artifact explicitly describes itself as an incomplete, partly invented geology vocabulary for a pre-M4M workshop test. Approved in issue 307; Wikidata retained."@en ;
+    dcterms:source <https://github.com/SteveHedden/open-knowledge-graphs/issues/307>,
+        <https://ncbo.github.io/kg-bioportal/graphs/resource/ROCKNROLLTEST/> ;
+    okg:sourceEntity wd:Q138494613 .
+
+src:exclude-Q138494685 a okg:SourceExclusion ;
+    dcterms:description "Local exclusion pending adequate evidence: family-relations deposit with example.com namespace, BioPortal RDF error and NCBO no_download_file status; no usable artifact verified. Reconsider if a usable artifact and identity documentation are provided. Approved in issue 307; Wikidata retained."@en ;
+    dcterms:source <https://github.com/SteveHedden/open-knowledge-graphs/issues/307>,
+        <https://ncbo.github.io/kg-bioportal/graphs/resource/TP4/> ;
+    okg:sourceEntity wd:Q138494685 .
+
+src:exclude-Q138494729 a okg:SourceExclusion ;
+    dcterms:description "Local exclusion: minimal hospital, patient and doctor demonstration whose linked publisher repository describes itself as test. Approved in issue 307; Wikidata retained."@en ;
+    dcterms:source <https://github.com/SteveHedden/open-knowledge-graphs/issues/307>,
+        <https://ncbo.github.io/kg-bioportal/graphs/resource/FLDLB3/> ;
+    okg:sourceEntity wd:Q138494729 .
+
+src:exclude-Q138494749 a okg:SourceExclusion ;
+    dcterms:description "Local exclusion pending adequate evidence: basic patient-form vocabulary uses CEDAR editor URLs as term identifiers; independent reusable-resource identity is insufficiently documented. Reconsider when documentation establishes its scope and identity. Approved in issue 307; Wikidata retained."@en ;
+    dcterms:source <https://github.com/SteveHedden/open-knowledge-graphs/issues/307>,
+        <https://ncbo.github.io/kg-bioportal/graphs/resource/TST7/> ;
+    okg:sourceEntity wd:Q138494749 .
