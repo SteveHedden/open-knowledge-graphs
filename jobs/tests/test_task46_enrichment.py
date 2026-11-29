@@ -91,6 +91,19 @@ def test_context_aliases_ignore_metadata_urls_emails_and_company_boilerplate():
     )[-2:][0]["qid"] == "Q140443441"
 
 
+def test_generic_foundation_is_not_a_software_mention():
+    # Foundation is also a catalog title, but ordinary job prose does not
+    # establish that identity. Longer reviewed product names still match.
+    for description in (
+        "Operate the cloud foundation for a semantic knowledge graph platform.",
+        "Build a foundation for RDF and graph database tools.",
+    ):
+        assert "Q124653389" not in {row["qid"] for row in mentions(description)}
+    assert "Q140443441" in {
+        row["qid"] for row in mentions("Use TQ Data Foundation for ontology engineering.")
+    }
+
+
 def test_data_world_exact_reviewed_case_variants_only():
     for surface in ("data.world", "Data.World"):
         result = mentions(f"Experience with linked data tools such as {surface}.")
