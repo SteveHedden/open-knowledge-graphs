@@ -1058,7 +1058,9 @@ kgjs:remotive a dcat:Dataset ;
 src:WikidataOntologyEligibilityPolicy a okg:SourceEligibilityPolicy ;
     okg:catalogDataset <https://openknowledgegraphs.com/datasets/ontologies> ;
     okg:sourceDataset src:WikidataDataset ;
-    okg:sourceExclusion src:exclude-Q138494613,
+    okg:sourceExclusion src:exclude-Q138494985,
+        src:exclude-Q138494916,
+        src:exclude-Q138494613,
         src:exclude-Q138494685,
         src:exclude-Q138494729,
         src:exclude-Q138494749,
@@ -2399,3 +2401,15 @@ src:exclude-Q138494749 a okg:SourceExclusion ;
     dcterms:source <https://github.com/SteveHedden/open-knowledge-graphs/issues/307>,
         <https://ncbo.github.io/kg-bioportal/graphs/resource/TST7/> ;
     okg:sourceEntity wd:Q138494749 .
+
+src:exclude-Q138494985 a okg:SourceExclusion ;
+    dcterms:description "Local exclusion: inspected artifact is a small extract of existing FAST and Library of Congress terms, with no established independent reusable-resource scope. Reconsider if distinct scope and documentation are supplied. Reviewed in issue 307; Wikidata unchanged."@en ;
+    dcterms:source <https://github.com/SteveHedden/open-knowledge-graphs/issues/307>,
+        <https://ncbo.github.io/kg-bioportal/graphs/resource/MINI-FAST-1/> ;
+    okg:sourceEntity wd:Q138494985 .
+
+src:exclude-Q138494916 a okg:SourceExclusion ;
+    dcterms:description "Local exclusion for insufficient standalone-resource documentation: an academic repository OWL model is present, but publisher description is only Repository OWL and the artifact supplies no term labels or definitions beyond URI fragments. This is not an assertion that the model is fictitious or that its language or size disqualifies it. Reconsider with adequate identity and scope documentation. Reviewed in issue 307; Wikidata unchanged."@en ;
+    dcterms:source <https://github.com/SteveHedden/open-knowledge-graphs/issues/307>,
+        <https://ncbo.github.io/kg-bioportal/graphs/resource/REPOS/> ;
+    okg:sourceEntity wd:Q138494916 .
