@@ -30,7 +30,7 @@
   "@id": "https://openknowledgegraphs.com/resource/yago/",
   "name": "YAGO",
   "description": "knowledge base of people, places, organizations and other entities",
-  "url": "https://openknowledgegraphs.com/resource/yago/",
+  "url": "https://yago-knowledge.org/",
   "sameAs": "https://www.wikidata.org/wiki/Q8045810",
   "alternateName": "Yet Another Great Ontology",
   "isPartOf": {
@@ -51,6 +51,11 @@
   "mentions": [
     {
       "@type": "DefinedTermSet",
+      "@id": "https://openknowledgegraphs.com/resource/opendata-org/",
+      "name": "OpenData.org"
+    },
+    {
+      "@type": "DefinedTermSet",
       "@id": "https://openknowledgegraphs.com/resource/culturetechlens-black-cultural-knowledge-graph/",
       "name": "CultureTechLens Black Cultural Knowledge Graph"
     },
@@ -68,21 +73,29 @@
       "@type": "DefinedTermSet",
       "@id": "https://openknowledgegraphs.com/resource/en-q138494118/",
       "name": "Neuron Phenotype Ontology"
-    },
-    {
-      "@type": "DefinedTermSet",
-      "@id": "https://openknowledgegraphs.com/resource/en-q138494239/",
-      "name": "Sensitive Data Ontology"
     }
   ],
   "https://openknowledgegraphs.com/ontology#recommendation": [
+    {
+      "@id": "https://openknowledgegraphs.com/resource/yago/#recommendation-bda89325b825e161b787",
+      "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
+      "https://openknowledgegraphs.com/ontology#recommendationTarget": {
+        "@id": "https://openknowledgegraphs.com/resource/opendata-org/"
+      },
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 1,
+      "https://openknowledgegraphs.com/ontology#targetTitle": "OpenData.org",
+      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#KnowledgeGraph\",\"predicate\":\"http://www.w3.org/1999/02/22-rdf-syntax-ns#type\",\"subject\":\"https://openknowledgegraphs.com/resource/yago/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#KnowledgeGraph\",\"predicate\":\"http://www.w3.org/1999/02/22-rdf-syntax-ns#type\",\"subject\":\"https://openknowledgegraphs.com/resource/opendata-org/\"}]",
+      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_resource_type",
+      "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
+      "https://openknowledgegraphs.com/ontology#reasonText": "Same resource type: Knowledge Graph"
+    },
     {
       "@id": "https://openknowledgegraphs.com/resource/yago/#recommendation-05d5c5647bf87905f49c",
       "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
         "@id": "https://openknowledgegraphs.com/resource/culturetechlens-black-cultural-knowledge-graph/"
       },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 1,
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 2,
       "https://openknowledgegraphs.com/ontology#targetTitle": "CultureTechLens Black Cultural Knowledge Graph",
       "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#KnowledgeGraph\",\"predicate\":\"http://www.w3.org/1999/02/22-rdf-syntax-ns#type\",\"subject\":\"https://openknowledgegraphs.com/resource/yago/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#KnowledgeGraph\",\"predicate\":\"http://www.w3.org/1999/02/22-rdf-syntax-ns#type\",\"subject\":\"https://openknowledgegraphs.com/resource/culturetechlens-black-cultural-knowledge-graph/\"}]",
       "https://openknowledgegraphs.com/ontology#reasonCode": "shared_resource_type",
@@ -95,7 +108,7 @@
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
         "@id": "https://openknowledgegraphs.com/resource/data-commons/"
       },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 2,
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 3,
       "https://openknowledgegraphs.com/ontology#targetTitle": "Data Commons",
       "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#KnowledgeGraph\",\"predicate\":\"http://www.w3.org/1999/02/22-rdf-syntax-ns#type\",\"subject\":\"https://openknowledgegraphs.com/resource/yago/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#KnowledgeGraph\",\"predicate\":\"http://www.w3.org/1999/02/22-rdf-syntax-ns#type\",\"subject\":\"https://openknowledgegraphs.com/resource/data-commons/\"}]",
       "https://openknowledgegraphs.com/ontology#reasonCode": "shared_resource_type",
@@ -108,7 +121,7 @@
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
         "@id": "https://openknowledgegraphs.com/resource/data-set-knowledge-graph/"
       },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 3,
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 4,
       "https://openknowledgegraphs.com/ontology#targetTitle": "Data Set Knowledge Graph",
       "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#KnowledgeGraph\",\"predicate\":\"http://www.w3.org/1999/02/22-rdf-syntax-ns#type\",\"subject\":\"https://openknowledgegraphs.com/resource/yago/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#KnowledgeGraph\",\"predicate\":\"http://www.w3.org/1999/02/22-rdf-syntax-ns#type\",\"subject\":\"https://openknowledgegraphs.com/resource/data-set-knowledge-graph/\"}]",
       "https://openknowledgegraphs.com/ontology#reasonCode": "shared_resource_type",
@@ -121,22 +134,9 @@
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
         "@id": "https://openknowledgegraphs.com/resource/en-q138494118/"
       },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 4,
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 5,
       "https://openknowledgegraphs.com/ontology#targetTitle": "Neuron Phenotype Ontology",
       "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#KnowledgeGraph\",\"predicate\":\"http://www.w3.org/1999/02/22-rdf-syntax-ns#type\",\"subject\":\"https://openknowledgegraphs.com/resource/yago/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#KnowledgeGraph\",\"predicate\":\"http://www.w3.org/1999/02/22-rdf-syntax-ns#type\",\"subject\":\"https://openknowledgegraphs.com/resource/en-q138494118/\"}]",
-      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_resource_type",
-      "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
-      "https://openknowledgegraphs.com/ontology#reasonText": "Same resource type: Knowledge Graph"
-    },
-    {
-      "@id": "https://openknowledgegraphs.com/resource/yago/#recommendation-65f768cc1b78a3c7fb00",
-      "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
-      "https://openknowledgegraphs.com/ontology#recommendationTarget": {
-        "@id": "https://openknowledgegraphs.com/resource/en-q138494239/"
-      },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 5,
-      "https://openknowledgegraphs.com/ontology#targetTitle": "Sensitive Data Ontology",
-      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#KnowledgeGraph\",\"predicate\":\"http://www.w3.org/1999/02/22-rdf-syntax-ns#type\",\"subject\":\"https://openknowledgegraphs.com/resource/yago/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#KnowledgeGraph\",\"predicate\":\"http://www.w3.org/1999/02/22-rdf-syntax-ns#type\",\"subject\":\"https://openknowledgegraphs.com/resource/en-q138494239/\"}]",
       "https://openknowledgegraphs.com/ontology#reasonCode": "shared_resource_type",
       "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
       "https://openknowledgegraphs.com/ontology#reasonText": "Same resource type: Knowledge Graph"
@@ -162,6 +162,20 @@
       "about": {
         "@id": "https://openknowledgegraphs.com/resource/yago/"
       }
+    },
+    {
+      "@type": "WebSite",
+      "url": "https://yago-knowledge.org/",
+      "about": {
+        "@id": "https://openknowledgegraphs.com/resource/yago/"
+      },
+      "inLanguage": [
+        {
+          "@type": "Language",
+          "name": "English",
+          "sameAs": "http://www.wikidata.org/entity/Q1860"
+        }
+      ]
     },
     {
       "@type": "WebPage",
@@ -228,6 +242,11 @@
         "@type": "WebPage",
         "url": "http://www.wikidata.org/entity/statement/Q8045810-53b1ad01-4069-19dd-d3d9-610879a3fb4f",
         "description": "source code repository URL: https://github.com/yago-naga/yago4; version control system: Git; web interface software: GitHub"
+      },
+      {
+        "@type": "WebPage",
+        "url": "http://www.wikidata.org/entity/statement/Q8045810-B1D3DE2F-8351-45CE-A072-F01196B2D106",
+        "description": "software version identifier: 4.6; copyright license: Creative Commons Attribution 4.0 International"
       },
       {
         "@type": "WebPage",
@@ -479,11 +498,11 @@
 
 
       <div class="detail-links">
-
+        <a href="https://yago-knowledge.org/" data-link-type="homepage" target="_blank" rel="noopener noreferrer">Homepage &nearr;</a>
         <a href="https://www.wikidata.org/wiki/Q8045810" data-link-type="wikidata" target="_blank" rel="noopener noreferrer">Wikidata &nearr;</a>
         <a href="https://github.com/yago-naga/yago-4.5" data-link-type="source" target="_blank" rel="noopener noreferrer">Source &nearr;</a>
       </div>
-      <dl class="detail-facts"><div><dt>Latest version</dt><dd>4.6</dd></div><div><dt>License</dt><dd>Creative Commons Attribution 4.0 International (applies to part: YAGO 4.6)</dd></div></dl>
+      <dl class="detail-facts"><div><dt>Latest version</dt><dd>4.6</dd></div><div><dt>License</dt><dd>Creative Commons Attribution 4.0 International (version: 4.6)</dd></div></dl>
       <section class="detail-resource-links"><h2>Downloads</h2><ul><li><a href="https://yago-knowledge.org/data/yago4.6/" target="_blank" rel="noopener noreferrer">Download 6 &nearr;</a></li></ul></section>
 <section class="detail-resource-links"><h2>Documentation</h2><ul><li><a href="https://marketplace.sshopencloud.eu/tool-or-service/xQ9Fe1" target="_blank" rel="noopener noreferrer">marketplace.sshopencloud.eu/tool-or-service/xQ9Fe1 &nearr;</a></li><li><a href="https://tapor.ca/tools/377" target="_blank" rel="noopener noreferrer">tapor.ca/tools/377 &nearr;</a></li></ul></section>
 
@@ -491,7 +510,7 @@
       <div class="detail-related">
         <h2 class="detail-related-heading">Related resources</h2>
         <div class="detail-related-links">
-          <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/culturetechlens-black-cultural-knowledge-graph/"><span class="detail-related-reason">Same resource type</span><span class="detail-related-title">CultureTechLens Black Cultural Knowledge Graph</span><span class="detail-related-context">Knowledge Graph</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/data-commons/"><span class="detail-related-reason">Same resource type</span><span class="detail-related-title">Data Commons</span><span class="detail-related-context">Knowledge Graph</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/data-set-knowledge-graph/"><span class="detail-related-reason">Same resource type</span><span class="detail-related-title">Data Set Knowledge Graph</span><span class="detail-related-context">Knowledge Graph</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/en-q138494118/"><span class="detail-related-reason">Same resource type</span><span class="detail-related-title">Neuron Phenotype Ontology</span><span class="detail-related-context">Knowledge Graph</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/en-q138494239/"><span class="detail-related-reason">Same resource type</span><span class="detail-related-title">Sensitive Data Ontology</span><span class="detail-related-context">Knowledge Graph</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
+          <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/opendata-org/"><span class="detail-related-reason">Same resource type</span><span class="detail-related-title">OpenData.org</span><span class="detail-related-context">Knowledge Graph</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/culturetechlens-black-cultural-knowledge-graph/"><span class="detail-related-reason">Same resource type</span><span class="detail-related-title">CultureTechLens Black Cultural Knowledge Graph</span><span class="detail-related-context">Knowledge Graph</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/data-commons/"><span class="detail-related-reason">Same resource type</span><span class="detail-related-title">Data Commons</span><span class="detail-related-context">Knowledge Graph</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/data-set-knowledge-graph/"><span class="detail-related-reason">Same resource type</span><span class="detail-related-title">Data Set Knowledge Graph</span><span class="detail-related-context">Knowledge Graph</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/en-q138494118/"><span class="detail-related-reason">Same resource type</span><span class="detail-related-title">Neuron Phenotype Ontology</span><span class="detail-related-context">Knowledge Graph</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
         </div>
       </div>
 
@@ -500,8 +519,9 @@
       </div>
       <details class="detail-sources"><summary>Sources and details</summary><dl class="detail-properties"><div class="detail-property"><dt>Catalog identifiers</dt><dd><ul><li>Linked Open Data Cloud ID: yago <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q8045810-37B90A03-E4FB-49D2-B66C-A37E9C3E5792">Wikidata statement</a></li><li>Freebase ID: /m/051xzvf <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q8045810-E6728246-08F2-44B7-915B-9B61D936DFBB">Wikidata statement</a></li><li>Datahub page: yago <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q8045810-FFF750B2-79CC-48CD-AE5A-5C5BB1B648F1">Wikidata statement</a></li><li>Semantic Scholar topic ID: 363665 <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q8045810-ad4c81ff-49cb-4808-b123-2d97a993c54a">Wikidata statement</a></li></ul></dd></div>
 <div class="detail-property"><dt>Licenses</dt><dd><ul><li><a href="http://www.wikidata.org/entity/Q20007257" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International</a><ul class="detail-qualifiers"><li>applies to part: <a href="http://www.wikidata.org/entity/Q142136624" target="_blank" rel="noopener noreferrer">YAGO 4.6</a></li></ul> <span class="detail-tag">Preferred statement</span> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q8045810-B5D836A9-B1CF-4914-86AE-AA191EF899F1">Wikidata statement</a></li><li><a href="http://www.wikidata.org/entity/Q18199165" target="_blank" rel="noopener noreferrer">Creative Commons Attribution-ShareAlike 4.0 International</a> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q8045810-f4afd3e0-4e6d-c363-7bc3-c84564889e72">Wikidata statement</a></li></ul></dd></div>
-<div class="detail-property"><dt>Official websites</dt><dd><ul><li>https://yago-knowledge.org/ (unavailable)<ul class="detail-qualifiers"><li>language of work or name: <a href="http://www.wikidata.org/entity/Q1860" target="_blank" rel="noopener noreferrer">English</a></li></ul> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q8045810-2410393e-4e25-de8d-c0ba-2db025dd413f">Wikidata statement</a></li></ul></dd></div>
-<div class="detail-property"><dt>Source repositories</dt><dd><ul><li><a href="https://github.com/yago-naga/yago4" target="_blank" rel="noopener noreferrer">https://github.com/yago-naga/yago4</a><ul class="detail-qualifiers"><li>version control system: <a href="http://www.wikidata.org/entity/Q186055" target="_blank" rel="noopener noreferrer">Git</a></li><li>web interface software: <a href="http://www.wikidata.org/entity/Q364" target="_blank" rel="noopener noreferrer">GitHub</a></li></ul> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q8045810-53b1ad01-4069-19dd-d3d9-610879a3fb4f">Wikidata statement</a></li><li><a href="https://github.com/yago-naga/yago-4.5" target="_blank" rel="noopener noreferrer">https://github.com/yago-naga/yago-4.5</a><ul class="detail-qualifiers"><li>version control system: <a href="http://www.wikidata.org/entity/Q186055" target="_blank" rel="noopener noreferrer">Git</a></li><li>web interface software: <a href="http://www.wikidata.org/entity/Q364" target="_blank" rel="noopener noreferrer">GitHub</a></li><li>reason for preferred rank: <a href="http://www.wikidata.org/entity/Q71533355" target="_blank" rel="noopener noreferrer">most recent value</a></li></ul> <span class="detail-tag">Preferred statement</span> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q8045810-c297e424-4cc3-df7a-e7cc-bde377a38091">Wikidata statement</a></li><li><a href="https://github.com/yago-naga/yago3" target="_blank" rel="noopener noreferrer">https://github.com/yago-naga/yago3</a><ul class="detail-qualifiers"><li>version control system: <a href="http://www.wikidata.org/entity/Q186055" target="_blank" rel="noopener noreferrer">Git</a></li><li>web interface software: <a href="http://www.wikidata.org/entity/Q364" target="_blank" rel="noopener noreferrer">GitHub</a></li></ul> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q8045810-d9aa1062-4293-a2c8-9d39-115927147add">Wikidata statement</a></li></ul></dd></div></dl></details>
+<div class="detail-property"><dt>Official websites</dt><dd><ul><li><a href="https://yago-knowledge.org/" target="_blank" rel="noopener noreferrer">https://yago-knowledge.org/</a><ul class="detail-qualifiers"><li>language of work or name: <a href="http://www.wikidata.org/entity/Q1860" target="_blank" rel="noopener noreferrer">English</a></li></ul> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q8045810-2410393e-4e25-de8d-c0ba-2db025dd413f">Wikidata statement</a></li></ul></dd></div>
+<div class="detail-property"><dt>Source repositories</dt><dd><ul><li><a href="https://github.com/yago-naga/yago4" target="_blank" rel="noopener noreferrer">https://github.com/yago-naga/yago4</a><ul class="detail-qualifiers"><li>version control system: <a href="http://www.wikidata.org/entity/Q186055" target="_blank" rel="noopener noreferrer">Git</a></li><li>web interface software: <a href="http://www.wikidata.org/entity/Q364" target="_blank" rel="noopener noreferrer">GitHub</a></li></ul> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q8045810-53b1ad01-4069-19dd-d3d9-610879a3fb4f">Wikidata statement</a></li><li><a href="https://github.com/yago-naga/yago-4.5" target="_blank" rel="noopener noreferrer">https://github.com/yago-naga/yago-4.5</a><ul class="detail-qualifiers"><li>version control system: <a href="http://www.wikidata.org/entity/Q186055" target="_blank" rel="noopener noreferrer">Git</a></li><li>web interface software: <a href="http://www.wikidata.org/entity/Q364" target="_blank" rel="noopener noreferrer">GitHub</a></li><li>reason for preferred rank: <a href="http://www.wikidata.org/entity/Q71533355" target="_blank" rel="noopener noreferrer">most recent value</a></li></ul> <span class="detail-tag">Preferred statement</span> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q8045810-c297e424-4cc3-df7a-e7cc-bde377a38091">Wikidata statement</a></li><li><a href="https://github.com/yago-naga/yago3" target="_blank" rel="noopener noreferrer">https://github.com/yago-naga/yago3</a><ul class="detail-qualifiers"><li>version control system: <a href="http://www.wikidata.org/entity/Q186055" target="_blank" rel="noopener noreferrer">Git</a></li><li>web interface software: <a href="http://www.wikidata.org/entity/Q364" target="_blank" rel="noopener noreferrer">GitHub</a></li></ul> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q8045810-d9aa1062-4293-a2c8-9d39-115927147add">Wikidata statement</a></li></ul></dd></div>
+<div class="detail-property"><dt>Versions</dt><dd><ul><li>4.6<ul class="detail-qualifiers"><li>copyright license: <a href="http://www.wikidata.org/entity/Q20007257" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International</a></li></ul> <span class="detail-tag">Preferred statement</span> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q8045810-B1D3DE2F-8351-45CE-A072-F01196B2D106">Wikidata statement</a></li></ul></dd></div></dl></details>
     </main>
   </body>
 </html>
