@@ -38869,7 +38869,7 @@
         "activities": [],
         "assessment": {
           "limitedText": true,
-          "status": "deferred",
+          "status": "complete",
           "vocabularyVersion": "1.0.0"
         },
         "domains": [],
@@ -38911,7 +38911,7 @@
           "id": "https://openknowledgegraphs.com/entities/javascript",
           "sources": [
             {
-              "assignment": "https://openknowledgegraphs.com/tag-assignments/68a3532e00d6c6d7027b0d39d66cbe08b022424735cd06973cec0e1185a84cda",
+              "assignment": "https://openknowledgegraphs.com/tag-assignments/1308a886adec925e5bd19ab4bec4eaa7e2788f4e2b7d4d459dd7d7312b55dc6a",
               "field": "programmingLanguages",
               "kind": "classification",
               "method": "human-review",
@@ -47059,7 +47059,7 @@
         "activities": [],
         "assessment": {
           "limitedText": true,
-          "status": "deferred",
+          "status": "complete",
           "vocabularyVersion": "1.0.0"
         },
         "domains": [
@@ -52961,7 +52961,10 @@
         "Ontoshire validation client"
       ],
       "canonicalUrl": "https://openknowledgegraphs.com/software/ontogate/",
-      "categories": [],
+      "categories": [
+        "Technology & Web"
+      ],
+      "category": "Technology & Web",
       "description": "Python command-line tool and SDK for validating RDF data against versioned ontologies and SHACL shapes",
       "detailStatements": [
         {
@@ -53072,20 +53075,97 @@
           },
           "recommendationId": "https://openknowledgegraphs.com/software/ontogate/#recommendation-5c2741e297e4258a028a",
           "title": "pySHACL"
+        },
+        {
+          "canonicalUrl": "https://openknowledgegraphs.com/software/shacl-play/",
+          "rank": 2,
+          "reason": {
+            "code": "shared_software_type",
+            "direction": "shared",
+            "path": [
+              {
+                "object": "https://openknowledgegraphs.com/ontology#DataValidation",
+                "predicate": "https://openknowledgegraphs.com/ontology#softwareType",
+                "subject": "https://openknowledgegraphs.com/software/ontogate/"
+              },
+              {
+                "object": "https://openknowledgegraphs.com/ontology#DataValidation",
+                "predicate": "https://openknowledgegraphs.com/ontology#softwareType",
+                "subject": "https://openknowledgegraphs.com/software/shacl-play/"
+              }
+            ],
+            "text": "Same software type: Data Validation"
+          },
+          "recommendationId": "https://openknowledgegraphs.com/software/ontogate/#recommendation-d52178211765d37ae193",
+          "title": "SHACL Play!"
+        },
+        {
+          "canonicalUrl": "https://openknowledgegraphs.com/software/shacl-playground/",
+          "rank": 3,
+          "reason": {
+            "code": "shared_software_type",
+            "direction": "shared",
+            "path": [
+              {
+                "object": "https://openknowledgegraphs.com/ontology#DataValidation",
+                "predicate": "https://openknowledgegraphs.com/ontology#softwareType",
+                "subject": "https://openknowledgegraphs.com/software/ontogate/"
+              },
+              {
+                "object": "https://openknowledgegraphs.com/ontology#DataValidation",
+                "predicate": "https://openknowledgegraphs.com/ontology#softwareType",
+                "subject": "https://openknowledgegraphs.com/software/shacl-playground/"
+              }
+            ],
+            "text": "Same software type: Data Validation"
+          },
+          "recommendationId": "https://openknowledgegraphs.com/software/ontogate/#recommendation-4ce65fb32863473de3e9",
+          "title": "SHACL Playground"
         }
       ],
       "releaseDate": "2026-10-21",
       "releaseDatePrecision": "day",
       "sharedTags": {
-        "activities": [],
+        "activities": [
+          {
+            "broader": [],
+            "catalogPages": [],
+            "evidence": {
+              "field": "description",
+              "method": "human-review",
+              "phrase": "Python command-line tool and SDK for validating RDF data against versioned ontologies and SHACL shapes",
+              "reviewState": "reviewed",
+              "source": "https://openknowledgegraphs.com/software/ontogate/",
+              "vocabularyVersion": "1.0.0"
+            },
+            "id": "https://openknowledgegraphs.com/vocabularies/activities/data-validation",
+            "label": "Data validation"
+          }
+        ],
         "assessment": {
           "limitedText": false,
-          "status": "pending",
+          "status": "complete",
           "vocabularyVersion": "1.0.0"
         },
-        "domains": [],
+        "domains": [
+          {
+            "broader": [],
+            "catalogPages": [],
+            "evidence": {
+              "field": "description",
+              "method": "human-review",
+              "phrase": "Python command-line tool and SDK for validating RDF data against versioned ontologies and SHACL shapes",
+              "reviewState": "reviewed",
+              "source": "https://openknowledgegraphs.com/software/ontogate/",
+              "vocabularyVersion": "1.0.0"
+            },
+            "id": "https://openknowledgegraphs.com/ontology#TechnologyWeb",
+            "label": "Technology & Web"
+          }
+        ],
         "tools": []
       },
+      "softwareType": "Data Validation",
       "title": "ontogate",
       "types": [
         "Software"
@@ -57020,7 +57100,10 @@
         "Ontoshire ontology registry"
       ],
       "canonicalUrl": "https://openknowledgegraphs.com/software/ontoshire/",
-      "categories": [],
+      "categories": [
+        "Technology & Web"
+      ],
+      "category": "Technology & Web",
       "description": "online registry for publishing, browsing and querying versioned OWL and RDF ontologies",
       "detailStatements": [
         {
@@ -57040,16 +57123,149 @@
         "https://ontoshire.com/docs"
       ],
       "homepage": "https://ontoshire.com/",
+      "relatedTools": [
+        {
+          "canonicalUrl": "https://openknowledgegraphs.com/software/agrafe/",
+          "rank": 1,
+          "reason": {
+            "code": "shared_software_type",
+            "direction": "shared",
+            "path": [
+              {
+                "object": "https://openknowledgegraphs.com/ontology#OntologyEngineering",
+                "predicate": "https://openknowledgegraphs.com/ontology#softwareType",
+                "subject": "https://openknowledgegraphs.com/software/ontoshire/"
+              },
+              {
+                "object": "https://openknowledgegraphs.com/ontology#OntologyEngineering",
+                "predicate": "https://openknowledgegraphs.com/ontology#softwareType",
+                "subject": "https://openknowledgegraphs.com/software/agrafe/"
+              }
+            ],
+            "text": "Same software type: Ontology Engineering"
+          },
+          "recommendationId": "https://openknowledgegraphs.com/software/ontoshire/#recommendation-95e7cb6663c4cbd112e0",
+          "title": "Agrafe"
+        },
+        {
+          "canonicalUrl": "https://openknowledgegraphs.com/software/chowlk/",
+          "rank": 2,
+          "reason": {
+            "code": "shared_software_type",
+            "direction": "shared",
+            "path": [
+              {
+                "object": "https://openknowledgegraphs.com/ontology#OntologyEngineering",
+                "predicate": "https://openknowledgegraphs.com/ontology#softwareType",
+                "subject": "https://openknowledgegraphs.com/software/ontoshire/"
+              },
+              {
+                "object": "https://openknowledgegraphs.com/ontology#OntologyEngineering",
+                "predicate": "https://openknowledgegraphs.com/ontology#softwareType",
+                "subject": "https://openknowledgegraphs.com/software/chowlk/"
+              }
+            ],
+            "text": "Same software type: Ontology Engineering"
+          },
+          "recommendationId": "https://openknowledgegraphs.com/software/ontoshire/#recommendation-c599d62ab64194b1c0f7",
+          "title": "Chowlk"
+        },
+        {
+          "canonicalUrl": "https://openknowledgegraphs.com/software/context-ontology-accelerator/",
+          "rank": 3,
+          "reason": {
+            "code": "shared_software_type",
+            "direction": "shared",
+            "path": [
+              {
+                "object": "https://openknowledgegraphs.com/ontology#OntologyEngineering",
+                "predicate": "https://openknowledgegraphs.com/ontology#softwareType",
+                "subject": "https://openknowledgegraphs.com/software/ontoshire/"
+              },
+              {
+                "object": "https://openknowledgegraphs.com/ontology#OntologyEngineering",
+                "predicate": "https://openknowledgegraphs.com/ontology#softwareType",
+                "subject": "https://openknowledgegraphs.com/software/context-ontology-accelerator/"
+              }
+            ],
+            "text": "Same software type: Ontology Engineering"
+          },
+          "recommendationId": "https://openknowledgegraphs.com/software/ontoshire/#recommendation-dcd3923ab893a2d33550",
+          "title": "Context Ontology Accelerator"
+        },
+        {
+          "canonicalUrl": "https://openknowledgegraphs.com/software/dbpedia-archivo/",
+          "rank": 4,
+          "reason": {
+            "code": "shared_software_type",
+            "direction": "shared",
+            "path": [
+              {
+                "object": "https://openknowledgegraphs.com/ontology#OntologyEngineering",
+                "predicate": "https://openknowledgegraphs.com/ontology#softwareType",
+                "subject": "https://openknowledgegraphs.com/software/ontoshire/"
+              },
+              {
+                "object": "https://openknowledgegraphs.com/ontology#OntologyEngineering",
+                "predicate": "https://openknowledgegraphs.com/ontology#softwareType",
+                "subject": "https://openknowledgegraphs.com/software/dbpedia-archivo/"
+              }
+            ],
+            "text": "Same software type: Ontology Engineering"
+          },
+          "recommendationId": "https://openknowledgegraphs.com/software/ontoshire/#recommendation-1ef1ed45001536df0788",
+          "title": "DBPedia Archivo"
+        },
+        {
+          "canonicalUrl": "https://openknowledgegraphs.com/software/dosdp-tools/",
+          "rank": 5,
+          "reason": {
+            "code": "shared_software_type",
+            "direction": "shared",
+            "path": [
+              {
+                "object": "https://openknowledgegraphs.com/ontology#OntologyEngineering",
+                "predicate": "https://openknowledgegraphs.com/ontology#softwareType",
+                "subject": "https://openknowledgegraphs.com/software/ontoshire/"
+              },
+              {
+                "object": "https://openknowledgegraphs.com/ontology#OntologyEngineering",
+                "predicate": "https://openknowledgegraphs.com/ontology#softwareType",
+                "subject": "https://openknowledgegraphs.com/software/dosdp-tools/"
+              }
+            ],
+            "text": "Same software type: Ontology Engineering"
+          },
+          "recommendationId": "https://openknowledgegraphs.com/software/ontoshire/#recommendation-e8e3c64999a4288f0bcd",
+          "title": "DOSDP Tools"
+        }
+      ],
       "sharedTags": {
         "activities": [],
         "assessment": {
           "limitedText": false,
-          "status": "pending",
+          "status": "complete",
           "vocabularyVersion": "1.0.0"
         },
-        "domains": [],
+        "domains": [
+          {
+            "broader": [],
+            "catalogPages": [],
+            "evidence": {
+              "field": "description",
+              "method": "human-review",
+              "phrase": "online registry for publishing, browsing and querying versioned OWL and RDF ontologies",
+              "reviewState": "reviewed",
+              "source": "https://openknowledgegraphs.com/software/ontoshire/",
+              "vocabularyVersion": "1.0.0"
+            },
+            "id": "https://openknowledgegraphs.com/ontology#TechnologyWeb",
+            "label": "Technology & Web"
+          }
+        ],
         "tools": []
       },
+      "softwareType": "Ontology Engineering",
       "title": "Ontoshire",
       "types": [
         "Software"
@@ -85611,8 +85827,31 @@
           "title": "SHACL"
         },
         {
-          "canonicalUrl": "https://openknowledgegraphs.com/software/shacl-playground/",
+          "canonicalUrl": "https://openknowledgegraphs.com/software/ontogate/",
           "rank": 3,
+          "reason": {
+            "code": "shared_software_type",
+            "direction": "shared",
+            "path": [
+              {
+                "object": "https://openknowledgegraphs.com/ontology#DataValidation",
+                "predicate": "https://openknowledgegraphs.com/ontology#softwareType",
+                "subject": "https://openknowledgegraphs.com/software/shacl-play/"
+              },
+              {
+                "object": "https://openknowledgegraphs.com/ontology#DataValidation",
+                "predicate": "https://openknowledgegraphs.com/ontology#softwareType",
+                "subject": "https://openknowledgegraphs.com/software/ontogate/"
+              }
+            ],
+            "text": "Same software type: Data Validation"
+          },
+          "recommendationId": "https://openknowledgegraphs.com/software/shacl-play/#recommendation-d1f2131950ad8a83cd9f",
+          "title": "ontogate"
+        },
+        {
+          "canonicalUrl": "https://openknowledgegraphs.com/software/shacl-playground/",
+          "rank": 4,
           "reason": {
             "code": "shared_software_type",
             "direction": "shared",
@@ -85965,8 +86204,31 @@
           "title": "SHACL"
         },
         {
-          "canonicalUrl": "https://openknowledgegraphs.com/software/shacl-play/",
+          "canonicalUrl": "https://openknowledgegraphs.com/software/ontogate/",
           "rank": 3,
+          "reason": {
+            "code": "shared_software_type",
+            "direction": "shared",
+            "path": [
+              {
+                "object": "https://openknowledgegraphs.com/ontology#DataValidation",
+                "predicate": "https://openknowledgegraphs.com/ontology#softwareType",
+                "subject": "https://openknowledgegraphs.com/software/shacl-playground/"
+              },
+              {
+                "object": "https://openknowledgegraphs.com/ontology#DataValidation",
+                "predicate": "https://openknowledgegraphs.com/ontology#softwareType",
+                "subject": "https://openknowledgegraphs.com/software/ontogate/"
+              }
+            ],
+            "text": "Same software type: Data Validation"
+          },
+          "recommendationId": "https://openknowledgegraphs.com/software/shacl-playground/#recommendation-d1f2131950ad8a83cd9f",
+          "title": "ontogate"
+        },
+        {
+          "canonicalUrl": "https://openknowledgegraphs.com/software/shacl-play/",
+          "rank": 4,
           "reason": {
             "code": "shared_software_type",
             "direction": "shared",
@@ -87851,7 +88113,9 @@
           },
           {
             "broader": [],
-            "catalogPages": [],
+            "catalogPages": [
+              "https://openknowledgegraphs.com/software/streamingmassif/"
+            ],
             "evidence": {
               "field": "description",
               "method": "entity-match+contextual-v2:gpt-5.4-2026-03-05:source-boundaries-4",
@@ -102935,7 +103199,7 @@
         "activities": [],
         "assessment": {
           "limitedText": true,
-          "status": "deferred",
+          "status": "complete",
           "vocabularyVersion": "1.0.0"
         },
         "domains": [
