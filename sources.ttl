@@ -1058,7 +1058,9 @@ kgjs:remotive a dcat:Dataset ;
 src:WikidataOntologyEligibilityPolicy a okg:SourceEligibilityPolicy ;
     okg:catalogDataset <https://openknowledgegraphs.com/datasets/ontologies> ;
     okg:sourceDataset src:WikidataDataset ;
-    okg:sourceExclusion src:exclude-Q1120915,
+    okg:sourceExclusion src:exclude-Q138494034,
+        src:exclude-Q138494050,
+        src:exclude-Q1120915,
         src:exclude-Q138494474,
         src:exclude-Q138494592,
         src:exclude-Q116185807,
@@ -2303,3 +2305,17 @@ src:exclude-Q1120915 a okg:SourceExclusion ;
     dcterms:source <https://github.com/SteveHedden/open-knowledge-graphs/issues/307>,
         <https://www.sweetscape.com/010editor/repository/files/CDA.bt> ;
     okg:sourceEntity wd:Q1120915 .
+
+# Approved issue 307 local scope decision; upstream identity preserved.
+src:exclude-Q138494034 a okg:SourceExclusion ;
+    dcterms:description "Group 4-Data Science in Practice: Classroom/group exercise with minimal SKOS content and a placeholder example.com namespace. Excluded from ordinary resource results after source review in issue 307."@en ;
+    dcterms:source <https://github.com/SteveHedden/open-knowledge-graphs/issues/307>,
+        <https://bioportal.bioontology.org/ontologies/G4-DSIP> ;
+    okg:sourceEntity wd:Q138494034 .
+
+# Approved issue 307 local scope decision; upstream identity preserved.
+src:exclude-Q138494050 a okg:SourceExclusion ;
+    dcterms:description "opd_test: Explicitly described by BioPortal as opd test for group 2, using a placeholder example.com namespace. Excluded from ordinary resource results after source review in issue 307."@en ;
+    dcterms:source <https://github.com/SteveHedden/open-knowledge-graphs/issues/307>,
+        <https://bioportal.bioontology.org/ontologies/OPDT> ;
+    okg:sourceEntity wd:Q138494050 .
