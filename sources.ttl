@@ -1058,7 +1058,9 @@ kgjs:remotive a dcat:Dataset ;
 src:WikidataOntologyEligibilityPolicy a okg:SourceEligibilityPolicy ;
     okg:catalogDataset <https://openknowledgegraphs.com/datasets/ontologies> ;
     okg:sourceDataset src:WikidataDataset ;
-    okg:sourceExclusion src:exclude-Q138494057,
+    okg:sourceExclusion src:exclude-Q138494262,
+        src:exclude-Q138494495,
+        src:exclude-Q138494057,
         src:exclude-Q138494641,
         src:exclude-Q138494092,
         src:exclude-Q138494047,
@@ -2357,3 +2359,15 @@ src:exclude-Q138494092 a okg:SourceExclusion ;
         <https://bioportal.bioontology.org/ontologies/RGD>,
         <https://ncbo.github.io/kg-bioportal/graphs/resource/RGD/> ;
     okg:sourceEntity wd:Q138494092 .
+
+src:exclude-Q138494262 a okg:SourceExclusion ;
+    dcterms:description "Example/test deposit: BioPortal description is dasf; the transformed artifact contains a minimal example.com OWL families import model. No independently documented reusable vocabulary established. Reviewed in issue 307; Wikidata unchanged."@en ;
+    dcterms:source <https://github.com/SteveHedden/open-knowledge-graphs/issues/307>,
+        <https://ncbo.github.io/kg-bioportal/graphs/resource/FDSAJFAHSJK/> ;
+    okg:sourceEntity wd:Q138494262 .
+
+src:exclude-Q138494495 a okg:SourceExclusion ;
+    dcterms:description "Admission hold: transformed artifact contains only id, prov_code, prov_name and worker_amt field labels without definitions or sufficient purpose documentation. Reconsider when the semantic artifact and intended scope are documented. Reviewed in issue 307; Wikidata unchanged."@en ;
+    dcterms:source <https://github.com/SteveHedden/open-knowledge-graphs/issues/307>,
+        <https://ncbo.github.io/kg-bioportal/graphs/resource/PU/> ;
+    okg:sourceEntity wd:Q138494495 .
