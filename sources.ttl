@@ -1058,7 +1058,10 @@ kgjs:remotive a dcat:Dataset ;
 src:WikidataOntologyEligibilityPolicy a okg:SourceEligibilityPolicy ;
     okg:catalogDataset <https://openknowledgegraphs.com/datasets/ontologies> ;
     okg:sourceDataset src:WikidataDataset ;
-    okg:sourceExclusion src:exclude-Q138494047,
+    okg:sourceExclusion src:exclude-Q138494057,
+        src:exclude-Q138494641,
+        src:exclude-Q138494092,
+        src:exclude-Q138494047,
         src:exclude-Q138494119,
         src:exclude-Q138494034,
         src:exclude-Q138494050,
@@ -2333,3 +2336,24 @@ src:exclude-Q138494119 a okg:SourceExclusion ;
     dcterms:source <https://github.com/SteveHedden/open-knowledge-graphs/issues/307>,
         <https://ncbo.github.io/kg-bioportal/graphs/resource/DSIP2324_DEMO/> ;
     okg:sourceEntity wd:Q138494119 .
+
+src:exclude-Q138494057 a okg:SourceExclusion ;
+    dcterms:description "test1 shares identical transformed nodes and relationships with TEST_A, whose publisher describes an example ontology created with Owlready2. Approved exclusion of example deposits from ordinary catalog results. Reviewed in issue 307; Wikidata unchanged."@en ;
+    dcterms:source <https://github.com/SteveHedden/open-knowledge-graphs/issues/307>,
+        <https://bioportal.bioontology.org/ontologies/TESTEX>,
+        <https://ncbo.github.io/kg-bioportal/graphs/resource/TESTEX/> ;
+    okg:sourceEntity wd:Q138494057 .
+
+src:exclude-Q138494641 a okg:SourceExclusion ;
+    dcterms:description "BioPortal explicitly describes an example ontology created with Owlready2; its transformed graph duplicates TESTEX. Approved example-deposit exclusion. Reviewed in issue 307; Wikidata unchanged."@en ;
+    dcterms:source <https://github.com/SteveHedden/open-knowledge-graphs/issues/307>,
+        <https://bioportal.bioontology.org/ontologies/TEST_A>,
+        <https://ncbo.github.io/kg-bioportal/graphs/resource/TEST_A/> ;
+    okg:sourceEntity wd:Q138494641 .
+
+src:exclude-Q138494092 a okg:SourceExclusion ;
+    dcterms:description "Admission hold: BioPortal has a summary-only listing and NCBO reports no_submission with no downloadable artifact. Reconsider when a usable semantic artifact and identity documentation become available; this is not a claim that the item is fictitious. Reviewed in issue 307; Wikidata unchanged."@en ;
+    dcterms:source <https://github.com/SteveHedden/open-knowledge-graphs/issues/307>,
+        <https://bioportal.bioontology.org/ontologies/RGD>,
+        <https://ncbo.github.io/kg-bioportal/graphs/resource/RGD/> ;
+    okg:sourceEntity wd:Q138494092 .
