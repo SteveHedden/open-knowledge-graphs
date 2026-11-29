@@ -59,6 +59,8 @@ def files_for(root, kind):
     if history.exists(): paths.append(history.relative_to(root).as_posix())
     evidence = root/f'data/classification-evidence/{kind}'
     paths.extend(p.relative_to(root).as_posix() for p in evidence.glob('*.json'))
+    contexts=root/f'data/classification-contexts/{kind}'
+    paths.extend(p.relative_to(root).as_posix() for p in contexts.glob('*.json'))
     return sorted(paths)
 
 
@@ -66,7 +68,7 @@ def copy_dataset(source, root, kind):
     wanted = set(files_for(source, kind))
     for relative in set(files_for(root, kind)) - wanted:
         # A pre-ledger snapshot must not erase reviewed discovery backfill.
-        if relative != 'data/jobs/identity-history.json' and not relative.startswith(('data/classification-history/','data/classification-evidence/')):
+        if relative != 'data/jobs/identity-history.json' and not relative.startswith(('data/classification-history/','data/classification-evidence/','data/classification-contexts/')):
             (root/relative).unlink()
     for relative in sorted(wanted):
         target = root/relative; target.parent.mkdir(parents=True, exist_ok=True)
@@ -76,6 +78,9 @@ def copy_dataset(source, root, kind):
     # Old sealed snapshots may still carry the accumulated assessment history.
     # Retain correction bindings, but do not reintroduce that history into Git.
     from classification_review import archive
+    import classification_store as store
+    for path in (root/f'data/classification-evidence/{kind}').glob('*.json'):
+        store.compact_evidence(root,path,kind)
     archive(root,kind)
 
 

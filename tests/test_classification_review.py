@@ -163,8 +163,8 @@ class EndToEndTests(unittest.TestCase):
                 ('relationContext',Literal('requested-skill')),('requirementStatus',Literal('preferred'))]:g.add((a,tags.OKG[p],v))
     g.serialize(draft,format='turtle')
     self.assertEqual(review.import_results(root,draft),1)
-    before=(root/review.RESULTS).read_bytes();review.import_results(root,draft)
-    self.assertEqual(before,(root/review.RESULTS).read_bytes())
+    before=review.load_results(root);review.import_results(root,draft)
+    self.assertEqual(before,review.load_results(root))
     reviewed=review.build_backlog(root);self.assertEqual(next(x for x in reviewed['records'] if x['id']==row['id'])['status'],'reviewed')
     tags.run(root,only={'jobs'});current=tags.read(root/'data/jobs/jobs.json')[0]
     self.assertEqual(current['sharedTags']['tools'][0]['id'],TERM['id'])
@@ -174,9 +174,9 @@ class EndToEndTests(unittest.TestCase):
     live={row['id']:{'inputHash':row['inputHash'],'review':str(s),'status':'complete'}}
     self.assertEqual(issue.reconcile({'records':[entry]},live),[])
     current['description']='No programming experience needed.';tags.write_json(root/'data/jobs/jobs.json',[current])
-    original=(root/review.RESULTS).read_bytes()
+    original=review.load_results(root)
     with self.assertRaisesRegex(ValueError,'Stale'):review.import_results(root,draft)
-    self.assertEqual(original,(root/review.RESULTS).read_bytes())
+    self.assertEqual(original,review.load_results(root))
     tags.run(root,only={'jobs'});changed=tags.read(root/'data/jobs/jobs.json')[0]
     self.assertEqual(changed['sharedTags']['tools'],[])
     self.assertEqual(changed['sharedTags']['assessment']['status'],'pending')
@@ -206,7 +206,7 @@ class CommittedReviewEvidenceTests(unittest.TestCase):
     key=tags.digest([result['subject'],result['inputHash'],result['vocabularyContext']])
     path=ROOT/'data/classification-evidence'/result['kind']/(key+'.json')
     self.assertTrue(path.is_file(), 'Stored review is missing its exact evidence snapshot: '+str(path.relative_to(ROOT)))
-    saved=json.loads(path.read_text())
+    saved=review.store.evidence(ROOT,path,result['kind'])
     self.assertEqual(saved['subject'],result['subject'])
     self.assertEqual(tags.digest(saved['fields']),result['inputHash'])
     self.assertEqual(saved['vocabularyContext'],result['vocabularyContext'])
