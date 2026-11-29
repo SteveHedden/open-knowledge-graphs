@@ -243,7 +243,7 @@ class AuditContractTests(unittest.TestCase):
         self.assertEqual(
             set(policy.exclusions),
             set(ALL_SOURCE_EXCLUSIONS)
-            | {"Q120432101", "Q131861687", "Q138494592", "Q138494474", "Q1120915", "Q138494034", "Q138494050", "Q138494047", "Q138494119", "Q138494057", "Q138494641", "Q138494092"},
+            | {"Q120432101", "Q131861687", "Q138494592", "Q138494474", "Q1120915", "Q138494034", "Q138494050", "Q138494047", "Q138494119", "Q138494057", "Q138494641", "Q138494092", "Q138494262", "Q138494495", "Q138494613", "Q138494685", "Q138494729", "Q138494749", "Q138494985", "Q138494916"},
         )
         records = {record["qid"]: record for record in self.audit["records"]}
         for qid in REVIEWED_LOCAL_EXCLUSIONS:
