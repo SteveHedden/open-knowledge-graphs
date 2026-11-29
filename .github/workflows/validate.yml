@@ -9,9 +9,9 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    # The full regression suite can consume most of 20 minutes on hosted runners.
-    # Leave room for the catalog, evidence and snapshot validation steps.
-    timeout-minutes: 30
+    # Regression and jobs suites together can take 28 minutes on hosted runners.
+    # Reserve time for catalog/evidence/manifest validation and runner variability.
+    timeout-minutes: 60
 
     steps:
       - name: Checkout repository
@@ -63,7 +63,7 @@ jobs:
 
       - name: Run KG Jobs tests
         if: steps.scope.outputs.ui_only != 'true'
-        run: python -m pytest jobs/tests -q
+        run: python -m pytest jobs/tests -q --durations=10
 
       - name: Run generation-aware API and Vectorize tests
         if: steps.scope.outputs.ui_only != 'true'

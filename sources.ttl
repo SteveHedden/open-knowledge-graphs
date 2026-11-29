@@ -1058,7 +1058,8 @@ kgjs:remotive a dcat:Dataset ;
 src:WikidataOntologyEligibilityPolicy a okg:SourceEligibilityPolicy ;
     okg:catalogDataset <https://openknowledgegraphs.com/datasets/ontologies> ;
     okg:sourceDataset src:WikidataDataset ;
-    okg:sourceExclusion src:exclude-Q138494592,
+    okg:sourceExclusion src:exclude-Q138494474,
+        src:exclude-Q138494592,
         src:exclude-Q116185807,
         src:exclude-Q116185838,
         src:exclude-Q120432101,
@@ -2287,3 +2288,10 @@ src:exclude-Q138494592 a okg:SourceExclusion ;
     dcterms:source <https://github.com/SteveHedden/open-knowledge-graphs/issues/239>,
         <https://web.archive.org/web/20250319094415/https://bioportal.bioontology.org/ontologies/ZAHRAHADDAD> ;
     okg:sourceEntity wd:Q138494592 .
+
+# Approved issue 307 decision: an upload-compatibility test, not a catalog resource.
+src:exclude-Q138494474 a okg:SourceExclusion ;
+    dcterms:description "Experimental Ontology (EXON) is a Protégé-to-BioPortal upload compatibility test. Excluded from ordinary resource results after source review in issue 307; preserve its upstream ontology identity."@en ;
+    dcterms:source <https://github.com/SteveHedden/open-knowledge-graphs/issues/307>,
+        <https://bioportal.bioontology.org/ontologies/EXON> ;
+    okg:sourceEntity wd:Q138494474 .
