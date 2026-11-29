@@ -9,12 +9,12 @@ Local exclusions only; Wikidata unchanged:
 
 Sources: https://bioportal.bioontology.org/ontologies/G4-DSIP and https://bioportal.bioontology.org/ontologies/OPDT .
 
-## Further inspection — proposals only
+## Further inspection
 
 Downloaded and inspected KGX nodes from NCBO's public KG-BioPortal release links on the following pages:
 
-- https://ncbo.github.io/kg-bioportal/graphs/resource/TEST-M4M20-PAV/ : vocabulary title/description are placeholders; subject 1 has definition "some definition". Recommend local exclusion as a template/test deposit; not yet applied.
-- https://ncbo.github.io/kg-bioportal/graphs/resource/DSIP2324_DEMO/ : scheme describes itself as a template for Leiden Institute of Advanced Computer Science buildings and courses, in example.com/LIACSVocab. Recommend local exclusion as an educational demonstration; not yet applied.
+- https://ncbo.github.io/kg-bioportal/graphs/resource/TEST-M4M20-PAV/ : vocabulary title/description are placeholders; subject 1 has definition "some definition". User approved local exclusion as a template/test deposit; implemented.
+- https://ncbo.github.io/kg-bioportal/graphs/resource/DSIP2324_DEMO/ : scheme describes itself as a template for Leiden Institute of Advanced Computer Science buildings and courses, in example.com/LIACSVocab. User approved local exclusion as an educational demonstration; implemented.
 - https://ncbo.github.io/kg-bioportal/graphs/resource/TESTEX/ : actual biomedical schema content includes drugs, diseases, clinical studies, targets, and references. Preserve pending identity/documentation review; the name test1 alone is insufficient for exclusion.
 - https://bioportal.bioontology.org/ontologies/RGD : summary-only listing, no submissions or metrics verified. No exclusion or upstream reclassification applied without stronger evidence.
 

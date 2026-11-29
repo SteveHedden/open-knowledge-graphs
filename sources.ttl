@@ -1058,7 +1058,9 @@ kgjs:remotive a dcat:Dataset ;
 src:WikidataOntologyEligibilityPolicy a okg:SourceEligibilityPolicy ;
     okg:catalogDataset <https://openknowledgegraphs.com/datasets/ontologies> ;
     okg:sourceDataset src:WikidataDataset ;
-    okg:sourceExclusion src:exclude-Q138494034,
+    okg:sourceExclusion src:exclude-Q138494047,
+        src:exclude-Q138494119,
+        src:exclude-Q138494034,
         src:exclude-Q138494050,
         src:exclude-Q1120915,
         src:exclude-Q138494474,
@@ -2319,3 +2321,15 @@ src:exclude-Q138494050 a okg:SourceExclusion ;
     dcterms:source <https://github.com/SteveHedden/open-knowledge-graphs/issues/307>,
         <https://bioportal.bioontology.org/ontologies/OPDT> ;
     okg:sourceEntity wd:Q138494050 .
+
+src:exclude-Q138494047 a okg:SourceExclusion ;
+    dcterms:description "M4M test vocabulary contains placeholder title, description, subject 1 and some definition rather than a developed reusable vocabulary. Approved local scope exclusion in issue 307; preserve upstream identity."@en ;
+    dcterms:source <https://github.com/SteveHedden/open-knowledge-graphs/issues/307>,
+        <https://ncbo.github.io/kg-bioportal/graphs/resource/TEST-M4M20-PAV/> ;
+    okg:sourceEntity wd:Q138494047 .
+
+src:exclude-Q138494119 a okg:SourceExclusion ;
+    dcterms:description "DSIP demonstration describes itself as a classroom template for Leiden Institute of Advanced Computer Science buildings and courses, using an example.com namespace. Approved local scope exclusion in issue 307; preserve upstream identity."@en ;
+    dcterms:source <https://github.com/SteveHedden/open-knowledge-graphs/issues/307>,
+        <https://ncbo.github.io/kg-bioportal/graphs/resource/DSIP2324_DEMO/> ;
+    okg:sourceEntity wd:Q138494119 .
