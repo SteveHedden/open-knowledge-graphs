@@ -369,19 +369,23 @@ function makeMedia(width) {
 function makeHistory(window, initialSearch) {
   const entries = [initialSearch || ""];
   let cursor = 0;
+  const calls = [];
   const setUrl = (url) => {
     const parsed = new URL(url, "https://example.test/");
     window.location.pathname = parsed.pathname;
     window.location.search = parsed.search;
   };
   return {
+    calls,
     pushState(_state, _title, url) {
+      calls.push({ method: "pushState", url });
       entries.splice(cursor + 1);
       entries.push(new URL(url, "https://example.test/").search);
       cursor = entries.length - 1;
       setUrl(url);
     },
     replaceState(_state, _title, url) {
+      calls.push({ method: "replaceState", url });
       entries[cursor] = new URL(url, "https://example.test/").search;
       setUrl(url);
     },
@@ -1269,7 +1273,25 @@ test("query URLs without a sort default to relevance across catalogs", async () 
   payloads.jobs = items.map((item, i) => ({...item, id: String(i), classification: "qualified", active: true}));
   for (const tab of ["ontologies", "software", "jobs"]) {
     const app = await createApp({payloads, search: `?tab=${tab}&q=needle`});
-    assert.equal(new URLSearchParams(app.window.location.search).get("sort"), "relevance");
+    assert.equal(app.window.location.search, `?tab=${tab}&q=needle`);
     assert.equal(app.document.getElementById(`${tab}-table-body`).children[0].children[0].textContent, "Needle");
+  }
+});
+
+
+test("startup loads the catalog without emitting a history navigation", async () => {
+  const payloads = defaultPayloads(syntheticItems(75, "Resource"), syntheticItems(75, "Software"));
+  for (const search of ["", "?utm_source=newsletter", "?tab=software&q=fixture"]) {
+    const app = await createApp({ payloads, search });
+    assert.equal(app.window.location.search, search);
+    assert.deepEqual(app.window.history.calls, []);
+    const tab = search.includes("tab=software") ? "software" : "ontologies";
+    assert.equal(recordCount(app.document.getElementById(`${tab}-table-body`)), 50);
+    searchFor(app, "fixture");
+    assert.equal(app.window.history.calls.at(-1).method, "pushState");
+    assert.equal(new URLSearchParams(app.window.location.search).get("q"), "fixture");
+    app.window.history.back();
+    assert.equal(app.window.location.search, search);
+    assert.equal(recordCount(app.document.getElementById(`${tab}-table-body`)), 50);
   }
 });

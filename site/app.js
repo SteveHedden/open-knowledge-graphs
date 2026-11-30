@@ -2089,7 +2089,9 @@
     }
     state = normalizeState(parseStateFromUrl());
     bindEvents();
-    applyState(state, "replace");
+    // Render without rewriting the arrival URL: Umami counts history changes
+    // as pageviews. User interactions still update the URL normally.
+    applyState(state, "none");
   }
 
   init();
