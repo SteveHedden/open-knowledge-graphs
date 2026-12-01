@@ -3,8 +3,30 @@ import json
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
-from job_provenance import adzuna_provenance, reviewed_requisition
+from job_provenance import adzuna_provenance, reviewed_requisition, corrected_employer
 from job_identity import reconcile_recurring, empty_history
+
+
+def test_carma_employer_correction_is_exact_and_survives_refresh():
+    from live_pipeline import _prepare_for_reconciliation
+    row = dict(id='carma-test', hiringOrganization='Future of Life Institute',
+               sourceDataset='https://openknowledgegraphs.com/jobs/source/himalayas',
+               sourceRecordId='https://himalayas.app/companies/future-of-life-institute/jobs/ai-safety-argumentation-platform-research-engineer',
+               organizationIri='https://example.org/wrong-employer',
+               firstSeenAt='2026-11-29T11:37:16Z')
+    original = copy.deepcopy(row)
+    result = _prepare_for_reconciliation([row], {})[0]
+    assert result['hiringOrganization'] == 'CARMA'
+    assert result['sourceHiringOrganization'] == 'Future of Life Institute'
+    assert 'organizationIri' not in result
+    assert result['firstSeenAt'] == row['firstSeenAt']
+    assert corrected_employer(result) == result
+    assert row == original
+    for change in [dict(sourceRecordId='another-job'),
+                   dict(sourceDataset='https://example.org/another-source'),
+                   dict(hiringOrganization='Another Employer')]:
+        other = {**row, **change}
+        assert corrected_employer(other) == other
 
 
 def ad(ident='a', location='Austin'):

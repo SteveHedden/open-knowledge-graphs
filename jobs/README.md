@@ -46,6 +46,13 @@ failure leaves the preceding complete runtime snapshot and raw evidence intact.
 
 ## Classification
 
+Reviewed employer corrections live in `curation/employer-corrections.json`.
+They match an exact source dataset, source record ID, and expected employer;
+the ingestion pipeline applies them before organization reconciliation. The
+original employer label and supporting evidence remain in the JSON record.
+These are posting-specific corrections, not aliases for every job on a shared
+recruiting portal.
+
 The existing strong controlled-vocabulary route is shared by aggregators and
 first-party records. Aggregator behavior is otherwise unchanged.
 

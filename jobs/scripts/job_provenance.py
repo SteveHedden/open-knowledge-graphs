@@ -6,6 +6,24 @@ import re
 from pathlib import Path
 
 REVIEW_PATH = Path(__file__).resolve().parents[1] / 'curation/reviewed-job-requisitions.json'
+EMPLOYER_CORRECTIONS_PATH = Path(__file__).resolve().parents[1] / 'curation/employer-corrections.json'
+
+
+def corrected_employer(record):
+    """Apply reviewed corrections to exact source records, retaining attribution."""
+    row = copy.deepcopy(record)
+    for rule in json.loads(EMPLOYER_CORRECTIONS_PATH.read_text())['corrections']:
+        if (row.get('sourceDataset') != rule['sourceDataset']
+                or row.get('sourceRecordId') != rule['sourceRecordId']
+                or row.get('hiringOrganization') not in
+                (rule['sourceEmployer'], rule['hiringOrganization'])):
+            continue
+        row.setdefault('sourceHiringOrganization', rule['sourceEmployer'])
+        row['hiringOrganization'] = rule['hiringOrganization']
+        # A previous name-based organization match must not survive correction.
+        row.pop('organizationIri', None)
+        row['employerCorrectionEvidence'] = rule['evidence']
+    return row
 
 
 def adzuna_provenance(record, raw=None):
