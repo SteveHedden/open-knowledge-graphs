@@ -72,6 +72,21 @@ class DatasetSnapshotTests(unittest.TestCase):
         snapshots.copy_dataset(destination,self.root,'jobs')
         self.assertEqual(tags.read(self.root/'data/jobs/identity-history.json'),ledger)
 
+    def test_copy_dataset_from_jobs_directory_with_relative_root(self):
+        evidence_path = 'data/classification-evidence/resource/fixture.json'
+        original = {'kind': 'resource', 'vocabularyContext': {}}
+        tags.write_json(self.root/evidence_path, original)
+        destination = self.seal('resource', 'resource-relative')
+        (self.root/'jobs').mkdir(exist_ok=True)
+        previous = Path.cwd()
+        try:
+            os.chdir(self.root/'jobs')
+            snapshots.copy_dataset(destination, Path('..'), 'resource')
+        finally:
+            os.chdir(previous)
+        import classification_store as store
+        self.assertEqual(store.evidence(self.root, evidence_path, 'resource'), original)
+
     def test_complete_dataset_output_and_content_identity(self):
         for kind in snapshots.KINDS:
             destination=self.seal(kind,kind)

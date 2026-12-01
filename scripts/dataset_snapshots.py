@@ -65,6 +65,8 @@ def files_for(root, kind):
 
 
 def copy_dataset(source, root, kind):
+    # Jobs invokes hydration with --root ..; evidence paths must not double it.
+    root = Path(root).resolve()
     wanted = set(files_for(source, kind))
     for relative in set(files_for(root, kind)) - wanted:
         # A pre-ledger snapshot must not erase reviewed discovery backfill.
