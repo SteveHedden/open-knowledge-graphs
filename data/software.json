@@ -21346,8 +21346,31 @@
           "title": "Neo4j"
         },
         {
-          "canonicalUrl": "https://openknowledgegraphs.com/software/orientdb/",
+          "canonicalUrl": "https://openknowledgegraphs.com/software/omnigraph/",
           "rank": 4,
+          "reason": {
+            "code": "shared_source_type",
+            "direction": "shared",
+            "path": [
+              {
+                "object": "http://www.wikidata.org/entity/Q137916409",
+                "predicate": "https://openknowledgegraphs.com/ontology#sourceType",
+                "subject": "https://openknowledgegraphs.com/software/falkordb-q141103185/"
+              },
+              {
+                "object": "http://www.wikidata.org/entity/Q137916409",
+                "predicate": "https://openknowledgegraphs.com/ontology#sourceType",
+                "subject": "https://openknowledgegraphs.com/software/omnigraph/"
+              }
+            ],
+            "text": "Both classified as: graph database management system"
+          },
+          "recommendationId": "https://openknowledgegraphs.com/software/falkordb-q141103185/#recommendation-51b14be187b70ba0ab66",
+          "title": "Omnigraph"
+        },
+        {
+          "canonicalUrl": "https://openknowledgegraphs.com/software/orientdb/",
+          "rank": 5,
           "reason": {
             "code": "shared_source_type",
             "direction": "shared",
@@ -21367,29 +21390,6 @@
           },
           "recommendationId": "https://openknowledgegraphs.com/software/falkordb-q141103185/#recommendation-c70e08d1d301c2c41a51",
           "title": "OrientDB"
-        },
-        {
-          "canonicalUrl": "https://openknowledgegraphs.com/software/sparksee/",
-          "rank": 5,
-          "reason": {
-            "code": "shared_source_type",
-            "direction": "shared",
-            "path": [
-              {
-                "object": "http://www.wikidata.org/entity/Q137916409",
-                "predicate": "https://openknowledgegraphs.com/ontology#sourceType",
-                "subject": "https://openknowledgegraphs.com/software/falkordb-q141103185/"
-              },
-              {
-                "object": "http://www.wikidata.org/entity/Q137916409",
-                "predicate": "https://openknowledgegraphs.com/ontology#sourceType",
-                "subject": "https://openknowledgegraphs.com/software/sparksee/"
-              }
-            ],
-            "text": "Both classified as: graph database management system"
-          },
-          "recommendationId": "https://openknowledgegraphs.com/software/falkordb-q141103185/#recommendation-3739fc2e7a320007f6e8",
-          "title": "Sparksee"
         }
       ],
       "releaseDate": "2026-11-24",
@@ -52273,7 +52273,10 @@
     {
       "aliases": [],
       "canonicalUrl": "https://openknowledgegraphs.com/software/omnigraph/",
-      "categories": [],
+      "categories": [
+        "Technology & Web"
+      ],
+      "category": "Technology & Web",
       "description": "graph database management system with typed schemas, branching, and object storage",
       "detailStatements": [
         {
@@ -52485,12 +52488,28 @@
         "activities": [],
         "assessment": {
           "limitedText": false,
-          "status": "pending",
+          "status": "complete",
           "vocabularyVersion": "1.0.0"
         },
-        "domains": [],
+        "domains": [
+          {
+            "broader": [],
+            "catalogPages": [],
+            "evidence": {
+              "field": "description",
+              "method": "human-review",
+              "phrase": "graph database management system with typed schemas, branching, and object storage",
+              "reviewState": "reviewed",
+              "source": "https://openknowledgegraphs.com/software/omnigraph/",
+              "vocabularyVersion": "1.0.0"
+            },
+            "id": "https://openknowledgegraphs.com/ontology#TechnologyWeb",
+            "label": "Technology & Web"
+          }
+        ],
         "tools": []
       },
+      "softwareType": "Graph Database",
       "sourceRepo": "https://github.com/ModernRelay/omnigraph",
       "title": "Omnigraph",
       "types": [
