@@ -2534,3 +2534,14 @@ src:include-Q142364861 a okg:SourceInclusion ;
     okg:sourceDataset src:WikidataDataset ;
     okg:sourceEntity wd:Q142364861 ;
     okg:targetTerm okg:Taxonomy .
+
+# Reviewed existing resource; replace reliance on erroneous biological-taxonomy typing, issue #386.
+src:include-Q138858299 a okg:SourceInclusion ;
+    dcterms:description "IAB Content Taxonomy is a reviewed digital-content classification, not biological taxonomy. Duplicate Q135643554 redirects here; preserve the existing catalog identity."@en ;
+    dcterms:source <https://iabtechlab.com/standards/content-taxonomy/>,
+        <https://github.com/SteveHedden/open-knowledge-graphs/issues/386> ;
+    okg:catalogDataset <https://openknowledgegraphs.com/datasets/ontologies> ;
+    okg:projectionValue "Taxonomy" ;
+    okg:sourceDataset src:WikidataDataset ;
+    okg:sourceEntity wd:Q138858299 ;
+    okg:targetTerm okg:Taxonomy .
