@@ -1,0 +1,91 @@
+# Source snapshot; trailing whitespace normalized. See batch385-benton-commit.txt.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/CatalogueOfLife/coldp/master/metadata.json
+
+# Full dataset title
+title: Benton Chordate Classification
+
+# Short, hopefully unique name for the dataset
+alias: Benton
+
+# Multi parapgraph description / abstract of the dataset
+description: |
+  The classification given is a ‘conservative cladistic’ scheme based upon the cladograms described in this book.
+  The hierarchical ranking (indenting) of the group names gives an indication of the ranking of taxa in the cladogram.
+  There have been proposals recently to avoid naming the ranks of taxa (e.g. ‘Placodermi’, ‘Dipnoi’),
+  but rank names are used here (e.g. ‘Class Placodermi’, ‘Order Dipnoi’) in order to provide a broad marker
+  to the relative positions of clades within the hierarchical scheme.
+  Further, there is a debate about the use of traditional group names, such as Archosauria or Mammalia,
+  whether they should be used in an inclusive sense to indicate the clade that is closest to the original definition of the name,
+  or in an exclusive sense to refer to the crown-group clade only, that is, the minimal clade defined by the closest common ancestor of all living forms.
+  The former usage is used here.
+  All groups named are monophyletic, except for a very small number of commonly used paraphyletic groupnames
+  which is mentioned in the comments/remarks of such names.
+  Allgroups have living members, unless they are marked †.
+
+  Classifications are based on overviews by Forey and Janvier (1993) and Donoghue et al. (2000) for agnathans;
+  Goujet (2001) and Smith and Johanson (2003) for placoderms;
+  de Carvalho (1996) for chondrichthyans;
+  Gardiner et al. (1996) and Johnson and Patterson (1996) for actinopterygians;
+  Zhu and Schultze (2001) for sarcopterygians;
+  Ruta et al. (2003a) and Yates and Warren (2000) for amphibians;
+  Benton (1993b, 1999a), O’Keefe (2002), Rauhut (2003), and Lee et al. (in press) for reptiles;
+  Chiappe (2002b) and Cracraft et al. (in press) for birds;
+  and Luo et al. (2002a) and McKenna and Bell (1997) for mammals.
+
+# Keywords list. Added in v1.1
+keyword:
+  - taxonomy
+  - paleo
+  - vertebrate
+
+# Official release date of this version in ISO YYYY-MM-DD. Will be part of the default citation!
+issued: 2005
+
+# See also https://mds.3riverswetweather.org/atlas/docs/semver/
+version: 1.0.0
+
+# Single point of contact for questions
+contact:
+  given: Markus
+  family: Döring
+  email: mdoering@gbif.org
+  organisation: Global Biodiversity Information Facility
+  city: Berlin
+  country: DE
+
+creator:
+  - given: Markus
+    family: Döring
+    email: mdoering@gbif.org
+    orcid: 0000-0003-3756-4793
+    organisation: Global Biodiversity Information Facility
+    city: Berlin
+    country: DE
+
+geographicScope: global
+taxonomicScope: Vertebrata
+taxonomicScopeInEnglish: Vertebrates
+temporalScope: Paleo to extant
+
+# Any Open Definition license ID: https://licenses.opendefinition.org/licenses/groups/all.json
+# Must be CC0-1.0 or CC-BY-4.0 to be used by COL !!!
+license: CC-BY-4.0
+
+# Link to a website for the dataset
+url: https://github.com/CatalogueOfLife/data-benton
+
+source:
+  # example record
+  - id: Benton2005
+    type: book
+    author:
+      - given: Michael James
+        family: Benton
+    title: Vertebrate Palaeontology
+    publisher: Blackwell Science Ltd
+    issued: 2004-10
+    edition: 3rd
+    ISBN: 978-0-632-05637-8
+    url: https://www.wiley.com/en-gb/Vertebrate+Palaeontology%2C+3rd+Edition-p-9780632056378
+
+notes: The classification is phylogenetically oriented and uses ranks rather freely
