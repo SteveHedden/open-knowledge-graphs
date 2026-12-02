@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Wait for the resource/software cohort before publication pins its snapshots."""
+"""Wait for the resource/software/jobs cohort before publication pins its snapshots."""
 import json
 import os
 import subprocess
 import time
 from urllib.parse import urlencode
 
-WORKFLOWS = ('update-resource.yml', 'update-software.yml', 'refresh-catalog-data.yml')
+WORKFLOWS = ('update-resource.yml', 'update-software.yml', 'refresh-catalog-data.yml', 'update-jobs.yml')
 
 
 def active_runs(pages, branch):
@@ -33,7 +33,7 @@ def fetch_active_runs(repository, branch):
     return active_runs(pages, branch)
 
 
-def wait_until_idle(fetch, *, timeout=5400, quiet_seconds=30, poll_seconds=15,
+def wait_until_idle(fetch, *, timeout=12000, quiet_seconds=30, poll_seconds=15,
                     clock=time.monotonic, sleep=time.sleep, log=print):
     deadline = clock() + timeout
     idle_since = None
@@ -42,7 +42,7 @@ def wait_until_idle(fetch, *, timeout=5400, quiet_seconds=30, poll_seconds=15,
         runs = fetch()  # API errors fail closed; do not pin stale data.
         current = clock()
         if current >= deadline:
-            raise TimeoutError('Resource/software refreshes did not settle before the publication deadline.')
+            raise TimeoutError('Resource/software/jobs refreshes did not settle before the publication deadline.')
         ids = tuple(run['id'] for run in runs)
         if ids != previous:
             log('Waiting for refresh runs: ' + ', '.join(map(str, ids)) if ids else
@@ -53,7 +53,7 @@ def wait_until_idle(fetch, *, timeout=5400, quiet_seconds=30, poll_seconds=15,
         elif idle_since is None:
             idle_since = current
         elif current - idle_since >= quiet_seconds:
-            log('Resource and software outputs are ready to pin together.')
+            log('Resource, software, and jobs outputs are ready to pin together.')
             return
         sleep(min(poll_seconds, max(0, deadline - current)))
 

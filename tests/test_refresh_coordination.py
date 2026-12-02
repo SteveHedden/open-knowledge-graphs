@@ -41,8 +41,8 @@ def test_active_selection_includes_parent_and_queued_runs_not_completed_or_unrel
     selected = barrier.active_runs([{'workflow_runs': [
         run(1, status='completed'), run(2, 'update-software.yml', 'queued'),
         run(3, 'refresh-catalog-data.yml'), run(4, branch='feature'),
-        run(5, 'update-data.yml'), run(6, status='waiting')]}], 'main')
-    assert [r['id'] for r in selected] == [2, 3, 6]
+        run(5, 'update-data.yml'), run(6, status='waiting'), run(7, 'update-jobs.yml', 'queued')]}], 'main')
+    assert [r['id'] for r in selected] == [2, 3, 6, 7]
 
 
 def test_api_error_and_timeout_never_authorize_publication():
@@ -59,12 +59,23 @@ def test_combined_refresh_and_barrier_precede_publication():
     assert 'uses: ./.github/workflows/update-resource.yml' in combined
     assert 'uses: ./.github/workflows/update-software.yml' in combined
     assert 'schedule:' in combined
-    for name in ['update-resource.yml', 'update-software.yml']:
+    for name in ['update-resource.yml', 'update-software.yml', 'update-jobs.yml']:
         text = (ROOT / '.github/workflows' / name).read_text()
         assert 'workflow_call:' in text and 'workflow_dispatch:' in text
         assert 'schedule:' not in text
     publisher = (ROOT / '.github/workflows/update-data.yml').read_text()
-    assert '"Refresh Resources and Software"' in publisher
+    assert '"Refresh Resources Software and Jobs"' in publisher
     assert publisher.index('wait_for_catalog_refreshes.py') < publisher.index('Pin latest validated dataset snapshots')
     assert "needs: publication_gate" in publisher
     assert 'EMBEDDINGS_PAUSED: "true"' in publisher
+
+
+def test_midnight_batch_is_the_only_automatic_publication_trigger():
+    combined = (ROOT / '.github/workflows/refresh-catalog-data.yml').read_text()
+    assert 'cron: "0 6 * * *"' in combined
+    assert 'uses: ./.github/workflows/update-jobs.yml' in combined
+    assert 'secrets: inherit' in combined
+    publisher = (ROOT / '.github/workflows/update-data.yml').read_text()
+    assert 'schedule:' not in publisher
+    assert 'workflows: ["Refresh Resources Software and Jobs"]' in publisher
+    assert "github.event.workflow_run.conclusion == 'success'" in publisher

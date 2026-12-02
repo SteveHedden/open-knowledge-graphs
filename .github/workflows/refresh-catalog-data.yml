@@ -1,8 +1,9 @@
-name: Refresh Resources and Software
+name: Refresh Resources Software and Jobs
 
 on:
   schedule:
-    - cron: "23 5 * * *"
+    # Costa Rica stays on UTC-6: 06:00 UTC is midnight local time.
+    - cron: "0 6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -18,3 +19,6 @@ jobs:
     uses: ./.github/workflows/update-resource.yml
   software:
     uses: ./.github/workflows/update-software.yml
+  jobs_data:
+    uses: ./.github/workflows/update-jobs.yml
+    secrets: inherit

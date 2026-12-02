@@ -1,10 +1,8 @@
 name: Publish Catalog Generation
 
 on:
-  schedule:
-    - cron: "23 6 * * *"
   workflow_run:
-    workflows: ["Update KG Jobs Data", "Refresh Resource Data", "Refresh Software Data", "Refresh Resources and Software"]
+    workflows: ["Refresh Resources Software and Jobs"]
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -37,8 +35,9 @@ concurrency:
 
 jobs:
   publication_gate:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    timeout-minutes: 210
     outputs:
       should_publish: ${{ steps.decision.outputs.should_publish }}
       reason: ${{ steps.decision.outputs.reason }}
@@ -58,7 +57,7 @@ jobs:
         with:
           ref: ${{ github.ref_name }}
 
-      - name: Wait for resource and software refreshes to finish
+      - name: Wait for resource, software, and jobs refreshes to finish
         if: (github.event_name != 'workflow_dispatch' || inputs.initialize_semantic_search != true) && inputs.ui_only != true
         env:
           GH_TOKEN: ${{ github.token }}

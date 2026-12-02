@@ -10,13 +10,13 @@ gate=importlib.util.module_from_spec(spec);sys.modules[spec.name]=gate;spec.load
 
 class PublicationGateTests(unittest.TestCase):
     def test_manual_and_recovery_requests(self):
-        for event in ('workflow_dispatch','schedule'):
+        for event in ('workflow_dispatch',):
             self.assertTrue(gate.decide(event_name=event,default_branch='main').should_publish)
 
-    def test_failed_and_manual_refreshes_can_publish_last_good_mix(self):
+    def test_only_successful_batches_publish_automatically(self):
         for status in ('success','failure','cancelled'):
             for event in ('schedule','workflow_dispatch'):
-                self.assertTrue(gate.decide(event_name='workflow_run',default_branch='main',upstream_branch='main',upstream_event=event,upstream_conclusion=status).should_publish)
+                self.assertEqual(gate.decide(event_name='workflow_run',default_branch='main',upstream_branch='main',upstream_event=event,upstream_conclusion=status).should_publish, status == 'success')
 
     def test_untrusted_branch_and_unknown_triggers_are_rejected(self):
         for branch in ('feature',''):
