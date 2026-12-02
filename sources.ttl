@@ -2514,3 +2514,23 @@ src:include-Q3621310 a okg:SourceInclusion ;
     okg:sourceDataset src:WikidataDataset ;
     okg:sourceEntity wd:Q3621310 ;
     okg:targetTerm okg:Taxonomy .
+
+# Individually reviewed biological taxonomy, issue #385.
+src:include-Q1057044 a okg:SourceInclusion ;
+    dcterms:description "Historical Ponder and Lindberg 1997 gastropod classification; distinct from its describing article and the later Bouchet classifications."@en ;
+    dcterms:source <https://doi.org/10.1111/j.1096-3642.1997.tb00137.x>, <https://github.com/SteveHedden/open-knowledge-graphs/issues/385> ;
+    okg:catalogDataset <https://openknowledgegraphs.com/datasets/ontologies> ;
+    okg:projectionValue "Taxonomy" ;
+    okg:sourceDataset src:WikidataDataset ;
+    okg:sourceEntity wd:Q1057044 ;
+    okg:targetTerm okg:Taxonomy .
+
+# Individually reviewed biological taxonomy, issue #385.
+src:include-Q142364861 a okg:SourceInclusion ;
+    dcterms:description "Complete Benton Chordate Classification, independently distributed by Catalogue of Life; distinct from the book and existing dinosaur-section item Q124359233."@en ;
+    dcterms:source <https://github.com/CatalogueOfLife/data-benton>, <https://github.com/SteveHedden/open-knowledge-graphs/issues/385> ;
+    okg:catalogDataset <https://openknowledgegraphs.com/datasets/ontologies> ;
+    okg:projectionValue "Taxonomy" ;
+    okg:sourceDataset src:WikidataDataset ;
+    okg:sourceEntity wd:Q142364861 ;
+    okg:targetTerm okg:Taxonomy .
