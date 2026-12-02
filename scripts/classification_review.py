@@ -116,6 +116,8 @@ def corrections_hash(root, owner):
 
 
 def validate_result(r, record, terms, root):
+    # Evidence paths passed to the store must not include a relative root twice.
+    root=Path(root).resolve()
     if r['version']!=VERSION or r['kind']!=record['kind']:raise ValueError('Unsupported result version or kind')
     if r['subject']!=record['subject'] or r['inputHash']!=tags.digest(record['fields']):raise ValueError('Stale input evidence')
     if r['correctionsHash']!=corrections_hash(root,r['subject']):raise ValueError('Human corrections changed')

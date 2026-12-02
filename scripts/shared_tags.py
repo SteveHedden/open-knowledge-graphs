@@ -379,7 +379,7 @@ def previous_assignments(raw,terms):
 
 def run(root=ROOT,history=None,cache_path=None,allow_llm=False,only=None,workers=3,batch_size=10):
     from classification_review import vocabulary, collect_prior, prepare_record, archive, build_backlog, correction_bindings, save_bindings
-    root=Path(root);terms,vocab_digest=load_vocabulary(root)
+    root=Path(root).resolve();terms,vocab_digest=load_vocabulary(root)
     review_terms=vocabulary(root,terms)
     records,payloads=gather(root,history)
     if only:records=[r for r in records if r['kind'] in only]

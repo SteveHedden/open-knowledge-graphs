@@ -42,6 +42,18 @@ class ReviewTests(unittest.TestCase):
   sid=tags.digest([self.r['subject'],h,ctx]);review.atom_json(self.root/f'data/classification-evidence/jobs/{sid}.json',
        {'subject':self.r['subject'],'fields':self.r['fields'],'vocabularyContext':ctx})
   return value
+ def test_review_evidence_from_jobs_directory_with_relative_root(self):
+  result=self.result()
+  (self.root/'jobs').mkdir()
+  previous=Path.cwd()
+  try:
+   review.os.chdir(self.root/'jobs')
+   r=copy.deepcopy(self.r)
+   rows=review.prepare_record(Path('..'),r,self.terms,{},[result],{})
+   self.assertEqual(len(rows),1)
+   self.assertEqual(r['assessment_status'],'complete')
+  finally:
+   review.os.chdir(previous)
  def test_untagged_is_pending_without_network(self):
   with patch.object(tags.requests,'post',side_effect=AssertionError('API used')):
    r,rows=self.prepare()
