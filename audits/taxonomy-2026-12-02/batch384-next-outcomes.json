@@ -1,0 +1,27 @@
+{
+  "California": {
+    "qid": "Q6565550",
+    "status": "In review",
+    "resourceEvidence": "October 2006 report specifies nine named regions and county membership, with criteria and authorship. It establishes a reusable regional scheme.",
+    "identityConflict": "Existing item also has subclass-of region/geographic-entity claims and a singular region label, while carrying the scheme report, taxonomy type and Wikipedia list. Neither repurposing this class nor creating a duplicate scheme is justified without a separate modeling decision.",
+    "nextAction": "Review inbound region classifications and propose a scheme/class split or clarified identity with exact statement scope. Preserve all claims meanwhile.",
+    "source": "https://breakthroughcommunities.info/wp-content/uploads/2020/12/cesp_regions_report.pdf",
+    "inboundEvidence": "All nine named regions have P31 Q6565550; see batch384-next-california-inbound.json.",
+    "decision": "Do not admit Q6565550 as the scheme or rewrite the class. A separately identified scheme item is the proposed follow-up; item creation remains deferred pending precise identity/modeling review."
+  },
+  "census": {
+    "status": "Approved",
+    "scope": "1921 England/Wales occupation-code scheme, not census observations, occupation dictionary publication or industry classification.",
+    "source": "https://www.nomisweb.co.uk/sources/census_1921",
+    "evidence": "Official landing page links User Guide and Geography and Classifications Metadata, explicitly describing code lists for occupational classifications. User Guide identifies orders, sub-orders, groups and codes.",
+    "downloadScope": "Metadata workbook also includes geographies and industry; no claim that it exclusively represents this taxonomy."
+  },
+  "nature": {
+    "status": "Approved",
+    "scope": "Named subject ConceptScheme; preserved as distinct from whole SciGraph platform.",
+    "sources": [
+      "https://github.com/springernature/scigraph/blob/f7a17899ff9e31c6b4bbed5b9c9207389feab4d2/2017Q4/models/taxonomies/subjects/springernature-scigraph-subjects.cc-by.2017-11-07.ttl",
+      "https://www.nature.com/subjects"
+    ]
+  }
+}

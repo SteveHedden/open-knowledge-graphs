@@ -2448,3 +2448,25 @@ src:include-Q5128393 a okg:SourceInclusion ;
     okg:sourceDataset src:WikidataDataset ;
     okg:sourceEntity wd:Q5128393 ;
     okg:targetTerm okg:Taxonomy .
+
+# Reviewed taxonomy admission, issue #384; preserve existing Wikidata types.
+src:include-Q110979776 a okg:SourceInclusion ;
+    dcterms:description "Nature Subjects Taxonomy, the publisher's named polyhierarchical subject ConceptScheme. Official historical SKOS distribution and current subject browser establish a distinct resource; this inclusion does not admit the whole SciGraph platform."@en ;
+    dcterms:source <https://github.com/springernature/scigraph/blob/f7a17899ff9e31c6b4bbed5b9c9207389feab4d2/2017Q4/models/taxonomies/subjects/springernature-scigraph-subjects.cc-by.2017-11-07.ttl>,
+        <https://github.com/SteveHedden/open-knowledge-graphs/issues/384> ;
+    okg:catalogDataset <https://openknowledgegraphs.com/datasets/ontologies> ;
+    okg:projectionValue "Taxonomy" ;
+    okg:sourceDataset src:WikidataDataset ;
+    okg:sourceEntity wd:Q110979776 ;
+    okg:targetTerm okg:Taxonomy .
+
+# Reviewed taxonomy admission, issue #384; preserve existing Wikidata types.
+src:include-Q126327328 a okg:SourceInclusion ;
+    dcterms:description "1921 England and Wales census occupation-code classification, a historical reusable hierarchical code system documented by ONS and Nomis. Distinct from census observations, the occupation dictionary and industry codes."@en ;
+    dcterms:source <https://www.nomisweb.co.uk/output/census/1921/1921_user_guide.pdf>,
+        <https://github.com/SteveHedden/open-knowledge-graphs/issues/384> ;
+    okg:catalogDataset <https://openknowledgegraphs.com/datasets/ontologies> ;
+    okg:projectionValue "Taxonomy" ;
+    okg:sourceDataset src:WikidataDataset ;
+    okg:sourceEntity wd:Q126327328 ;
+    okg:targetTerm okg:Taxonomy .

@@ -1,0 +1,57 @@
+{
+  "status": "Applied and verified in user-attended mode; see batch384-next-wikidata-receipts.json.",
+  "scope": "Existing items; only add source-backed URLs. Preserve all existing claims, including old Nature homepage. No new items or P31 changes.",
+  "edits": [
+    {
+      "qid": "Q110979776",
+      "baserevid": 2135896658,
+      "add_claims": [
+        {
+          "property": "P856",
+          "value": "https://www.nature.com/subjects",
+          "rank": "preferred",
+          "reference_url": "https://www.nature.com/subjects"
+        },
+        {
+          "property": "P973",
+          "value": "https://github.com/springernature/scigraph/blob/f7a17899ff9e31c6b4bbed5b9c9207389feab4d2/2017Q4/models/taxonomies/subjects/springernature-scigraph-subjects.cc-by.2017-11-07.ttl",
+          "reference_url": "https://github.com/springernature/scigraph/blob/f7a17899ff9e31c6b4bbed5b9c9207389feab4d2/2017Q4/models/taxonomies/subjects/springernature-scigraph-subjects.cc-by.2017-11-07.ttl"
+        },
+        {
+          "property": "P953",
+          "value": "https://raw.githubusercontent.com/springernature/scigraph/f7a17899ff9e31c6b4bbed5b9c9207389feab4d2/2017Q4/models/taxonomies/subjects/springernature-scigraph-subjects.cc-by.2017-11-07.ttl",
+          "reference_url": "https://github.com/springernature/scigraph/blob/f7a17899ff9e31c6b4bbed5b9c9207389feab4d2/2017Q4/models/taxonomies/subjects/springernature-scigraph-subjects.cc-by.2017-11-07.ttl"
+        }
+      ]
+    },
+    {
+      "qid": "Q126327328",
+      "baserevid": 2172130764,
+      "add_claims": [
+        {
+          "property": "P973",
+          "value": "https://www.nomisweb.co.uk/sources/census_1921",
+          "reference_url": "https://www.nomisweb.co.uk/sources/census_1921"
+        },
+        {
+          "property": "P973",
+          "value": "https://www.nomisweb.co.uk/output/census/1921/1921_user_guide.pdf",
+          "reference_url": "https://www.nomisweb.co.uk/sources/census_1921"
+        }
+      ]
+    }
+  ],
+  "executionMode": {
+    "interactive": true,
+    "maxlagOmitted": true,
+    "rationale": "User recalled and requested established interactive workflow; prior November12 decisions and MediaWiki Manual:Maxlag_parameter permit omission for interactive tasks. Background defaults unchanged.",
+    "retainedChecks": [
+      "duplicate checks",
+      "baserevid",
+      "assert=user",
+      "preserve existing statements",
+      "full entity read-back"
+    ],
+    "guidance": "https://www.mediawiki.org/wiki/Manual:Maxlag_parameter"
+  }
+}
