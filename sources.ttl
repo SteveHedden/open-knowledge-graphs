@@ -2426,3 +2426,25 @@ src:exclude-Q138494916 a okg:SourceExclusion ;
     dcterms:source <https://github.com/SteveHedden/open-knowledge-graphs/issues/307>,
         <https://ncbo.github.io/kg-bioportal/graphs/resource/REPOS/> ;
     okg:sourceEntity wd:Q138494916 .
+
+# Reviewed taxonomy admission, issue #384; does not expand Q7211 traversal.
+src:include-Q11822186 a okg:SourceInclusion ;
+    dcterms:description "Polish Classification of Activities (PKD), a named statistical classification of economic activities. Reviewed individually in issue 384; preserve the general scheme identity and distinguish the 2025 revision from the historical 2007 distribution."@en ;
+    dcterms:source <https://eli.gov.pl/api/acts/DU/2024/1936/text.html>,
+        <https://github.com/SteveHedden/open-knowledge-graphs/issues/384> ;
+    okg:catalogDataset <https://openknowledgegraphs.com/datasets/ontologies> ;
+    okg:projectionValue "Taxonomy" ;
+    okg:sourceDataset src:WikidataDataset ;
+    okg:sourceEntity wd:Q11822186 ;
+    okg:targetTerm okg:Taxonomy .
+
+# Reviewed taxonomy admission, issue #384; does not expand Q7211 traversal.
+src:include-Q5128393 a okg:SourceInclusion ;
+    dcterms:description "NCES Classification of Instructional Programs, a named hierarchical taxonomy of instructional programs. Reviewed individually in issue 384; keep the scheme distinct from education statistics datasets and its 2020 edition."@en ;
+    dcterms:source <https://nces.ed.gov/ipeds/cipcode/Files/2020_CIP_Introduction.pdf>,
+        <https://github.com/SteveHedden/open-knowledge-graphs/issues/384> ;
+    okg:catalogDataset <https://openknowledgegraphs.com/datasets/ontologies> ;
+    okg:projectionValue "Taxonomy" ;
+    okg:sourceDataset src:WikidataDataset ;
+    okg:sourceEntity wd:Q5128393 ;
+    okg:targetTerm okg:Taxonomy .
