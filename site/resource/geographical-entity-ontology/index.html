@@ -51,6 +51,11 @@
     },
     {
       "@type": "DefinedTermSet",
+      "@id": "https://openknowledgegraphs.com/resource/basic-geo-wgs84-lat-long-vocabulary/",
+      "name": "WGS84 Geo Positioning: an RDF vocabulary"
+    },
+    {
+      "@type": "DefinedTermSet",
       "@id": "https://openknowledgegraphs.com/resource/geonames/",
       "name": "GeoNames"
     },
@@ -58,11 +63,6 @@
       "@type": "DefinedTermSet",
       "@id": "https://openknowledgegraphs.com/resource/rda-cartographic-data-type/",
       "name": "RDA cartographic data type"
-    },
-    {
-      "@type": "DefinedTermSet",
-      "@id": "https://openknowledgegraphs.com/resource/street-list-of-hanover/",
-      "name": "street list of Hanover"
     }
   ],
   "https://openknowledgegraphs.com/ontology#recommendation": [
@@ -93,12 +93,25 @@
       "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Geospatial"
     },
     {
+      "@id": "https://openknowledgegraphs.com/resource/geographical-entity-ontology/#recommendation-6b9e2003f71982473f20",
+      "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
+      "https://openknowledgegraphs.com/ontology#recommendationTarget": {
+        "@id": "https://openknowledgegraphs.com/resource/basic-geo-wgs84-lat-long-vocabulary/"
+      },
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 3,
+      "https://openknowledgegraphs.com/ontology#targetTitle": "WGS84 Geo Positioning: an RDF vocabulary",
+      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#Geospatial\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/geographical-entity-ontology/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#Geospatial\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/basic-geo-wgs84-lat-long-vocabulary/\"}]",
+      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
+      "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
+      "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Geospatial"
+    },
+    {
       "@id": "https://openknowledgegraphs.com/resource/geographical-entity-ontology/#recommendation-34e16355a60cb41e89a4",
       "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
         "@id": "https://openknowledgegraphs.com/resource/geonames/"
       },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 3,
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 4,
       "https://openknowledgegraphs.com/ontology#targetTitle": "GeoNames",
       "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#Geospatial\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/geographical-entity-ontology/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#Geospatial\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/geonames/\"}]",
       "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
@@ -111,22 +124,9 @@
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
         "@id": "https://openknowledgegraphs.com/resource/rda-cartographic-data-type/"
       },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 4,
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 5,
       "https://openknowledgegraphs.com/ontology#targetTitle": "RDA cartographic data type",
       "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#Geospatial\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/geographical-entity-ontology/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#Geospatial\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/rda-cartographic-data-type/\"}]",
-      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
-      "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
-      "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Geospatial"
-    },
-    {
-      "@id": "https://openknowledgegraphs.com/resource/geographical-entity-ontology/#recommendation-2b7c879aa880bec77844",
-      "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
-      "https://openknowledgegraphs.com/ontology#recommendationTarget": {
-        "@id": "https://openknowledgegraphs.com/resource/street-list-of-hanover/"
-      },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 5,
-      "https://openknowledgegraphs.com/ontology#targetTitle": "street list of Hanover",
-      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#Geospatial\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/geographical-entity-ontology/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#Geospatial\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/street-list-of-hanover/\"}]",
       "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
       "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
       "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Geospatial"
@@ -402,7 +402,7 @@
       <div class="detail-related">
         <h2 class="detail-related-heading">Related resources</h2>
         <div class="detail-related-links">
-          <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/geonames-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">GeoNames ontology</span><span class="detail-related-context">Geospatial</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/gazetteer/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Gazetteer</span><span class="detail-related-context">Geospatial</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/geonames/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">GeoNames</span><span class="detail-related-context">Geospatial</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/rda-cartographic-data-type/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">RDA cartographic data type</span><span class="detail-related-context">Geospatial</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/street-list-of-hanover/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">street list of Hanover</span><span class="detail-related-context">Geospatial</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
+          <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/geonames-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">GeoNames ontology</span><span class="detail-related-context">Geospatial</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/gazetteer/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Gazetteer</span><span class="detail-related-context">Geospatial</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/basic-geo-wgs84-lat-long-vocabulary/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">WGS84 Geo Positioning: an RDF vocabulary</span><span class="detail-related-context">Geospatial</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/geonames/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">GeoNames</span><span class="detail-related-context">Geospatial</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/rda-cartographic-data-type/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">RDA cartographic data type</span><span class="detail-related-context">Geospatial</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
         </div>
       </div>
 
