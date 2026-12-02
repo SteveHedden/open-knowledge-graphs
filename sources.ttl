@@ -2183,6 +2183,19 @@ src:class-Q1043076 a okg:SourceClassMapping ;
     okg:includeSubclasses false ;
     okg:targetTerm okg:Schema .
 
+# Reusable data schemas, including LinkML sources; direct instances only.
+# Generated serializations do not create separate resources. See issues #375,
+# #380–382 and the admission audit for the reviewed class scope.
+src:class-Q1397073 a okg:SourceClassMapping ;
+    dcterms:description "Direct instances of data schema, independent of serialization language. Existing metadata and page eligibility checks still apply; subclasses are not automatically admitted."@en ;
+    okg:catalogDataset <https://openknowledgegraphs.com/datasets/ontologies> ;
+    okg:projectionValue "Schema" ;
+    okg:sortOrder 38 ;
+    okg:sourceClassId "Q1397073" ;
+    okg:sourceDataset src:WikidataDataset ;
+    okg:includeSubclasses false ;
+    okg:targetTerm okg:Schema .
+
 src:class-Q116671597 a okg:SourceClassMapping ;
     okg:catalogDataset <https://openknowledgegraphs.com/datasets/ontologies> ;
     okg:projectionValue "Standard" ;

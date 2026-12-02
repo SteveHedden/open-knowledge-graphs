@@ -9,7 +9,7 @@ import semantic_config
 import wikidata_classification_audit
 
 STANDARDS = {'Q45941145', 'Q1924747', 'Q18616720', 'Q61782522', 'Q61782519',
-             'Q9341450', 'Q1043076', 'Q116671597'}
+             'Q9341450', 'Q1043076', 'Q1397073', 'Q116671597'}
 
 
 def test_direct_members_only_and_existing_subclass_behavior_preserved():
@@ -36,4 +36,4 @@ def test_standards_and_schemas_keep_distinct_types():
     assert set(selected) == STANDARDS
     for qid, mapping in selected.items():
         assert not mapping.include_subclasses
-        assert mapping.projection_value == ('Schema' if qid == 'Q1043076' else 'Standard')
+        assert mapping.projection_value == ('Schema' if qid in {'Q1043076', 'Q1397073'} else 'Standard')

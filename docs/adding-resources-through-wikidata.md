@@ -112,7 +112,15 @@ there are no item-specific admission exceptions for this expansion.
 | Q61782519 | Health data interoperability standard | Standard |
 | Q9341450 | Semantic standard | Standard |
 | Q1043076 | XML schema | Schema |
+| Q1397073 | Data schema | Schema |
 | Q116671597 | Bibliographic standard | Standard |
+
+The data-schema route admits direct instances of reusable schemas, including
+LinkML schemas, without requiring XML or ontology typing. Keep the source schema
+distinct from generated serializations, software packages, populated registries,
+and data instances. Schema-specific licenses and versions take precedence over
+unrelated package metadata; omit claims whose scope is unresolved. This does not
+admit subclasses automatically or relax metadata and detail-page checks.
 
 These appear in **Ontologies, Vocabularies & Standards**, using the existing resource
 URLs and dataset identifiers. Existing page-quality gates still apply. A missing
