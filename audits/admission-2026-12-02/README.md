@@ -45,17 +45,35 @@ Infores schema CC0/version 1.0.0 is distinct from package Apache 2.0/version 1.2
 COSMoS has no unambiguous schema-specific license grant, so P275 is omitted; the
 content-package release and identifier suffix are not asserted as schema versions.
 
-Domain proposals use existing vocabulary terms. They are not imported review
-records: actual Wikidata QIDs, normalized source evidence, vocabulary/correction
-hashes and record identities are required by the classification review importer.
-After Wikidata creation, prepare and validate these through the normal workflow;
-unsupported tool/activity relationships stay unassigned. No fabricated hashes,
-placeholder QIDs or tag assignments should be published.
+The initial plans' domain proposals were refined against actual normalized Wikidata
+evidence after creation. All 13 classification results were validated and imported
+through `classification_review.py`: 12 domain assignments, nine supported
+OWL/LinkML/RDF/DCAT use relationships, and one provenance/lineage activity.
+Infores has supported LinkML/provenance assignments but no forced subject domain
+from its generic normalized description. OSLC is General / Cross-domain, following
+its publisher's explicit scope (see the description-review and receipt).
+The AIRS intelligence-ontology and AIRR Commons Ontology Library name collisions
+were rejected as usage evidence. DBLP's schema title was not treated as proof of
+using the separate RDF Schema vocabulary. Unsupported activity dimensions remain
+empty; all applicable dimensions were considered.
+
+Classification inputs were staged from actual Wikidata entity revisions through
+OKG's ResourceRecord, slug assignment, RDF and JSON projection functions, then
+reviewed using the normal immutable-evidence/import workflow. Generated staging
+datasets are not committed for publication. Only the 13 review records and their
+exact evidence/context dependencies accompany the audit. The scheduled importer
+will regenerate resource metadata; the publisher revalidates and applies compatible
+reviews. A changed description or conflicting slug will correctly require review.
 
 ## Publication boundary
 
+All 13 items and their 80 referenced claims, including planned version-date
+qualifiers, were read back and verified. Receipts retain QIDs and revision IDs.
 No Actions dispatch is authorized for this work. The scheduled refresh publishes
 Wikidata metadata and the normal publisher applies compatible committed reviews.
 Accepted resources remain Approved and issues stay open until live dataset,
 search, detail page, links, license scope, classification and duplicate checks
 succeed. Creation/edit receipts alone are not evidence of inclusion.
+
+The current main branch schedules the combined refresh at 00:00 Costa Rica time
+(06:00 UTC), followed by publication after that batch completes.
