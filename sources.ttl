@@ -1059,7 +1059,6 @@ src:WikidataOntologyEligibilityPolicy a okg:SourceEligibilityPolicy ;
     okg:catalogDataset <https://openknowledgegraphs.com/datasets/ontologies> ;
     okg:sourceDataset src:WikidataDataset ;
     okg:sourceExclusion src:exclude-Q30079268,
-        src:exclude-Q2025463,
         src:exclude-Q138494985,
         src:exclude-Q138494916,
         src:exclude-Q138494613,
@@ -1894,13 +1893,6 @@ src:exclude-Q30079268 a okg:SourceExclusion ;
     dcterms:source <https://schemas.opengis.net/iso/19139/20070417/gmx/gmx.xsd>,
         <https://github.com/SteveHedden/open-knowledge-graphs/issues/407> ;
     okg:sourceEntity wd:Q30079268 .
-
-src:exclude-Q2025463 a okg:SourceExclusion ;
-    dcterms:description "Admission hold pending reconciliation of OpenMeta's combined metadata-convention and software-implementation identity and license scope. This is not OpenMetadata Q141668307; metadata-scheme typing itself is not rejected."@en ;
-    dcterms:source <https://github.com/tonyxiao/OpenMeta/blob/master/AboutOpenMeta.pdf>,
-        <https://github.com/tonyxiao/OpenMeta/blob/master/OpenMeta.h>,
-        <https://github.com/SteveHedden/open-knowledge-graphs/issues/407> ;
-    okg:sourceEntity wd:Q2025463 .
 
 src:exclude-Q116185807 a okg:SourceExclusion ;
     dcterms:description "Individual Homosaurus term, not a standalone controlled vocabulary."@en ;

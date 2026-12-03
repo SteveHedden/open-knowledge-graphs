@@ -39,18 +39,18 @@ def test_standards_and_schemas_keep_distinct_types():
         assert mapping.projection_value == ('Schema' if qid in {'Q1043076', 'Q1397073', 'Q41623316'} else 'Standard')
 
 
-def test_metadata_scheme_holds_do_not_remove_independent_application_profile():
+def test_metadata_scheme_admits_reconciled_openmeta_and_independent_profile():
     mappings = semantic_config.load_source_mappings()
     policy = mappings.eligibility_policy_for(semantic_config.ONTOLOGIES_DATASET)
     facts = {
         qid: fetch_data.OntologyCandidateFacts(
             qid=qid,
-            direct_type_qids=frozenset({'Q41623316'}),
+            direct_type_qids=frozenset({'Q41623316', 'Q341'} if qid == 'Q2025463' else {'Q41623316'}),
             direct_parent_qids=frozenset({'Q110672270'} if qid == 'Q110673113' else ()),
         )
         for qid in ('Q110672270', 'Q110673113', 'Q30079268', 'Q2025463')
     }
     result = fetch_data.evaluate_ontology_eligibility(facts, policy)
-    assert result.eligible_qids == {'Q110672270', 'Q110673113'}
-    assert result.declared_exclusion_qids == {'Q30079268', 'Q2025463'}
+    assert result.eligible_qids == {'Q110672270', 'Q110673113', 'Q2025463'}
+    assert result.declared_exclusion_qids == {'Q30079268'}
     assert not result.rule_exclusion_qids
