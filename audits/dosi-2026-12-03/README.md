@@ -1,66 +1,74 @@
-# DOSI admission review
+# DOSI admission and implementation
 
 Related request: https://github.com/SteveHedden/open-knowledge-graphs/issues/411
 
-Status: **In review**. This is an evidence handoff, not an approved inclusion or
-an executed Wikidata edit. No QID has been verified for this resource.
+Status: **Approved — Wikidata implementation verified; publication pending.**
 
-## Resource identity
+Joanna He's original research in PR #412 established the product identity,
+licensing distinction and ontology-support limitations. The subsequent admission
+review identified an existing class-based route; no individual inclusion or new
+import rule is required.
 
-| Field | Proposed value / evidence |
-|---|---|
-| Label | DOSI (also styled Dosi) |
-| Resource | Semantic modeling and execution software, distinct from its maintaining company and the Apache Ossie specification |
-| Official website | https://dosi.datus.ai/ |
-| Maintainer | Datus, per the official homepage |
-| Description | Apache Ossie-native semantic execution software that compiles compatible semantic models and metrics to database SQL and exposes CLI, MCP, REST/Arrow and Python interfaces |
-| License | Elastic License 2.0, as linked by the official homepage; do not label DOSI open source based on the open Ossie specification |
-| Suggested catalog scope | Semantic software; precise ingestible class or reviewed route requires maintainer assessment |
+## Identity and admission
 
-## Public evidence checked on December 3, 2026
+DOSI is Datus's semantic execution engine, with an in-process Python library,
+CLI and server interfaces. It is distinct from Datus and Apache Ossie.
 
-- https://dosi.datus.ai/ — resource identity, maintainer, interfaces and license link.
-- https://dosi.datus.ai/reference/ontology/ — business concepts, relationships and
-  model mappings, with version-sensitive limitations. This does not establish
-  that DOSI is an RDF database, ontology editor or knowledge graph construction tool.
-- https://dosi.datus.ai/datus-extensions/ — documented metric semantics beyond the
-  core interchange specification. Do not infer universal cross-runtime support.
-- https://dosi.datus.ai/agents/plugin-demo/ — local coding-agent integration.
+- Wikidata: [Q142368269](https://www.wikidata.org/wiki/Q142368269).
+- Verified creation revision: [2577311477](https://www.wikidata.org/w/index.php?title=Q142368269&oldid=2577311477).
+- Official website: https://dosi.datus.ai/
+- Direct `P31 = software library (Q188860)` and `P2283 = Apache Ossie (Q141916381)`.
+- Route 3 applies: Apache Ossie already occurs as a Standard in the live resource
+  snapshot. The direct-library rule in `sources.ttl` requires this relationship.
+- Notability assessment: a clearly identifiable released software artifact,
+  describable using substantive public technical documentation and package
+  records. Independent press coverage is not a universal prerequisite. Wikidata's
+  community retains authority over disputed cases.
 
-These first-party references support descriptive facts. They do not by themselves
-settle Wikidata notability or OKG admission. Independent sources and the
-appropriate admission route still need review.
+Before creation, searches covered DOSI, Dosi engine, dosi-engine, Datus, Datus OSI
+engine, datus_osi_engine and osi-engine. Exact URL searches across
+P856/P1324/P7510/P973 covered homepage variants, PyPI and distribution repository
+URLs. No matching item was found. The game Q135014916 and surname Q99908544 are
+unrelated. Live software and resource datasets contained no DOSI record.
 
-## Identity and coverage checks
+## Sources and verified claims
 
-- A read-only Wikidata `wbsearchentities` name search for `DOSI` returned a family
-  name, a video game and other unrelated entities. No matching semantic runtime
-  was identified among the returned results. This bounded search is not proof
-  that no Wikidata item exists.
-- A `wbsearchentities` search for `dosi.datus.ai` returned no results. This is a
-  text search, not an exhaustive P856/P1324/P7510 property lookup.
-- A case-insensitive scan of this checkout's `data/software.json` and
-  `data/ontologies.json` found no `dosi.datus.ai` URL or exact DOSI label/title.
-  A direct request for live software JSON returned HTTP 403, so this is a
-  repository-snapshot coverage check, not a live-generation certification.
-- Do not reuse Q135014916 (the DOSI video game) or Q99908544 (the Dosi surname).
+- [Python API](https://dosi.datus.ai/python/): the `dosi-engine` wheel embeds the
+  engine in the Python process as `dosi_engine.Engine`; supports the library class
+  and use of Apache Ossie.
+- [PyPI 0.2.2](https://pypi.org/project/dosi-engine/0.2.2/): artifact identity,
+  version 0.2.2, release date November 18, 2026, and Elastic-2.0 licensing.
+- [Distribution repository](https://github.com/Datus-ai/dosi-dist) and
+  [LICENSE](https://github.com/Datus-ai/dosi-dist/blob/main/LICENSE): compiled
+  binaries; no published source. Do not use this as `P1324`.
+- [Ontology documentation](https://dosi.datus.ai/reference/ontology/): business
+  concepts, relationships and model mappings compiled into SQL. Does not establish
+  RDF database storage or a knowledge-graph-construction purpose.
+- [Extensions](https://dosi.datus.ai/datus-extensions/): vendor extensions and
+  specification versions must not be confused with the engine release.
 
-## Proposed next steps
+Seven sourced statements were created and read back: P31, P2283, P856, two P973
+links, P275 Elastic License (Q104835286, SPDX identifier Elastic-2.0), and P348
+0.2.2 with a P577 release-date qualifier. The license concerns DOSI, not the
+separate Apache Ossie standard. No source-code repository, developer organization
+QID or unsupported graph-software class was invented.
 
-Follow [the admission guide](../../docs/adding-resources-through-wikidata.md).
+## OKG classification and publication
 
-- [ ] Complete alias and exact website/repository property searches on Wikidata.
-- [ ] Assess Wikidata notability and gather appropriate independent evidence.
-- [ ] Determine a factual admission route. Do not classify DOSI as an RDF database
-      or KG-construction tool merely to satisfy a source query.
-- [ ] If an existing item is found, propose sourced corrections to that item;
-      otherwise prepare an item-creation proposal for explicit review.
-- [ ] Review and separately authorize any live Wikidata edits.
-- [ ] Record the verified QID and accepted classification. A route-4 exception,
-      if appropriate, needs a reviewed SourceInclusion rationale in sources.ttl.
-- [ ] Verify the accepted item in a subsequent published OKG generation before
-      marking the request Included.
+The accepted classification review assigns Technology & Web and Developer Library.
+The latter reflects the reusable engine API and its documented semantic model and
+ontology relationship constructs. No graph database, RDF mapping, SPARQL or KG
+construction type is assigned. The upstream `uses` relationship supplies the
+Apache Ossie connection without an item-specific admission exception.
 
-This proposal changes no generated catalogs, source-admission configuration or
-Wikidata records. It deliberately avoids placeholder QIDs and unsourced version,
-release-date or standards-conformance claims.
+Classification review/evidence/context files are maintained inputs. Catalog
+JSON/Turtle and generated pages are not part of this change.
+
+The live snapshots observed during review were software `2026-12-02T11:39:50Z`
+and resources `2026-12-02T12:05:00Z`. They precede this creation. No Actions were
+manually dispatched or approved. Publication is left to the scheduled refresh.
+
+After refresh, verify Q142368269 in the live dataset, search and detail page;
+check homepage/documentation, license and release scope, classifications, uses
+relationship and duplicate identity. Keep #411 open until those checks pass;
+Wikidata creation and this PR's merge do not constitute live inclusion.
