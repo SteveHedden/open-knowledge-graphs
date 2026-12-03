@@ -1082,6 +1082,10 @@ test("activity resolves QID variants and registered pages, labels dates, and exc
   resources[0].wikidataId = "https://www.wikidata.org/wiki/Q142336047";
   resources[1].wikidataId = "https://www.wikidata.org/wiki/Q25917172";
   const software = syntheticItems(3, "Software");
+  software[0].wikidataId = "https://www.wikidata.org/wiki/Q142219047";
+  software[1].wikidataId = "https://www.wikidata.org/wiki/Q124653386";
+  software[0].latestVersion = "1.2";
+  software[0].releaseDate = new Date().toISOString().slice(0, 10);
   const payloads = defaultPayloads(resources, software);
   const today = new Date().toISOString().slice(0, 10);
   delete payloads.page_qids.resource[resources[1].wikidataId.split("/").pop()];
@@ -1129,15 +1133,22 @@ test("current activity feed renders up to five linked entries in each homepage b
     const links = list.querySelectorAll("a");
     assert.ok(links.length <= 5);
     if (tab === "software") {
-      const cutoff = new Date().getTime() - 89 * 86400000;
-      const recent = payloads.software.items.filter(item => item.latestVersion &&
-        Date.parse(item.releaseDate) >= cutoff && Date.parse(item.releaseDate) <= Date.now());
-      if (recent.length >= 5) assert.equal(links.length, 5, "recent catalog releases must populate the box");
+      assert.deepEqual(list.querySelectorAll(".activity-title").map(title => title.textContent),
+        ["Auryn", "Fluree", "OntoBricks", "OpenMetadata", "Omnigraph"]);
+    }
+    if (tab !== "jobs") {
+      for (const kind of ["popular", "metadata", "release"]) {
+        assert.equal(list.querySelectorAll(`.activity-signal-${kind}`).length, 1);
+      }
+      for (const link of links) {
+        assert.ok(link.querySelectorAll(".activity-signal").length <= 1);
+        assert.equal(link.getAttribute("title"), null);
+      }
     }
     if (tab === "ontologies") {
       assert.equal(links.length, 5);
       assert.equal(list.querySelectorAll("time").length, 0);
-      assert.deepEqual(links.map(link => link.title), [
+      assert.deepEqual(list.querySelectorAll(".activity-title").map(title => title.textContent), [
         "Open Bot Ontology", "QUDT - Quantities, Units, Dimensions and Data Types Ontologies",
         "Knowledge Graph Change Language", "Semanticscience Integrated Ontology",
         "Bibliographic Reference Ontology",
@@ -1151,24 +1162,24 @@ test("current activity feed renders up to five linked entries in each homepage b
 });
 
 
-test("software activity displays catalog release dates when legacy software has no ledger releases", async () => {
-  const software = syntheticItems(8, "Software");
-  const date = new Date();
-  for (const [index, item] of software.entries()) {
-    item.latestVersion = `1.${index}`;
-    item.releaseDate = new Date(date.getTime() - index * 86400000).toISOString().slice(0, 10);
-  }
-  const payloads = defaultPayloads([], software);
-  payloads["catalog-events"] = {events: [{ kind: "software", type: "release", eligible: false,
-    wikidataId: software[0].wikidataId, identity: "withdrawn", date: software[0].releaseDate }]};
-  software[1].latestRelease = { ambiguous: true };
-  const app = await createApp({payloads});
+test("featured software preserves editorial order, missing release dates, and fallback links", async () => {
+  const software = syntheticItems(5, "Software");
+  const qids = ["Q142219047", "Q124653386", "Q141108893", "Q141668307", "Q142337162"];
+  software.forEach((item, i) => {
+    item.wikidataId = `https://www.wikidata.org/wiki/${qids[i]}`;
+    item.latestVersion = `1.${i}`;
+    item.releaseDate = "2026-11-01";
+  });
+  delete software[1].releaseDate;
+  const payloads = defaultPayloads([], [...software].reverse());
+  delete payloads.page_qids.software[qids[2]];
+  const app = await createApp({payloads, failures: ["catalog-events"]});
   const list = app.document.getElementById("new-software");
-  assert.deepEqual(list.querySelectorAll(".activity-title").map(title => title.textContent),
-    software.slice(2, 7).map(item => item.title));
-  assert.deepEqual(list.querySelectorAll("time").map(time => time.getAttribute("datetime")),
-    software.slice(2, 7).map(item => item.releaseDate));
-  assert.doesNotMatch(list.textContent, /No recent activity/);
+  assert.deepEqual(list.querySelectorAll(".activity-title").map(t => t.textContent), software.map(i => i.title));
+  assert.equal(list.querySelectorAll("time").length, 4);
+  assert.equal(list.querySelectorAll("a")[2].href, `https://www.wikidata.org/wiki/${qids[2]}`);
+  assert.equal(list.querySelectorAll(".activity-signal").length, 3);
+  assert.doesNotMatch(list.textContent, /Invalid Date|undefined|temporarily unavailable/);
 });
 
 test("homepage scripts and styles use matching content versions to avoid stale CDN assets", () => {

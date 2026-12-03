@@ -1918,27 +1918,80 @@
     "Q44955561",  // Bibliographic Reference Ontology
   ];
 
-  function renderFeaturedResources(list) {
-    const records = new Map(store.ontologies.map((item) =>
+  const FEATURED_SOFTWARE_QIDS = [
+    "Q142219047", // Auryn
+    "Q124653386", // Fluree
+    "Q141108893", // OntoBricks
+    "Q141668307", // OpenMetadata
+    "Q142337162", // Omnigraph
+  ];
+
+  // One of each badge per column, on distinct cards, from the reviewed snapshot.
+  const FEATURED_BADGES = {
+    Q25917172: ["popular", "↗", "Popular"],
+    Q55118609: ["metadata", "✎", "Metadata updated"],
+    Q142336047: ["release", "✦", "New release"],
+    Q141108893: ["popular", "↗", "Popular"],
+    Q142219047: ["metadata", "✎", "Metadata updated"],
+    Q124653386: ["release", "✦", "New release"],
+  };
+
+  function renderFeaturedEntries(list, tab) {
+    const software = tab === "software";
+    const qids = software ? FEATURED_SOFTWARE_QIDS : FEATURED_RESOURCE_QIDS;
+    const records = new Map(store[tab].map((item) =>
       [(item.wikidataId || "").split("/").pop(), item]));
     list.textContent = "";
-    for (const qid of FEATURED_RESOURCE_QIDS) {
+    for (const qid of qids) {
       const item = records.get(qid);
       if (!item) continue;
       const li = document.createElement("li");
       const link = document.createElement("a");
-      link.href = getDetailPageUrl(item, "ontologies") || `https://www.wikidata.org/wiki/${qid}`;
+      link.href = getDetailPageUrl(item, tab) || `https://www.wikidata.org/wiki/${qid}`;
       link.className = "activity-item";
-      link.title = item.title;
       const title = document.createElement("span");
       title.className = "activity-title";
       title.textContent = item.title;
       link.appendChild(title);
-      if (item.description) {
+      if (software) {
+        const metadata = document.createElement("div");
+        metadata.className = "activity-meta";
+        if (item.latestVersion) {
+          const version = document.createElement("p");
+          version.className = "card-description";
+          version.textContent = softwareVersionText(item);
+          metadata.appendChild(version);
+        }
+        if (item.releaseDate && !Number.isNaN(activityDateEnd(item.releaseDate))) {
+          const date = document.createElement("p");
+          date.className = "card-description";
+          date.appendChild(document.createTextNode("Released "));
+          const time = document.createElement("time");
+          time.setAttribute("datetime", item.releaseDate);
+          time.textContent = formatDate(item.releaseDate);
+          date.appendChild(time);
+          metadata.appendChild(date);
+        }
+        link.appendChild(metadata);
+      } else if (item.description) {
         const description = document.createElement("p");
         description.className = "card-description";
         description.textContent = item.description;
         link.appendChild(description);
+      }
+      const badge = FEATURED_BADGES[qid];
+      if (badge) {
+        const signals = document.createElement("div");
+        signals.className = "activity-signals";
+        const label = document.createElement("span");
+        label.className = `activity-signal activity-signal-${badge[0]}`;
+        const symbol = document.createElement("span");
+        symbol.setAttribute("aria-hidden", "true");
+        symbol.textContent = badge[1];
+        label.appendChild(symbol);
+        label.appendChild(document.createTextNode(` ${badge[2]}`));
+        signals.appendChild(label);
+        link.appendChild(signals);
       }
       li.appendChild(link);
       list.appendChild(li);
@@ -1946,7 +1999,7 @@
     if (!list.children.length) {
       const empty = document.createElement("li");
       empty.className = "card-description";
-      empty.textContent = "Featured resources are temporarily unavailable.";
+      empty.textContent = `Featured ${software ? "software" : "resources"} are temporarily unavailable.`;
       list.appendChild(empty);
     }
   }
@@ -1957,8 +2010,8 @@
     for (const tab of TAB_ORDER) {
       const list = document.getElementById(`new-${tab}`);
       if (!list) continue;
-      if (tab === "ontologies") {
-        renderFeaturedResources(list);
+      if (tab === "ontologies" || tab === "software") {
+        renderFeaturedEntries(list, tab);
         continue;
       }
       const jobs = tab === "jobs";
