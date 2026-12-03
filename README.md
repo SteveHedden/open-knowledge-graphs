@@ -17,6 +17,22 @@ Open Knowledge Graphs is a static, daily-refreshed catalog of ontology, vocabula
 - Software dataset (JSON): https://openknowledgegraphs.com/data/software.json
 - Transactional generation manifest: https://openknowledgegraphs.com/data/manifest.json
 
+## Contributing and inclusion
+
+See the [contributor guide](docs/adding-resources-through-wikidata.md) for resource
+identity, sourcing, Wikidata edits and publication checks. Its
+[four-route overview](docs/adding-resources-through-wikidata.md#inclusion-four-alternative-routes)
+explains eligibility for resources and software.
+
+### Software inclusion policy
+
+The [contributor guide's inclusion policy](docs/adding-resources-through-wikidata.md#inclusion-four-alternative-routes)
+is the authoritative explanation of the four alternative routes and shared checks.
+The executable import mappings and reviewed decisions live in [`sources.ttl`](sources.ttl).
+
+Agents working on GitHub issues should start with [AGENTS.md](AGENTS.md), which
+points to the public [issue workflow skill](skills/work-okg-issue/SKILL.md).
+
 ## API
 
 Semantic search over the full catalog.
