@@ -47,10 +47,8 @@ class Task37PublicationConcurrencyContractTests(unittest.TestCase):
 
     EXPECTED_TRIGGERS = {
         PUBLISH_PATH: """on:
-  schedule:
-    - cron: "23 6 * * *"
   workflow_run:
-    workflows: ["Update KG Jobs Data", "Refresh Resource Data", "Refresh Software Data", "Refresh Resources and Software"]
+    workflows: ["Refresh Resources Software and Jobs"]
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -66,8 +64,7 @@ class Task37PublicationConcurrencyContractTests(unittest.TestCase):
         default: false
         type: boolean""",
         JOBS_PATH: """on:
-  schedule:
-    - cron: "0 3 * * *"
+  workflow_call:
   workflow_dispatch:
     inputs:
       source:
