@@ -2,12 +2,54 @@
 
 Open Knowledge Graphs (OKG) does not maintain its own resource records. Everything in the
 catalog is pulled from Wikidata by `scripts/fetch_data.py` on a daily refresh. This means the
-only way to add, fix, or remove a resource from OKG is to **create or edit the corresponding
-Wikidata item**, then let (or trigger) a refresh pick it up.
+usual way to correct resource metadata is to **edit the corresponding Wikidata item**,
+then let (or trigger) a refresh pick it up. Discovery rules, reviewed inclusions and
+exclusions are configured in `sources.ttl`; changing those can also affect which
+Wikidata items appear in OKG.
 
 This guide covers how to do that responsibly, whether you're a human contributor or an agent
 working on a batch of candidates. It applies to both humans and AI agents; agents should follow
 it exactly, not improvise around it.
+
+## Inclusion: four alternative routes
+
+A resource can qualify through **any ONE of the following four routes**. These
+are alternatives, not four requirements to satisfy together. In particular,
+failing route 1 does not rule out routes 2–4. The exact mappings and reviewed
+inclusions are maintained in [`sources.ttl`](../sources.ttl).
+
+1. **Supported Wikidata class membership.** The item is an instance of a
+   supported ontology, vocabulary, taxonomy, knowledge graph, ontology language,
+   standard/schema, or software class. See the [class tables and traversal
+   rules](#3-okg-ingestible-classes): some routes include subclasses, while others
+   require direct `P31` membership.
+2. **Software with an explicit knowledge graph construction purpose.** The
+   item's `P31/P279*` resolves to software (`Q7397`) **and** its `P366` (use)
+   includes knowledge graph construction (`Q120971305`). Both conditions are
+   required within this route. See [purpose-based software
+   inclusion](#software-with-an-explicit-knowledge-graph-construction-purpose).
+3. **A software library using a qualifying semantic resource.** The item is a
+   direct instance of software library (`P31 = Q188860`) and has a `P2283` (uses)
+   link to an existing OKG resource typed Ontology, OntologyLanguage, Schema, or
+   Standard in the pinned resource snapshot. A link only to a KnowledgeGraph
+   does not qualify. See [the library route](#libraries-that-use-semantic-resources).
+4. **An individually reviewed inclusion.** A specific Wikidata item is admitted
+   through an evidence-backed `SourceInclusion` in `sources.ttl`, with a public
+   rationale. This covers reviewed gaps in the normal discovery routes; it is
+   not a blanket admission of similar products. A proposed exception is not
+   yet an accepted inclusion. See [reviewed inclusions](#reviewed-software-inclusions).
+
+**Shared checks still apply to every route:** resolve identity and duplicates,
+check that the item represents the resource rather than its maintaining
+organization, assess standalone components/forks, and support Wikidata claims
+with appropriate public evidence. New Wikidata items must meet Wikidata's own
+notability criteria. Never alter facts merely to make an item match an import
+query. Recorded exclusions and unresolved admission holds still apply.
+
+An open-source license or a Turtle download is **not a universal admission
+requirement**. Record licensing, access and release status accurately; do not
+infer them from class membership. Catalog eligibility is also separate from
+[detail-page publication checks](#detail-pages-without-a-homepage).
 
 ## Thematic batches and statuses
 
@@ -86,8 +128,9 @@ create a new item).
 
 ## 3. OKG-ingestible classes
 
-`scripts/fetch_data.py` only pulls items whose `wdt:P31/wdt:P279*` (instance of / subclass of)
-resolves to one of these Wikidata classes:
+For route 1, `scripts/fetch_data.py` discovers items whose `wdt:P31/wdt:P279*`
+(instance of / subclass of) resolves to one of these Wikidata classes. The other
+three inclusion routes remain available when this class-based route does not apply:
 
 | Wikidata QID | OKG class |
 |---|---|
@@ -101,7 +144,8 @@ resolves to one of these Wikidata classes:
 
 Data standards and schemas use **direct `P31` membership only**, with
 `okg:includeSubclasses false` in `sources.ttl`. Subclasses require separate review;
-there are no item-specific admission exceptions for this expansion.
+this class expansion does not automatically admit other items. Separately reviewed
+`SourceInclusion` decisions remain available under route 4.
 
 | Wikidata QID | Class | OKG type |
 |---|---|---|
@@ -167,18 +211,14 @@ construction or independent agent-memory functionality; it remains outside OKG's
 current admission routes, while retaining its valid Wikidata identity and the
 Repo Mind Light uses relationship. See issue #293 for the evidence and decisions.
 
-**This is the most common reason a real, notable resource never shows up in OKG:** its Wikidata
-item exists but its `P31` value doesn't resolve (via subclass chain) to any of the classes above.
-Issue #20 is a working example — ISIC was classed as "industry classification scheme," which did
-not resolve to an OKG target class, while LEI was correctly modeled as an identifier type and was
-not itself the ontology resource the research was seeking. A catalog refresh alone could not
-surface either one, but the correct resolutions differed: ISIC could defensibly receive an
-additional `ControlledVocabulary` classification, while LEI should not be reclassified merely to
-force ingestion. The review instead identified GLEIF's distinct RDF ontology modules. (By
-contrast, product classification — Q7247749 — is already directly ingestible, as the table above
-shows; UNSPSC and CPC needed no reclassification once identified.)
+A resource may be absent because its Wikidata statements do not satisfy any
+configured discovery route. Check all four routes before recommending rejection
+or a classification change. Industry classification schemes (`Q2976602`) and
+product classifications (`Q7247749`) are now supported directly by the mappings
+above. An organization's item still must not be reclassified as its resource:
+for example, distinguish GLEIF from the RDF ontology modules it publishes.
 
-Because this kind of edit touches an existing, community-maintained item rather than one you
+When a classification edit touches an existing, community-maintained item rather than one you
 created, treat it with more caution than creating a net-new item (see §6). Only add a `P31`
 claim when the new class is clearly defensible and sourceable — not just convenient for OKG's
 ingestion query.
@@ -333,9 +373,10 @@ change the table's three core links, or relax page-admission requirements.
 
 ## Reviewed software inclusions
 
-Software normally enters through the supported Wikidata classes in `sources.ttl`.
-For an explicitly reviewed scope gap, a `SourceInclusion` may identify one Wikidata
-item for the software dataset, with a public rationale and evidence. GraphScope
+Software normally enters through routes 1–3 above. For an explicitly reviewed
+scope gap, route 4 uses a `SourceInclusion` identifying one Wikidata item and its
+catalog dataset, with a public rationale and evidence. Reviewed resource examples
+also include RO-Crate and RDF; this mechanism is not limited to software. GraphScope
 (issue #233) uses this route because its umbrella graph computing platform is not
 a graph database and the supported classes do not accurately describe it.
 
