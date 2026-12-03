@@ -574,3 +574,10 @@ a:hover {
 }
 
 .job-provenance { display: block; font-size: 0.8rem; color: var(--muted, #526568); margin-top: 0.25rem; }
+
+/* Reviewed homepage highlights: one visible signal per selected card. */
+.activity-signals { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+.activity-signal { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 5px; font-size: 10px; font-weight: 500; line-height: 1.35; white-space: nowrap; }
+.activity-signal-popular { background: #e8f0fa; color: #365e83; }
+.activity-signal-metadata { background: #f0ebf8; color: #72518c; }
+.activity-signal-release { background: #e6f2eb; color: #367253; }
