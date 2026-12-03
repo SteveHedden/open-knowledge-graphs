@@ -6,11 +6,11 @@
     <script defer src="../../detail-analytics.js?v=dfddebc39539"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Fluree - Open Knowledge Graphs</title>
-    <meta name="description" content="enterprise AI context layer and knowledge graph database">
+    <meta name="description" content="knowledge graph database">
     <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
     <link rel="icon" type="image/png" sizes="192x192" href="../../favicon.png">
     <meta property="og:title" content="Fluree - Open Knowledge Graphs">
-    <meta property="og:description" content="enterprise AI context layer and knowledge graph database">
+    <meta property="og:description" content="knowledge graph database">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://openknowledgegraphs.com/software/fluree/">
     <meta property="og:image" content="https://openknowledgegraphs.com/og-image.png">
@@ -19,7 +19,7 @@
     <meta property="og:image:alt" content="Open Knowledge Graphs">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Fluree - Open Knowledge Graphs">
-    <meta name="twitter:description" content="enterprise AI context layer and knowledge graph database">
+    <meta name="twitter:description" content="knowledge graph database">
     <meta name="twitter:image" content="https://openknowledgegraphs.com/og-image.png">
     <meta name="twitter:image:alt" content="Open Knowledge Graphs">
     <link rel="stylesheet" href="../../style.css">
@@ -29,17 +29,36 @@
   "@type": "SoftwareApplication",
   "@id": "https://openknowledgegraphs.com/software/fluree/",
   "name": "Fluree",
-  "description": "enterprise AI context layer and knowledge graph database",
-  "url": "https://flur.ee",
+  "description": "knowledge graph database",
+  "url": "https://flur.ee/platform/flureedb",
   "sameAs": "https://www.wikidata.org/wiki/Q124653386",
+  "alternateName": [
+    "Fluree DB",
+    "FlureeDB"
+  ],
   "isPartOf": {
     "@type": "DataCatalog",
     "name": "Open Knowledge Graphs",
     "url": "https://openknowledgegraphs.com"
   },
-  "softwareVersion": "4.2.10",
+  "softwareVersion": "5.0.1",
   "applicationCategory": "Graph Database",
   "mentions": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://openknowledgegraphs.com/software/fluree-nakaya/",
+      "name": "Fluree Nakaya"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://openknowledgegraphs.com/software/turingdb/",
+      "name": "TuringDB"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://openknowledgegraphs.com/software/4store/",
+      "name": "4store"
+    },
     {
       "@type": "SoftwareApplication",
       "@id": "https://openknowledgegraphs.com/software/agensgraph/",
@@ -47,33 +66,58 @@
     },
     {
       "@type": "SoftwareApplication",
-      "@id": "https://openknowledgegraphs.com/software/apache-age/",
-      "name": "Apache AGE"
-    },
-    {
-      "@type": "SoftwareApplication",
-      "@id": "https://openknowledgegraphs.com/software/apache-rya/",
-      "name": "Apache Rya"
-    },
-    {
-      "@type": "SoftwareApplication",
-      "@id": "https://openknowledgegraphs.com/software/halyard/",
-      "name": "Halyard"
-    },
-    {
-      "@type": "SoftwareApplication",
-      "@id": "https://openknowledgegraphs.com/software/helixdb/",
-      "name": "HelixDB"
+      "@id": "https://openknowledgegraphs.com/software/allegrograph/",
+      "name": "AllegroGraph"
     }
   ],
   "https://openknowledgegraphs.com/ontology#recommendation": [
+    {
+      "@id": "https://openknowledgegraphs.com/software/fluree/#recommendation-60667eb7208fa724f195",
+      "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
+      "https://openknowledgegraphs.com/ontology#recommendationTarget": {
+        "@id": "https://openknowledgegraphs.com/software/fluree-nakaya/"
+      },
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 1,
+      "https://openknowledgegraphs.com/ontology#targetTitle": "Fluree Nakaya",
+      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"http://www.wikidata.org/entity/Q124653386\",\"predicate\":\"https://openknowledgegraphs.com/ontology#uses\",\"subject\":\"https://openknowledgegraphs.com/software/fluree-nakaya/\"},{\"object\":\"https://www.wikidata.org/wiki/Q124653386\",\"predicate\":\"https://openknowledgegraphs.com/ontology#wikidataId\",\"subject\":\"https://openknowledgegraphs.com/software/fluree/\"}]",
+      "https://openknowledgegraphs.com/ontology#reasonCode": "used_by",
+      "https://openknowledgegraphs.com/ontology#reasonDirection": "reverse",
+      "https://openknowledgegraphs.com/ontology#reasonText": "Used by",
+      "https://openknowledgegraphs.com/ontology#evidenceSources": "[{\"kind\":\"wikidata\",\"predicate\":\"http://www.wikidata.org/prop/direct/P2283\",\"source\":\"https://www.wikidata.org/wiki/Q142365780\",\"target\":\"http://www.wikidata.org/entity/Q124653386\"}]"
+    },
+    {
+      "@id": "https://openknowledgegraphs.com/software/fluree/#recommendation-abf275b0e557adcf4c0b",
+      "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
+      "https://openknowledgegraphs.com/ontology#recommendationTarget": {
+        "@id": "https://openknowledgegraphs.com/software/turingdb/"
+      },
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 2,
+      "https://openknowledgegraphs.com/ontology#targetTitle": "TuringDB",
+      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#GraphDatabase\",\"predicate\":\"https://openknowledgegraphs.com/ontology#softwareType\",\"subject\":\"https://openknowledgegraphs.com/software/fluree/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#GraphDatabase\",\"predicate\":\"https://openknowledgegraphs.com/ontology#softwareType\",\"subject\":\"https://openknowledgegraphs.com/software/turingdb/\"}]",
+      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_software_type",
+      "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
+      "https://openknowledgegraphs.com/ontology#reasonText": "Same software type: Graph Database"
+    },
+    {
+      "@id": "https://openknowledgegraphs.com/software/fluree/#recommendation-62aff605e2def5918bf5",
+      "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
+      "https://openknowledgegraphs.com/ontology#recommendationTarget": {
+        "@id": "https://openknowledgegraphs.com/software/4store/"
+      },
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 3,
+      "https://openknowledgegraphs.com/ontology#targetTitle": "4store",
+      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#GraphDatabase\",\"predicate\":\"https://openknowledgegraphs.com/ontology#softwareType\",\"subject\":\"https://openknowledgegraphs.com/software/fluree/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#GraphDatabase\",\"predicate\":\"https://openknowledgegraphs.com/ontology#softwareType\",\"subject\":\"https://openknowledgegraphs.com/software/4store/\"}]",
+      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_software_type",
+      "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
+      "https://openknowledgegraphs.com/ontology#reasonText": "Same software type: Graph Database"
+    },
     {
       "@id": "https://openknowledgegraphs.com/software/fluree/#recommendation-822f7bf14eb5d8a73b88",
       "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
         "@id": "https://openknowledgegraphs.com/software/agensgraph/"
       },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 1,
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 4,
       "https://openknowledgegraphs.com/ontology#targetTitle": "AgensGraph",
       "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#GraphDatabase\",\"predicate\":\"https://openknowledgegraphs.com/ontology#softwareType\",\"subject\":\"https://openknowledgegraphs.com/software/fluree/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#GraphDatabase\",\"predicate\":\"https://openknowledgegraphs.com/ontology#softwareType\",\"subject\":\"https://openknowledgegraphs.com/software/agensgraph/\"}]",
       "https://openknowledgegraphs.com/ontology#reasonCode": "shared_software_type",
@@ -81,74 +125,23 @@
       "https://openknowledgegraphs.com/ontology#reasonText": "Same software type: Graph Database"
     },
     {
-      "@id": "https://openknowledgegraphs.com/software/fluree/#recommendation-278801be1c6537a5509e",
+      "@id": "https://openknowledgegraphs.com/software/fluree/#recommendation-fba34143ca1989b7a420",
       "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
-        "@id": "https://openknowledgegraphs.com/software/apache-age/"
-      },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 2,
-      "https://openknowledgegraphs.com/ontology#targetTitle": "Apache AGE",
-      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#GraphDatabase\",\"predicate\":\"https://openknowledgegraphs.com/ontology#softwareType\",\"subject\":\"https://openknowledgegraphs.com/software/fluree/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#GraphDatabase\",\"predicate\":\"https://openknowledgegraphs.com/ontology#softwareType\",\"subject\":\"https://openknowledgegraphs.com/software/apache-age/\"}]",
-      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_software_type",
-      "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
-      "https://openknowledgegraphs.com/ontology#reasonText": "Same software type: Graph Database"
-    },
-    {
-      "@id": "https://openknowledgegraphs.com/software/fluree/#recommendation-b01bc78724e8f79ba21c",
-      "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
-      "https://openknowledgegraphs.com/ontology#recommendationTarget": {
-        "@id": "https://openknowledgegraphs.com/software/apache-rya/"
-      },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 3,
-      "https://openknowledgegraphs.com/ontology#targetTitle": "Apache Rya",
-      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#GraphDatabase\",\"predicate\":\"https://openknowledgegraphs.com/ontology#softwareType\",\"subject\":\"https://openknowledgegraphs.com/software/fluree/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#GraphDatabase\",\"predicate\":\"https://openknowledgegraphs.com/ontology#softwareType\",\"subject\":\"https://openknowledgegraphs.com/software/apache-rya/\"}]",
-      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_software_type",
-      "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
-      "https://openknowledgegraphs.com/ontology#reasonText": "Same software type: Graph Database"
-    },
-    {
-      "@id": "https://openknowledgegraphs.com/software/fluree/#recommendation-c48389fe073f10a1fff1",
-      "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
-      "https://openknowledgegraphs.com/ontology#recommendationTarget": {
-        "@id": "https://openknowledgegraphs.com/software/halyard/"
-      },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 4,
-      "https://openknowledgegraphs.com/ontology#targetTitle": "Halyard",
-      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#GraphDatabase\",\"predicate\":\"https://openknowledgegraphs.com/ontology#softwareType\",\"subject\":\"https://openknowledgegraphs.com/software/fluree/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#GraphDatabase\",\"predicate\":\"https://openknowledgegraphs.com/ontology#softwareType\",\"subject\":\"https://openknowledgegraphs.com/software/halyard/\"}]",
-      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_software_type",
-      "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
-      "https://openknowledgegraphs.com/ontology#reasonText": "Same software type: Graph Database"
-    },
-    {
-      "@id": "https://openknowledgegraphs.com/software/fluree/#recommendation-693a7c38bed766424688",
-      "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
-      "https://openknowledgegraphs.com/ontology#recommendationTarget": {
-        "@id": "https://openknowledgegraphs.com/software/helixdb/"
+        "@id": "https://openknowledgegraphs.com/software/allegrograph/"
       },
       "https://openknowledgegraphs.com/ontology#recommendationRank": 5,
-      "https://openknowledgegraphs.com/ontology#targetTitle": "HelixDB",
-      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#GraphDatabase\",\"predicate\":\"https://openknowledgegraphs.com/ontology#softwareType\",\"subject\":\"https://openknowledgegraphs.com/software/fluree/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#GraphDatabase\",\"predicate\":\"https://openknowledgegraphs.com/ontology#softwareType\",\"subject\":\"https://openknowledgegraphs.com/software/helixdb/\"}]",
+      "https://openknowledgegraphs.com/ontology#targetTitle": "AllegroGraph",
+      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#GraphDatabase\",\"predicate\":\"https://openknowledgegraphs.com/ontology#softwareType\",\"subject\":\"https://openknowledgegraphs.com/software/fluree/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#GraphDatabase\",\"predicate\":\"https://openknowledgegraphs.com/ontology#softwareType\",\"subject\":\"https://openknowledgegraphs.com/software/allegrograph/\"}]",
       "https://openknowledgegraphs.com/ontology#reasonCode": "shared_software_type",
       "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
       "https://openknowledgegraphs.com/ontology#reasonText": "Same software type: Graph Database"
-    }
-  ],
-  "license": [
-    {
-      "@type": "CreativeWork",
-      "name": "Apache License 2.0",
-      "sameAs": "http://www.wikidata.org/entity/Q13785927"
-    },
-    {
-      "@type": "CreativeWork",
-      "name": "Business Source License 1.1",
-      "sameAs": "http://www.wikidata.org/entity/Q121359688"
     }
   ],
   "releasedEvent": {
     "@type": "PublicationEvent",
-    "startDate": "2026-12-01",
-    "name": "Release 4.2.10"
+    "startDate": "2026-12-03",
+    "name": "Release 5.0.1"
   },
   "hasPart": [
     {
@@ -157,6 +150,13 @@
     }
   ],
   "subjectOf": [
+    {
+      "@type": "WebSite",
+      "url": "https://flur.ee/platform/flureedb",
+      "about": {
+        "@id": "https://openknowledgegraphs.com/software/fluree/"
+      }
+    },
     {
       "@type": "WebSite",
       "url": "https://flur.ee",
@@ -181,13 +181,23 @@
       },
       {
         "@type": "WebPage",
+        "url": "http://www.wikidata.org/entity/statement/Q124653386-76503B3E-EC17-4197-BD37-DE7AB7E57E14",
+        "description": "official website: https://flur.ee/platform/flureedb"
+      },
+      {
+        "@type": "WebPage",
+        "url": "http://www.wikidata.org/entity/statement/Q124653386-79965ED7-7722-4DBD-AFC6-6168704CCEC7",
+        "description": "software version identifier: 4.2.10; publication date: 2026-12-01T00:00:00Z; copyright license: Business Source License 1.1; version type: stable version"
+      },
+      {
+        "@type": "WebPage",
         "url": "http://www.wikidata.org/entity/statement/Q124653386-8edcc53c-46ab-531b-36dd-7ff1972a5295",
-        "description": "copyright license: Apache License 2.0"
+        "description": "copyright license: Apache License 2.0; start time: 2030-12-01T00:00:00Z; software version identifier: 4.2.10"
       },
       {
         "@type": "WebPage",
         "url": "http://www.wikidata.org/entity/statement/Q124653386-96D3FBAD-2888-4A6C-99F0-7612A28EF1AF",
-        "description": "copyright license: Business Source License 1.1"
+        "description": "copyright license: Business Source License 1.1; start time: 2026-12-01T00:00:00Z; end time: 2030-12-01T00:00:00Z; software version identifier: 4.2.10"
       },
       {
         "@type": "WebPage",
@@ -404,27 +414,27 @@
     <main class="detail-page" data-catalog-tab="software" data-resource-title="Fluree">
       <a href="https://openknowledgegraphs.com/" class="detail-back">&larr; Browse all resources</a>
       <h1 class="detail-title">Fluree</h1>
-
+      <p class="detail-field"><strong>Also known as:</strong> Fluree DB, FlureeDB</p>
       <div class="detail-meta">
         <span class="detail-tag">Software</span>
         <a href="https://openknowledgegraphs.com/?category=technology-web" class="detail-category">Technology &amp; Web</a>
         <a href="https://openknowledgegraphs.com/?tab=software&softwareType=graph-database" class="detail-category">Graph Database</a>
       </div>
-      <p class="detail-description">enterprise AI context layer and knowledge graph database</p>
+      <p class="detail-description">knowledge graph database</p>
 
 
       <div class="detail-links">
-        <a href="https://flur.ee" data-link-type="homepage" target="_blank" rel="noopener noreferrer">Homepage &nearr;</a>
+        <a href="https://flur.ee/platform/flureedb" data-link-type="homepage" target="_blank" rel="noopener noreferrer">Homepage &nearr;</a>
         <a href="https://www.wikidata.org/wiki/Q124653386" data-link-type="wikidata" target="_blank" rel="noopener noreferrer">Wikidata &nearr;</a>
         <a href="https://github.com/fluree/db" data-link-type="source" target="_blank" rel="noopener noreferrer">Source &nearr;</a>
       </div>
-      <dl class="detail-facts"><div><dt>Latest version</dt><dd>4.2.10</dd></div><div><dt>Released</dt><dd>2026-12-01</dd></div><div><dt>License</dt><dd>Apache License 2.0, Business Source License 1.1</dd></div></dl>
+      <dl class="detail-facts"><div><dt>Latest version</dt><dd>5.0.1</dd></div><div><dt>Released</dt><dd>2026-12-03</dd></div><div><dt>License</dt><dd>Business Source License 1.1 (start time: 2026-12-01T00:00:00Z; end time: 2030-12-01T00:00:00Z; software version identifier: 4.2.10)</dd></div></dl>
 
 
       <div class="detail-related">
         <h2 class="detail-related-heading">Related resources</h2>
         <div class="detail-related-links">
-          <a class="detail-related-card" href="https://openknowledgegraphs.com/software/agensgraph/"><span class="detail-related-reason">Same software type</span><span class="detail-related-title">AgensGraph</span><span class="detail-related-context">Graph Database</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/apache-age/"><span class="detail-related-reason">Same software type</span><span class="detail-related-title">Apache AGE</span><span class="detail-related-context">Graph Database</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/apache-rya/"><span class="detail-related-reason">Same software type</span><span class="detail-related-title">Apache Rya</span><span class="detail-related-context">Graph Database</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/halyard/"><span class="detail-related-reason">Same software type</span><span class="detail-related-title">Halyard</span><span class="detail-related-context">Graph Database</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/helixdb/"><span class="detail-related-reason">Same software type</span><span class="detail-related-title">HelixDB</span><span class="detail-related-context">Graph Database</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
+          <a class="detail-related-card" href="https://openknowledgegraphs.com/software/fluree-nakaya/"><span class="detail-related-reason">Used by</span><span class="detail-related-title">Fluree Nakaya</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/turingdb/"><span class="detail-related-reason">Same software type</span><span class="detail-related-title">TuringDB</span><span class="detail-related-context">Graph Database</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/4store/"><span class="detail-related-reason">Same software type</span><span class="detail-related-title">4store</span><span class="detail-related-context">Graph Database</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/agensgraph/"><span class="detail-related-reason">Same software type</span><span class="detail-related-title">AgensGraph</span><span class="detail-related-context">Graph Database</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/allegrograph/"><span class="detail-related-reason">Same software type</span><span class="detail-related-title">AllegroGraph</span><span class="detail-related-context">Graph Database</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
         </div>
       </div>
 
@@ -432,9 +442,10 @@
         <a href="https://openknowledgegraphs.com/?tab=jobs&amp;q=Fluree">See job postings mentioning Fluree &rarr;</a>
       </div>
       <details class="detail-sources"><summary>Sources and details</summary><dl class="detail-properties"><div class="detail-property"><dt>Copyright status</dt><dd><ul><li><a href="http://www.wikidata.org/entity/Q50423863" target="_blank" rel="noopener noreferrer">copyrighted</a> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q124653386-40C70057-3FF4-49F1-9D39-1163BC738BE9">Wikidata statement</a></li></ul></dd></div>
-<div class="detail-property"><dt>Licenses</dt><dd><ul><li><a href="http://www.wikidata.org/entity/Q13785927" target="_blank" rel="noopener noreferrer">Apache License 2.0</a> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q124653386-8edcc53c-46ab-531b-36dd-7ff1972a5295">Wikidata statement</a></li><li><a href="http://www.wikidata.org/entity/Q121359688" target="_blank" rel="noopener noreferrer">Business Source License 1.1</a> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q124653386-96D3FBAD-2888-4A6C-99F0-7612A28EF1AF">Wikidata statement</a></li></ul></dd></div>
-<div class="detail-property"><dt>Official websites</dt><dd><ul><li><a href="https://flur.ee" target="_blank" rel="noopener noreferrer">https://flur.ee</a> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q124653386-B8C5FB83-C506-4156-8561-F5DD61EA4CFD">Wikidata statement</a></li></ul></dd></div>
-<div class="detail-property"><dt>Source repositories</dt><dd><ul><li><a href="https://github.com/fluree/db" target="_blank" rel="noopener noreferrer">https://github.com/fluree/db</a> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q124653386-C8CE2421-36C6-4D7A-BEB3-6B20AE545C27">Wikidata statement</a></li></ul></dd></div></dl></details>
+<div class="detail-property"><dt>Licenses</dt><dd><ul><li><a href="http://www.wikidata.org/entity/Q13785927" target="_blank" rel="noopener noreferrer">Apache License 2.0</a><ul class="detail-qualifiers"><li>start time: 2030-12-01</li><li>software version identifier: 4.2.10</li></ul> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q124653386-8edcc53c-46ab-531b-36dd-7ff1972a5295">Wikidata statement</a></li><li><a href="http://www.wikidata.org/entity/Q121359688" target="_blank" rel="noopener noreferrer">Business Source License 1.1</a><ul class="detail-qualifiers"><li>start time: 2026-12-01</li><li>end time: 2030-12-01</li><li>software version identifier: 4.2.10</li></ul> <span class="detail-tag">Preferred statement</span> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q124653386-96D3FBAD-2888-4A6C-99F0-7612A28EF1AF">Wikidata statement</a></li></ul></dd></div>
+<div class="detail-property"><dt>Official websites</dt><dd><ul><li><a href="https://flur.ee/platform/flureedb" target="_blank" rel="noopener noreferrer">https://flur.ee/platform/flureedb</a> <span class="detail-tag">Preferred statement</span> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q124653386-76503B3E-EC17-4197-BD37-DE7AB7E57E14">Wikidata statement</a></li><li><a href="https://flur.ee" target="_blank" rel="noopener noreferrer">https://flur.ee</a> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q124653386-B8C5FB83-C506-4156-8561-F5DD61EA4CFD">Wikidata statement</a></li></ul></dd></div>
+<div class="detail-property"><dt>Source repositories</dt><dd><ul><li><a href="https://github.com/fluree/db" target="_blank" rel="noopener noreferrer">https://github.com/fluree/db</a> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q124653386-C8CE2421-36C6-4D7A-BEB3-6B20AE545C27">Wikidata statement</a></li></ul></dd></div>
+<div class="detail-property"><dt>Versions</dt><dd><ul><li>4.2.10<ul class="detail-qualifiers"><li>publication date: 2026-12-01</li><li>copyright license: <a href="http://www.wikidata.org/entity/Q121359688" target="_blank" rel="noopener noreferrer">Business Source License 1.1</a></li><li>version type: <a href="http://www.wikidata.org/entity/Q2804309" target="_blank" rel="noopener noreferrer">stable version</a></li></ul> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q124653386-79965ED7-7722-4DBD-AFC6-6168704CCEC7">Wikidata statement</a></li></ul></dd></div></dl></details>
     </main>
   </body>
 </html>

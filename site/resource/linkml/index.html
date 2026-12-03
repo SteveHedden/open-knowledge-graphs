@@ -71,18 +71,18 @@
     },
     {
       "@type": "DefinedTermSet",
+      "@id": "https://openknowledgegraphs.com/resource/bridge2ai-model-card-schema/",
+      "name": "Bridge2AI Model Card Schema"
+    },
+    {
+      "@type": "DefinedTermSet",
       "@id": "https://openknowledgegraphs.com/resource/biolink-model/",
       "name": "Biolink Model"
     },
     {
       "@type": "DefinedTermSet",
-      "@id": "https://openknowledgegraphs.com/resource/neo4j-ontology-graph-specification/",
-      "name": "Neo4j Ontology Graph Specification"
-    },
-    {
-      "@type": "DefinedTermSet",
-      "@id": "https://openknowledgegraphs.com/resource/ontological-modeling-language/",
-      "name": "Ontological Modeling Language"
+      "@id": "https://openknowledgegraphs.com/resource/cosmos-biomedical-concepts-schema/",
+      "name": "COSMoS Biomedical Concepts Schema"
     }
   ],
   "https://openknowledgegraphs.com/ontology#uses": [
@@ -120,12 +120,26 @@
       "https://openknowledgegraphs.com/ontology#evidenceSources": "[{\"kind\":\"wikidata\",\"predicate\":\"http://www.wikidata.org/prop/direct/P2283\",\"source\":\"https://www.wikidata.org/wiki/Q142266807\",\"target\":\"http://www.wikidata.org/entity/Q108911530\"}]"
     },
     {
+      "@id": "https://openknowledgegraphs.com/resource/linkml/#recommendation-5a4fdbafb890833196b8",
+      "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
+      "https://openknowledgegraphs.com/ontology#recommendationTarget": {
+        "@id": "https://openknowledgegraphs.com/resource/bridge2ai-model-card-schema/"
+      },
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 3,
+      "https://openknowledgegraphs.com/ontology#targetTitle": "Bridge2AI Model Card Schema",
+      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"http://www.wikidata.org/entity/Q108911530\",\"predicate\":\"https://openknowledgegraphs.com/ontology#uses\",\"subject\":\"https://openknowledgegraphs.com/resource/bridge2ai-model-card-schema/\"},{\"object\":\"https://www.wikidata.org/wiki/Q108911530\",\"predicate\":\"https://openknowledgegraphs.com/ontology#wikidataId\",\"subject\":\"https://openknowledgegraphs.com/resource/linkml/\"}]",
+      "https://openknowledgegraphs.com/ontology#reasonCode": "used_by",
+      "https://openknowledgegraphs.com/ontology#reasonDirection": "reverse",
+      "https://openknowledgegraphs.com/ontology#reasonText": "Used by",
+      "https://openknowledgegraphs.com/ontology#evidenceSources": "[{\"assignment\":\"https://openknowledgegraphs.com/tag-assignments/8e121ad4417b3c70ea1b7242613f2e2d48e9d2267e4fb8ba94efb11f3b4dcdd4\",\"field\":\"description\",\"kind\":\"classification\",\"method\":\"human-review\",\"quote\":\"experimental LinkML schema for describing machine learning models and model-card metadata\",\"relation\":\"uses\",\"reviewState\":\"reviewed\",\"source\":\"https://openknowledgegraphs.com/resource/bridge2ai-model-card-schema/\",\"target\":\"https://openknowledgegraphs.com/resource/linkml/\"}]"
+    },
+    {
       "@id": "https://openknowledgegraphs.com/resource/linkml/#recommendation-958d072620a6c2120974",
       "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
         "@id": "https://openknowledgegraphs.com/resource/biolink-model/"
       },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 3,
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 4,
       "https://openknowledgegraphs.com/ontology#targetTitle": "Biolink Model",
       "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"http://www.wikidata.org/entity/Q108911530\",\"predicate\":\"https://openknowledgegraphs.com/ontology#uses\",\"subject\":\"https://openknowledgegraphs.com/resource/biolink-model/\"},{\"object\":\"https://www.wikidata.org/wiki/Q108911530\",\"predicate\":\"https://openknowledgegraphs.com/ontology#wikidataId\",\"subject\":\"https://openknowledgegraphs.com/resource/linkml/\"}]",
       "https://openknowledgegraphs.com/ontology#reasonCode": "used_by",
@@ -134,30 +148,18 @@
       "https://openknowledgegraphs.com/ontology#evidenceSources": "[{\"kind\":\"wikidata\",\"predicate\":\"http://www.wikidata.org/prop/direct/P2283\",\"source\":\"https://www.wikidata.org/wiki/Q109607807\",\"target\":\"http://www.wikidata.org/entity/Q108911530\"}]"
     },
     {
-      "@id": "https://openknowledgegraphs.com/resource/linkml/#recommendation-496c99ef10edc6f2f7ac",
+      "@id": "https://openknowledgegraphs.com/resource/linkml/#recommendation-c8572a0f30f5ef81e42c",
       "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
-        "@id": "https://openknowledgegraphs.com/resource/neo4j-ontology-graph-specification/"
-      },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 4,
-      "https://openknowledgegraphs.com/ontology#targetTitle": "Neo4j Ontology Graph Specification",
-      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#TechnologyWeb\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/linkml/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#TechnologyWeb\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/neo4j-ontology-graph-specification/\"}]",
-      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
-      "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
-      "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Technology & Web"
-    },
-    {
-      "@id": "https://openknowledgegraphs.com/resource/linkml/#recommendation-c6ee6f0e76200f375ada",
-      "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
-      "https://openknowledgegraphs.com/ontology#recommendationTarget": {
-        "@id": "https://openknowledgegraphs.com/resource/ontological-modeling-language/"
+        "@id": "https://openknowledgegraphs.com/resource/cosmos-biomedical-concepts-schema/"
       },
       "https://openknowledgegraphs.com/ontology#recommendationRank": 5,
-      "https://openknowledgegraphs.com/ontology#targetTitle": "Ontological Modeling Language",
-      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#TechnologyWeb\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/linkml/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#TechnologyWeb\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/ontological-modeling-language/\"}]",
-      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
-      "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
-      "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Technology & Web"
+      "https://openknowledgegraphs.com/ontology#targetTitle": "COSMoS Biomedical Concepts Schema",
+      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"http://www.wikidata.org/entity/Q108911530\",\"predicate\":\"https://openknowledgegraphs.com/ontology#uses\",\"subject\":\"https://openknowledgegraphs.com/resource/cosmos-biomedical-concepts-schema/\"},{\"object\":\"https://www.wikidata.org/wiki/Q108911530\",\"predicate\":\"https://openknowledgegraphs.com/ontology#wikidataId\",\"subject\":\"https://openknowledgegraphs.com/resource/linkml/\"}]",
+      "https://openknowledgegraphs.com/ontology#reasonCode": "used_by",
+      "https://openknowledgegraphs.com/ontology#reasonDirection": "reverse",
+      "https://openknowledgegraphs.com/ontology#reasonText": "Used by",
+      "https://openknowledgegraphs.com/ontology#evidenceSources": "[{\"assignment\":\"https://openknowledgegraphs.com/tag-assignments/d08cdf8efdfb7817fd3c2eb0f108aa81693328f9d9cadc8bfe9663fbe2a42076\",\"field\":\"description\",\"kind\":\"classification\",\"method\":\"human-review\",\"quote\":\"CDISC LinkML schema for biomedical concepts, codings and data element concepts\",\"relation\":\"uses\",\"reviewState\":\"reviewed\",\"source\":\"https://openknowledgegraphs.com/resource/cosmos-biomedical-concepts-schema/\",\"target\":\"https://openknowledgegraphs.com/resource/linkml/\"}]"
     }
   ],
   "license": {
@@ -493,7 +495,7 @@
       <div class="detail-related">
         <h2 class="detail-related-heading">Related resources</h2>
         <div class="detail-related-links">
-          <a class="detail-related-card" href="https://openknowledgegraphs.com/software/ontogpt/"><span class="detail-related-reason">Used by</span><span class="detail-related-title">OntoGPT</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/ohi/"><span class="detail-related-reason">Used by</span><span class="detail-related-title">ohi</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/biolink-model/"><span class="detail-related-reason">Used by</span><span class="detail-related-title">Biolink Model</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/neo4j-ontology-graph-specification/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Neo4j Ontology Graph Specification</span><span class="detail-related-context">Technology &amp; Web</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/ontological-modeling-language/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Ontological Modeling Language</span><span class="detail-related-context">Technology &amp; Web</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
+          <a class="detail-related-card" href="https://openknowledgegraphs.com/software/ontogpt/"><span class="detail-related-reason">Used by</span><span class="detail-related-title">OntoGPT</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/ohi/"><span class="detail-related-reason">Used by</span><span class="detail-related-title">ohi</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/bridge2ai-model-card-schema/"><span class="detail-related-reason">Used by</span><span class="detail-related-title">Bridge2AI Model Card Schema</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/biolink-model/"><span class="detail-related-reason">Used by</span><span class="detail-related-title">Biolink Model</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/cosmos-biomedical-concepts-schema/"><span class="detail-related-reason">Used by</span><span class="detail-related-title">COSMoS Biomedical Concepts Schema</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
         </div>
       </div>
 

@@ -49,6 +49,11 @@
     },
     {
       "@type": "DefinedTermSet",
+      "@id": "https://openknowledgegraphs.com/resource/aeros-building-ontology/",
+      "name": "aerOS Building ontology"
+    },
+    {
+      "@type": "DefinedTermSet",
       "@id": "https://openknowledgegraphs.com/resource/biomimetic-ontology/",
       "name": "Biomimetic Ontology"
     },
@@ -59,13 +64,8 @@
     },
     {
       "@type": "DefinedTermSet",
-      "@id": "https://openknowledgegraphs.com/resource/metadata4ing/",
-      "name": "Metadata4Ing"
-    },
-    {
-      "@type": "DefinedTermSet",
-      "@id": "https://openknowledgegraphs.com/resource/ontocape/",
-      "name": "OntoCAPE"
+      "@id": "https://openknowledgegraphs.com/resource/building-topology-ontology/",
+      "name": "Building Topology Ontology"
     }
   ],
   "https://openknowledgegraphs.com/ontology#uses": [
@@ -89,12 +89,25 @@
       "https://openknowledgegraphs.com/ontology#evidenceSources": "[{\"assignment\":\"https://openknowledgegraphs.com/tag-assignments/db44c77caffec486af05cc6fb41922b5e3a1db3613ab760ce0446589d85c2f06\",\"field\":\"description\",\"kind\":\"classification\",\"method\":\"human-review\",\"quote\":\"draft OWL ontology for smart city indicators developed at the University of Toronto\",\"relation\":\"uses\",\"reviewState\":\"reviewed\",\"source\":\"https://openknowledgegraphs.com/resource/iso21972-ontology/\",\"target\":\"https://openknowledgegraphs.com/resource/web-ontology-language/\"}]"
     },
     {
+      "@id": "https://openknowledgegraphs.com/resource/iso21972-ontology/#recommendation-89c64bb530f01a84499c",
+      "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
+      "https://openknowledgegraphs.com/ontology#recommendationTarget": {
+        "@id": "https://openknowledgegraphs.com/resource/aeros-building-ontology/"
+      },
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 2,
+      "https://openknowledgegraphs.com/ontology#targetTitle": "aerOS Building ontology",
+      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#EngineeringBuiltEnvironment\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/iso21972-ontology/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#EngineeringBuiltEnvironment\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/aeros-building-ontology/\"}]",
+      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
+      "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
+      "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Engineering & Built Environment"
+    },
+    {
       "@id": "https://openknowledgegraphs.com/resource/iso21972-ontology/#recommendation-005a9066790b0fb31625",
       "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
         "@id": "https://openknowledgegraphs.com/resource/biomimetic-ontology/"
       },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 2,
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 3,
       "https://openknowledgegraphs.com/ontology#targetTitle": "Biomimetic Ontology",
       "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#EngineeringBuiltEnvironment\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/iso21972-ontology/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#EngineeringBuiltEnvironment\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/biomimetic-ontology/\"}]",
       "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
@@ -107,7 +120,7 @@
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
         "@id": "https://openknowledgegraphs.com/resource/brick-schema/"
       },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 3,
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 4,
       "https://openknowledgegraphs.com/ontology#targetTitle": "Brick schema",
       "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#EngineeringBuiltEnvironment\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/iso21972-ontology/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#EngineeringBuiltEnvironment\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/brick-schema/\"}]",
       "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
@@ -115,27 +128,14 @@
       "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Engineering & Built Environment"
     },
     {
-      "@id": "https://openknowledgegraphs.com/resource/iso21972-ontology/#recommendation-e380d41e5d604223095e",
+      "@id": "https://openknowledgegraphs.com/resource/iso21972-ontology/#recommendation-e9d158bf3b282a89c2d0",
       "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
-        "@id": "https://openknowledgegraphs.com/resource/metadata4ing/"
-      },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 4,
-      "https://openknowledgegraphs.com/ontology#targetTitle": "Metadata4Ing",
-      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#EngineeringBuiltEnvironment\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/iso21972-ontology/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#EngineeringBuiltEnvironment\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/metadata4ing/\"}]",
-      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
-      "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
-      "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Engineering & Built Environment"
-    },
-    {
-      "@id": "https://openknowledgegraphs.com/resource/iso21972-ontology/#recommendation-4850c9117b751d3a772a",
-      "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
-      "https://openknowledgegraphs.com/ontology#recommendationTarget": {
-        "@id": "https://openknowledgegraphs.com/resource/ontocape/"
+        "@id": "https://openknowledgegraphs.com/resource/building-topology-ontology/"
       },
       "https://openknowledgegraphs.com/ontology#recommendationRank": 5,
-      "https://openknowledgegraphs.com/ontology#targetTitle": "OntoCAPE",
-      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#EngineeringBuiltEnvironment\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/iso21972-ontology/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#EngineeringBuiltEnvironment\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/ontocape/\"}]",
+      "https://openknowledgegraphs.com/ontology#targetTitle": "Building Topology Ontology",
+      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#EngineeringBuiltEnvironment\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/iso21972-ontology/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#EngineeringBuiltEnvironment\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/building-topology-ontology/\"}]",
       "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
       "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
       "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Engineering & Built Environment"
@@ -404,7 +404,7 @@
       <div class="detail-related">
         <h2 class="detail-related-heading">Related resources</h2>
         <div class="detail-related-links">
-          <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/web-ontology-language/"><span class="detail-related-reason">Uses</span><span class="detail-related-title">Web Ontology Language</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/biomimetic-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Biomimetic Ontology</span><span class="detail-related-context">Engineering &amp; Built Environment</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/brick-schema/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Brick schema</span><span class="detail-related-context">Engineering &amp; Built Environment</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/metadata4ing/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Metadata4Ing</span><span class="detail-related-context">Engineering &amp; Built Environment</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/ontocape/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">OntoCAPE</span><span class="detail-related-context">Engineering &amp; Built Environment</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
+          <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/web-ontology-language/"><span class="detail-related-reason">Uses</span><span class="detail-related-title">Web Ontology Language</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/aeros-building-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">aerOS Building ontology</span><span class="detail-related-context">Engineering &amp; Built Environment</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/biomimetic-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Biomimetic Ontology</span><span class="detail-related-context">Engineering &amp; Built Environment</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/brick-schema/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Brick schema</span><span class="detail-related-context">Engineering &amp; Built Environment</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/building-topology-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Building Topology Ontology</span><span class="detail-related-context">Engineering &amp; Built Environment</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
         </div>
       </div>
 

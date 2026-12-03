@@ -46,6 +46,11 @@
     },
     {
       "@type": "DefinedTermSet",
+      "@id": "https://openknowledgegraphs.com/resource/aeros-building-ontology/",
+      "name": "aerOS Building ontology"
+    },
+    {
+      "@type": "DefinedTermSet",
       "@id": "https://openknowledgegraphs.com/resource/biomimetic-ontology/",
       "name": "Biomimetic Ontology"
     },
@@ -56,13 +61,8 @@
     },
     {
       "@type": "DefinedTermSet",
-      "@id": "https://openknowledgegraphs.com/resource/chemical-analysis-ontology/",
-      "name": "Chemical Analysis Ontology"
-    },
-    {
-      "@type": "DefinedTermSet",
-      "@id": "https://openknowledgegraphs.com/resource/dynamic-earth-sciences-ontologies-process-and-event-ontologies/",
-      "name": "Dynamic Earth Sciences Ontologies: Process and Event Ontologies"
+      "@id": "https://openknowledgegraphs.com/resource/building-topology-ontology/",
+      "name": "Building Topology Ontology"
     }
   ],
   "https://openknowledgegraphs.com/ontology#uses": [
@@ -86,12 +86,25 @@
       "https://openknowledgegraphs.com/ontology#evidenceSources": "[{\"kind\":\"wikidata\",\"predicate\":\"http://www.wikidata.org/prop/direct/P2283\",\"source\":\"https://www.wikidata.org/wiki/Q55118511\",\"target\":\"http://www.wikidata.org/entity/Q4866972\"}]"
     },
     {
+      "@id": "https://openknowledgegraphs.com/resource/ontology-for-functionally-graded-materials/#recommendation-89c64bb530f01a84499c",
+      "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
+      "https://openknowledgegraphs.com/ontology#recommendationTarget": {
+        "@id": "https://openknowledgegraphs.com/resource/aeros-building-ontology/"
+      },
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 2,
+      "https://openknowledgegraphs.com/ontology#targetTitle": "aerOS Building ontology",
+      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#EngineeringBuiltEnvironment\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/ontology-for-functionally-graded-materials/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#EngineeringBuiltEnvironment\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/aeros-building-ontology/\"}]",
+      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
+      "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
+      "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Engineering & Built Environment"
+    },
+    {
       "@id": "https://openknowledgegraphs.com/resource/ontology-for-functionally-graded-materials/#recommendation-005a9066790b0fb31625",
       "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
         "@id": "https://openknowledgegraphs.com/resource/biomimetic-ontology/"
       },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 2,
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 3,
       "https://openknowledgegraphs.com/ontology#targetTitle": "Biomimetic Ontology",
       "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#EngineeringBuiltEnvironment\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/ontology-for-functionally-graded-materials/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#EngineeringBuiltEnvironment\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/biomimetic-ontology/\"}]",
       "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
@@ -104,7 +117,7 @@
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
         "@id": "https://openknowledgegraphs.com/resource/brick-schema/"
       },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 3,
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 4,
       "https://openknowledgegraphs.com/ontology#targetTitle": "Brick schema",
       "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#EngineeringBuiltEnvironment\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/ontology-for-functionally-graded-materials/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#EngineeringBuiltEnvironment\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/brick-schema/\"}]",
       "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
@@ -112,30 +125,17 @@
       "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Engineering & Built Environment"
     },
     {
-      "@id": "https://openknowledgegraphs.com/resource/ontology-for-functionally-graded-materials/#recommendation-5bbe26f794cb9bda2a4a",
+      "@id": "https://openknowledgegraphs.com/resource/ontology-for-functionally-graded-materials/#recommendation-e9d158bf3b282a89c2d0",
       "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
-        "@id": "https://openknowledgegraphs.com/resource/chemical-analysis-ontology/"
-      },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 4,
-      "https://openknowledgegraphs.com/ontology#targetTitle": "Chemical Analysis Ontology",
-      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#PhysicalSciencesMathematics\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/ontology-for-functionally-graded-materials/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#PhysicalSciencesMathematics\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/chemical-analysis-ontology/\"}]",
-      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
-      "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
-      "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Physical Sciences & Mathematics"
-    },
-    {
-      "@id": "https://openknowledgegraphs.com/resource/ontology-for-functionally-graded-materials/#recommendation-7202530d15090809144f",
-      "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
-      "https://openknowledgegraphs.com/ontology#recommendationTarget": {
-        "@id": "https://openknowledgegraphs.com/resource/dynamic-earth-sciences-ontologies-process-and-event-ontologies/"
+        "@id": "https://openknowledgegraphs.com/resource/building-topology-ontology/"
       },
       "https://openknowledgegraphs.com/ontology#recommendationRank": 5,
-      "https://openknowledgegraphs.com/ontology#targetTitle": "Dynamic Earth Sciences Ontologies: Process and Event Ontologies",
-      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#PhysicalSciencesMathematics\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/ontology-for-functionally-graded-materials/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#PhysicalSciencesMathematics\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/dynamic-earth-sciences-ontologies-process-and-event-ontologies/\"}]",
+      "https://openknowledgegraphs.com/ontology#targetTitle": "Building Topology Ontology",
+      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#EngineeringBuiltEnvironment\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/ontology-for-functionally-graded-materials/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#EngineeringBuiltEnvironment\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/building-topology-ontology/\"}]",
       "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
       "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
-      "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Physical Sciences & Mathematics"
+      "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Engineering & Built Environment"
     }
   ],
   "subjectOf": [
@@ -385,7 +385,7 @@
       <div class="detail-related">
         <h2 class="detail-related-heading">Related resources</h2>
         <div class="detail-related-links">
-          <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/basic-formal-ontology/"><span class="detail-related-reason">Uses</span><span class="detail-related-title">Basic Formal Ontology</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/biomimetic-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Biomimetic Ontology</span><span class="detail-related-context">Engineering &amp; Built Environment</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/brick-schema/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Brick schema</span><span class="detail-related-context">Engineering &amp; Built Environment</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/chemical-analysis-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Chemical Analysis Ontology</span><span class="detail-related-context">Physical Sciences &amp; Mathematics</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/dynamic-earth-sciences-ontologies-process-and-event-ontologies/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Dynamic Earth Sciences Ontologies: Process and Event Ontologies</span><span class="detail-related-context">Physical Sciences &amp; Mathematics</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
+          <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/basic-formal-ontology/"><span class="detail-related-reason">Uses</span><span class="detail-related-title">Basic Formal Ontology</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/aeros-building-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">aerOS Building ontology</span><span class="detail-related-context">Engineering &amp; Built Environment</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/biomimetic-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Biomimetic Ontology</span><span class="detail-related-context">Engineering &amp; Built Environment</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/brick-schema/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Brick schema</span><span class="detail-related-context">Engineering &amp; Built Environment</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/building-topology-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Building Topology Ontology</span><span class="detail-related-context">Engineering &amp; Built Environment</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
         </div>
       </div>
 

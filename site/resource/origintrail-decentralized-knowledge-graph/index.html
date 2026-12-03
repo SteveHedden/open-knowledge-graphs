@@ -6,11 +6,11 @@
     <script defer src="../../detail-analytics.js?v=dfddebc39539"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>OriginTrail Decentralized Knowledge Graph - Open Knowledge Graphs</title>
-    <meta name="description" content="permissionless peer-to-peer RDF knowledge graph network for publishing and querying verifiable knowledge assets">
+    <meta name="description" content="permissionless peer-to-peer RDF knowledge graph network used as shared, verifiable memory for AI agents">
     <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
     <link rel="icon" type="image/png" sizes="192x192" href="../../favicon.png">
     <meta property="og:title" content="OriginTrail Decentralized Knowledge Graph - Open Knowledge Graphs">
-    <meta property="og:description" content="permissionless peer-to-peer RDF knowledge graph network for publishing and querying verifiable knowledge assets">
+    <meta property="og:description" content="permissionless peer-to-peer RDF knowledge graph network used as shared, verifiable memory for AI agents">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://openknowledgegraphs.com/resource/origintrail-decentralized-knowledge-graph/">
     <meta property="og:image" content="https://openknowledgegraphs.com/og-image.png">
@@ -19,7 +19,7 @@
     <meta property="og:image:alt" content="Open Knowledge Graphs">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="OriginTrail Decentralized Knowledge Graph - Open Knowledge Graphs">
-    <meta name="twitter:description" content="permissionless peer-to-peer RDF knowledge graph network for publishing and querying verifiable knowledge assets">
+    <meta name="twitter:description" content="permissionless peer-to-peer RDF knowledge graph network used as shared, verifiable memory for AI agents">
     <meta name="twitter:image" content="https://openknowledgegraphs.com/og-image.png">
     <meta name="twitter:image:alt" content="Open Knowledge Graphs">
     <link rel="stylesheet" href="../../style.css">
@@ -29,8 +29,8 @@
   "@type": "DefinedTermSet",
   "@id": "https://openknowledgegraphs.com/resource/origintrail-decentralized-knowledge-graph/",
   "name": "OriginTrail Decentralized Knowledge Graph",
-  "description": "permissionless peer-to-peer RDF knowledge graph network for publishing and querying verifiable knowledge assets",
-  "url": "https://docs.origintrail.io/",
+  "description": "permissionless peer-to-peer RDF knowledge graph network used as shared, verifiable memory for AI agents",
+  "url": "https://origintrail.io/technology/decentralized-knowledge-graph",
   "sameAs": "https://www.wikidata.org/wiki/Q140639913",
   "alternateName": [
     "OriginTrail DKG",
@@ -43,9 +43,9 @@
   },
   "mentions": [
     {
-      "@type": "DefinedTermSet",
-      "@id": "https://openknowledgegraphs.com/resource/sparql/",
-      "name": "SPARQL"
+      "@type": "SoftwareApplication",
+      "@id": "https://openknowledgegraphs.com/software/origintrail-dkg-v10-node/",
+      "name": "OriginTrail DKG V10 node"
     },
     {
       "@type": "DefinedTermSet",
@@ -53,9 +53,9 @@
       "name": "Resource Description Framework"
     },
     {
-      "@type": "SoftwareApplication",
-      "@id": "https://openknowledgegraphs.com/software/origintrail-dkg-v10-node/",
-      "name": "OriginTrail DKG V10 node"
+      "@type": "DefinedTermSet",
+      "@id": "https://openknowledgegraphs.com/resource/sparql/",
+      "name": "SPARQL"
     },
     {
       "@type": "DefinedTermSet",
@@ -64,8 +64,8 @@
     },
     {
       "@type": "DefinedTermSet",
-      "@id": "https://openknowledgegraphs.com/resource/en-q138362425/",
-      "name": "Cocoon Ontology"
+      "@id": "https://openknowledgegraphs.com/resource/babelnet/",
+      "name": "BabelNet"
     }
   ],
   "https://openknowledgegraphs.com/ontology#uses": [
@@ -78,18 +78,17 @@
   ],
   "https://openknowledgegraphs.com/ontology#recommendation": [
     {
-      "@id": "https://openknowledgegraphs.com/resource/origintrail-decentralized-knowledge-graph/#recommendation-ac24d1eff26c73778c63",
+      "@id": "https://openknowledgegraphs.com/resource/origintrail-decentralized-knowledge-graph/#recommendation-db2b1e0d44a8bcd348ce",
       "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
-        "@id": "https://openknowledgegraphs.com/resource/sparql/"
+        "@id": "https://openknowledgegraphs.com/software/origintrail-dkg-v10-node/"
       },
       "https://openknowledgegraphs.com/ontology#recommendationRank": 1,
-      "https://openknowledgegraphs.com/ontology#targetTitle": "SPARQL",
-      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"http://www.wikidata.org/entity/Q54871\",\"predicate\":\"https://openknowledgegraphs.com/ontology#uses\",\"subject\":\"https://openknowledgegraphs.com/resource/origintrail-decentralized-knowledge-graph/\"},{\"object\":\"https://www.wikidata.org/wiki/Q54871\",\"predicate\":\"https://openknowledgegraphs.com/ontology#wikidataId\",\"subject\":\"https://openknowledgegraphs.com/resource/sparql/\"}]",
-      "https://openknowledgegraphs.com/ontology#reasonCode": "uses",
-      "https://openknowledgegraphs.com/ontology#reasonDirection": "forward",
-      "https://openknowledgegraphs.com/ontology#reasonText": "Uses",
-      "https://openknowledgegraphs.com/ontology#evidenceSources": "[{\"kind\":\"wikidata\",\"predicate\":\"http://www.wikidata.org/prop/direct/P2283\",\"source\":\"https://www.wikidata.org/wiki/Q140639913\",\"target\":\"http://www.wikidata.org/entity/Q54871\"}]"
+      "https://openknowledgegraphs.com/ontology#targetTitle": "OriginTrail DKG V10 node",
+      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"http://www.wikidata.org/entity/Q140639913\",\"predicate\":\"http://purl.org/dc/terms/isPartOf\",\"subject\":\"https://openknowledgegraphs.com/software/origintrail-dkg-v10-node/\"},{\"object\":\"https://www.wikidata.org/wiki/Q140639913\",\"predicate\":\"https://openknowledgegraphs.com/ontology#wikidataId\",\"subject\":\"https://openknowledgegraphs.com/resource/origintrail-decentralized-knowledge-graph/\"}]",
+      "https://openknowledgegraphs.com/ontology#reasonCode": "has_part",
+      "https://openknowledgegraphs.com/ontology#reasonDirection": "reverse",
+      "https://openknowledgegraphs.com/ontology#reasonText": "Has part"
     },
     {
       "@id": "https://openknowledgegraphs.com/resource/origintrail-decentralized-knowledge-graph/#recommendation-4757497450f85f000221",
@@ -103,20 +102,21 @@
       "https://openknowledgegraphs.com/ontology#reasonCode": "uses",
       "https://openknowledgegraphs.com/ontology#reasonDirection": "forward",
       "https://openknowledgegraphs.com/ontology#reasonText": "Uses",
-      "https://openknowledgegraphs.com/ontology#evidenceSources": "[{\"assignment\":\"https://openknowledgegraphs.com/tag-assignments/f430e7422e76921235d4db388d8fcb4ec781b09c37cfb5f791e0324d7aa86b0a\",\"field\":\"description\",\"kind\":\"classification\",\"method\":\"entity-match+contextual-v2:gpt-5.4-2026-03-05:source-boundaries-4\",\"quote\":\"permissionless peer-to-peer RDF knowledge graph network\",\"relation\":\"supports\",\"reviewState\":\"automated\",\"source\":\"https://openknowledgegraphs.com/resource/origintrail-decentralized-knowledge-graph/\",\"target\":\"https://openknowledgegraphs.com/resource/resource-description-framework/\"},{\"kind\":\"wikidata\",\"predicate\":\"http://www.wikidata.org/prop/direct/P2283\",\"source\":\"https://www.wikidata.org/wiki/Q140639913\",\"target\":\"http://www.wikidata.org/entity/Q54872\"}]"
+      "https://openknowledgegraphs.com/ontology#evidenceSources": "[{\"kind\":\"wikidata\",\"predicate\":\"http://www.wikidata.org/prop/direct/P2283\",\"source\":\"https://www.wikidata.org/wiki/Q140639913\",\"target\":\"http://www.wikidata.org/entity/Q54872\"}]"
     },
     {
-      "@id": "https://openknowledgegraphs.com/resource/origintrail-decentralized-knowledge-graph/#recommendation-db2b1e0d44a8bcd348ce",
+      "@id": "https://openknowledgegraphs.com/resource/origintrail-decentralized-knowledge-graph/#recommendation-ac24d1eff26c73778c63",
       "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
-        "@id": "https://openknowledgegraphs.com/software/origintrail-dkg-v10-node/"
+        "@id": "https://openknowledgegraphs.com/resource/sparql/"
       },
       "https://openknowledgegraphs.com/ontology#recommendationRank": 3,
-      "https://openknowledgegraphs.com/ontology#targetTitle": "OriginTrail DKG V10 node",
-      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"http://www.wikidata.org/entity/Q140639913\",\"predicate\":\"http://purl.org/dc/terms/isPartOf\",\"subject\":\"https://openknowledgegraphs.com/software/origintrail-dkg-v10-node/\"},{\"object\":\"https://www.wikidata.org/wiki/Q140639913\",\"predicate\":\"https://openknowledgegraphs.com/ontology#wikidataId\",\"subject\":\"https://openknowledgegraphs.com/resource/origintrail-decentralized-knowledge-graph/\"}]",
-      "https://openknowledgegraphs.com/ontology#reasonCode": "has_part",
-      "https://openknowledgegraphs.com/ontology#reasonDirection": "reverse",
-      "https://openknowledgegraphs.com/ontology#reasonText": "Has part"
+      "https://openknowledgegraphs.com/ontology#targetTitle": "SPARQL",
+      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"http://www.wikidata.org/entity/Q54871\",\"predicate\":\"https://openknowledgegraphs.com/ontology#uses\",\"subject\":\"https://openknowledgegraphs.com/resource/origintrail-decentralized-knowledge-graph/\"},{\"object\":\"https://www.wikidata.org/wiki/Q54871\",\"predicate\":\"https://openknowledgegraphs.com/ontology#wikidataId\",\"subject\":\"https://openknowledgegraphs.com/resource/sparql/\"}]",
+      "https://openknowledgegraphs.com/ontology#reasonCode": "uses",
+      "https://openknowledgegraphs.com/ontology#reasonDirection": "forward",
+      "https://openknowledgegraphs.com/ontology#reasonText": "Uses",
+      "https://openknowledgegraphs.com/ontology#evidenceSources": "[{\"kind\":\"wikidata\",\"predicate\":\"http://www.wikidata.org/prop/direct/P2283\",\"source\":\"https://www.wikidata.org/wiki/Q140639913\",\"target\":\"http://www.wikidata.org/entity/Q54871\"}]"
     },
     {
       "@id": "https://openknowledgegraphs.com/resource/origintrail-decentralized-knowledge-graph/#recommendation-6a899e91f4f1e0c31fd4",
@@ -126,23 +126,23 @@
       },
       "https://openknowledgegraphs.com/ontology#recommendationRank": 4,
       "https://openknowledgegraphs.com/ontology#targetTitle": "Artificial Intelligence Knowledge Graph",
-      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#TechnologyWeb\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/origintrail-decentralized-knowledge-graph/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#TechnologyWeb\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/artificial-intelligence-knowledge-graph/\"}]",
-      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
+      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#KnowledgeGraph\",\"predicate\":\"http://www.w3.org/1999/02/22-rdf-syntax-ns#type\",\"subject\":\"https://openknowledgegraphs.com/resource/origintrail-decentralized-knowledge-graph/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#KnowledgeGraph\",\"predicate\":\"http://www.w3.org/1999/02/22-rdf-syntax-ns#type\",\"subject\":\"https://openknowledgegraphs.com/resource/artificial-intelligence-knowledge-graph/\"}]",
+      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_resource_type",
       "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
-      "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Technology & Web"
+      "https://openknowledgegraphs.com/ontology#reasonText": "Same resource type: Knowledge Graph"
     },
     {
-      "@id": "https://openknowledgegraphs.com/resource/origintrail-decentralized-knowledge-graph/#recommendation-70ba187970ce11fb6ccb",
+      "@id": "https://openknowledgegraphs.com/resource/origintrail-decentralized-knowledge-graph/#recommendation-f1c42bfa80da6b41405e",
       "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
-        "@id": "https://openknowledgegraphs.com/resource/en-q138362425/"
+        "@id": "https://openknowledgegraphs.com/resource/babelnet/"
       },
       "https://openknowledgegraphs.com/ontology#recommendationRank": 5,
-      "https://openknowledgegraphs.com/ontology#targetTitle": "Cocoon Ontology",
-      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#TechnologyWeb\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/origintrail-decentralized-knowledge-graph/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#TechnologyWeb\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/en-q138362425/\"}]",
-      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
+      "https://openknowledgegraphs.com/ontology#targetTitle": "BabelNet",
+      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#KnowledgeGraph\",\"predicate\":\"http://www.w3.org/1999/02/22-rdf-syntax-ns#type\",\"subject\":\"https://openknowledgegraphs.com/resource/origintrail-decentralized-knowledge-graph/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#KnowledgeGraph\",\"predicate\":\"http://www.w3.org/1999/02/22-rdf-syntax-ns#type\",\"subject\":\"https://openknowledgegraphs.com/resource/babelnet/\"}]",
+      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_resource_type",
       "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
-      "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Technology & Web"
+      "https://openknowledgegraphs.com/ontology#reasonText": "Same resource type: Knowledge Graph"
     }
   ],
   "subjectOf": [
@@ -151,7 +151,28 @@
       "url": "https://docs.origintrail.io/",
       "about": {
         "@id": "https://openknowledgegraphs.com/resource/origintrail-decentralized-knowledge-graph/"
-      }
+      },
+      "inLanguage": [
+        {
+          "@type": "Language",
+          "name": "English",
+          "sameAs": "http://www.wikidata.org/entity/Q1860"
+        }
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "url": "https://origintrail.io/technology/decentralized-knowledge-graph",
+      "about": {
+        "@id": "https://openknowledgegraphs.com/resource/origintrail-decentralized-knowledge-graph/"
+      },
+      "inLanguage": [
+        {
+          "@type": "Language",
+          "name": "English",
+          "sameAs": "http://www.wikidata.org/entity/Q1860"
+        }
+      ]
     }
   ],
   "mainEntityOfPage": {
@@ -165,7 +186,12 @@
       {
         "@type": "WebPage",
         "url": "http://www.wikidata.org/entity/statement/Q140639913-CBC9C03F-EC16-46B9-80E7-95597FC9B9F8",
-        "description": "official website: https://docs.origintrail.io/"
+        "description": "official website: https://docs.origintrail.io/; language of work or name: English"
+      },
+      {
+        "@type": "WebPage",
+        "url": "http://www.wikidata.org/entity/statement/Q140639913-c704ad06-4258-dfae-525f-0be3549e5418",
+        "description": "official website: https://origintrail.io/technology/decentralized-knowledge-graph; language of work or name: English"
       }
     ]
   }
@@ -375,14 +401,14 @@
       <p class="detail-field"><strong>Also known as:</strong> OriginTrail DKG, OriginTrail decentralized knowledge graph</p>
       <div class="detail-meta">
         <span class="detail-tag">KnowledgeGraph</span>
-        <a href="https://openknowledgegraphs.com/?category=technology-web" class="detail-category">Technology &amp; Web</a>
+
 
       </div>
-      <p class="detail-description">permissionless peer-to-peer RDF knowledge graph network for publishing and querying verifiable knowledge assets</p>
+      <p class="detail-description">permissionless peer-to-peer RDF knowledge graph network used as shared, verifiable memory for AI agents</p>
 
 
       <div class="detail-links">
-        <a href="https://docs.origintrail.io/" data-link-type="homepage" target="_blank" rel="noopener noreferrer">Homepage &nearr;</a>
+        <a href="https://origintrail.io/technology/decentralized-knowledge-graph" data-link-type="homepage" target="_blank" rel="noopener noreferrer">Homepage &nearr;</a>
         <a href="https://www.wikidata.org/wiki/Q140639913" data-link-type="wikidata" target="_blank" rel="noopener noreferrer">Wikidata &nearr;</a>
 
       </div>
@@ -392,14 +418,14 @@
       <div class="detail-related">
         <h2 class="detail-related-heading">Related resources</h2>
         <div class="detail-related-links">
-          <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/sparql/"><span class="detail-related-reason">Uses</span><span class="detail-related-title">SPARQL</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/resource-description-framework/"><span class="detail-related-reason">Uses</span><span class="detail-related-title">Resource Description Framework</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/origintrail-dkg-v10-node/"><span class="detail-related-reason">Has part</span><span class="detail-related-title">OriginTrail DKG V10 node</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/artificial-intelligence-knowledge-graph/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Artificial Intelligence Knowledge Graph</span><span class="detail-related-context">Technology &amp; Web</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/en-q138362425/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Cocoon Ontology</span><span class="detail-related-context">Technology &amp; Web</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
+          <a class="detail-related-card" href="https://openknowledgegraphs.com/software/origintrail-dkg-v10-node/"><span class="detail-related-reason">Has part</span><span class="detail-related-title">OriginTrail DKG V10 node</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/resource-description-framework/"><span class="detail-related-reason">Uses</span><span class="detail-related-title">Resource Description Framework</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/sparql/"><span class="detail-related-reason">Uses</span><span class="detail-related-title">SPARQL</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/artificial-intelligence-knowledge-graph/"><span class="detail-related-reason">Same resource type</span><span class="detail-related-title">Artificial Intelligence Knowledge Graph</span><span class="detail-related-context">Knowledge Graph</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/babelnet/"><span class="detail-related-reason">Same resource type</span><span class="detail-related-title">BabelNet</span><span class="detail-related-context">Knowledge Graph</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
         </div>
       </div>
 
       <div class="detail-jobs-link">
         <a href="https://openknowledgegraphs.com/?tab=jobs&amp;q=OriginTrail%20DKG">See job postings mentioning OriginTrail Decentralized Knowledge Graph &rarr;</a>
       </div>
-      <details class="detail-sources"><summary>Sources and details</summary><dl class="detail-properties"><div class="detail-property"><dt>Official websites</dt><dd><ul><li><a href="https://docs.origintrail.io/" target="_blank" rel="noopener noreferrer">https://docs.origintrail.io/</a> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q140639913-CBC9C03F-EC16-46B9-80E7-95597FC9B9F8">Wikidata statement</a></li></ul></dd></div></dl></details>
+      <details class="detail-sources"><summary>Sources and details</summary><dl class="detail-properties"><div class="detail-property"><dt>Official websites</dt><dd><ul><li><a href="https://docs.origintrail.io/" target="_blank" rel="noopener noreferrer">https://docs.origintrail.io/</a><ul class="detail-qualifiers"><li>language of work or name: <a href="http://www.wikidata.org/entity/Q1860" target="_blank" rel="noopener noreferrer">English</a></li></ul> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q140639913-CBC9C03F-EC16-46B9-80E7-95597FC9B9F8">Wikidata statement</a></li><li><a href="https://origintrail.io/technology/decentralized-knowledge-graph" target="_blank" rel="noopener noreferrer">https://origintrail.io/technology/decentralized-knowledge-graph</a><ul class="detail-qualifiers"><li>language of work or name: <a href="http://www.wikidata.org/entity/Q1860" target="_blank" rel="noopener noreferrer">English</a></li></ul> <span class="detail-tag">Preferred statement</span> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q140639913-c704ad06-4258-dfae-525f-0be3549e5418">Wikidata statement</a></li></ul></dd></div></dl></details>
     </main>
   </body>
 </html>

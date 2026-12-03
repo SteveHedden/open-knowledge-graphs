@@ -30,15 +30,18 @@
   "@id": "https://openknowledgegraphs.com/resource/iab-content-taxonomy/",
   "name": "IAB Content Taxonomy",
   "description": "classification system providing a common language for describing digital content by topic, used for contextual advertising targeting and brand safety",
-  "url": "https://iabtechlab.com/standards/content-taxonomy/",
+  "url": "https://iabtechlab.com/standards/content-taxonomy",
   "sameAs": "https://www.wikidata.org/wiki/Q138858299",
-  "alternateName": "IAB Tech Lab Content Taxonomy",
+  "alternateName": [
+    "Content Taxonomy",
+    "IAB Tech Lab Content Taxonomy"
+  ],
   "isPartOf": {
     "@type": "DataCatalog",
     "name": "Open Knowledge Graphs",
     "url": "https://openknowledgegraphs.com"
   },
-  "version": "2.0",
+  "version": "3.1",
   "creator": {
     "@type": "Organization",
     "name": "IAB Technology Laboratory",
@@ -47,56 +50,82 @@
   "mentions": [
     {
       "@type": "DefinedTermSet",
-      "@id": "https://openknowledgegraphs.com/resource/aou-checklist-of-north-american-birds/",
-      "name": "AOU Checklist of North American Birds"
+      "@id": "https://openknowledgegraphs.com/resource/polish-classification-of-activities/",
+      "name": "Polish Classification of Activities"
     },
     {
       "@type": "DefinedTermSet",
-      "@id": "https://openknowledgegraphs.com/resource/blinding-identity-taxonomy-bit/",
-      "name": "Blinding Identity Taxonomy (BIT)"
+      "@id": "https://openknowledgegraphs.com/resource/ateco/",
+      "name": "ATECO"
+    },
+    {
+      "@type": "DefinedTermSet",
+      "@id": "https://openknowledgegraphs.com/resource/australian-and-new-zealand-standard-industrial-classification/",
+      "name": "Australian and New Zealand Standard Industrial Classification"
+    },
+    {
+      "@type": "DefinedTermSet",
+      "@id": "https://openknowledgegraphs.com/resource/db07/",
+      "name": "DB07"
     },
     {
       "@type": "DefinedTermSet",
       "@id": "https://openknowledgegraphs.com/resource/fraud-tools-tactics-and-techniques/",
       "name": "Fraud Tools, Tactics, and Techniques"
-    },
-    {
-      "@type": "DefinedTermSet",
-      "@id": "https://openknowledgegraphs.com/resource/iucn-global-ecosystem-typology-2-0/",
-      "name": "IUCN Global Ecosystem Typology 2.0"
-    },
-    {
-      "@type": "DefinedTermSet",
-      "@id": "https://openknowledgegraphs.com/resource/o-net-soc-occupational-taxonomy/",
-      "name": "O*NET-SOC occupational taxonomy"
     }
   ],
   "https://openknowledgegraphs.com/ontology#recommendation": [
     {
-      "@id": "https://openknowledgegraphs.com/resource/iab-content-taxonomy/#recommendation-6615d8b41aab9f9b57a5",
+      "@id": "https://openknowledgegraphs.com/resource/iab-content-taxonomy/#recommendation-51000b09e6b807618a19",
       "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
-        "@id": "https://openknowledgegraphs.com/resource/aou-checklist-of-north-american-birds/"
+        "@id": "https://openknowledgegraphs.com/resource/polish-classification-of-activities/"
       },
       "https://openknowledgegraphs.com/ontology#recommendationRank": 1,
-      "https://openknowledgegraphs.com/ontology#targetTitle": "AOU Checklist of North American Birds",
-      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#Taxonomy\",\"predicate\":\"http://www.w3.org/1999/02/22-rdf-syntax-ns#type\",\"subject\":\"https://openknowledgegraphs.com/resource/iab-content-taxonomy/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#Taxonomy\",\"predicate\":\"http://www.w3.org/1999/02/22-rdf-syntax-ns#type\",\"subject\":\"https://openknowledgegraphs.com/resource/aou-checklist-of-north-american-birds/\"}]",
-      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_resource_type",
+      "https://openknowledgegraphs.com/ontology#targetTitle": "Polish Classification of Activities",
+      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#FinanceBusiness\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/iab-content-taxonomy/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#FinanceBusiness\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/polish-classification-of-activities/\"}]",
+      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
       "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
-      "https://openknowledgegraphs.com/ontology#reasonText": "Same resource type: Taxonomy"
+      "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Finance & Business"
     },
     {
-      "@id": "https://openknowledgegraphs.com/resource/iab-content-taxonomy/#recommendation-576a3c81b3c8e28e5e34",
+      "@id": "https://openknowledgegraphs.com/resource/iab-content-taxonomy/#recommendation-dfeacc5c3a915fa46331",
       "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
-        "@id": "https://openknowledgegraphs.com/resource/blinding-identity-taxonomy-bit/"
+        "@id": "https://openknowledgegraphs.com/resource/ateco/"
       },
       "https://openknowledgegraphs.com/ontology#recommendationRank": 2,
-      "https://openknowledgegraphs.com/ontology#targetTitle": "Blinding Identity Taxonomy (BIT)",
-      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#Taxonomy\",\"predicate\":\"http://www.w3.org/1999/02/22-rdf-syntax-ns#type\",\"subject\":\"https://openknowledgegraphs.com/resource/iab-content-taxonomy/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#Taxonomy\",\"predicate\":\"http://www.w3.org/1999/02/22-rdf-syntax-ns#type\",\"subject\":\"https://openknowledgegraphs.com/resource/blinding-identity-taxonomy-bit/\"}]",
-      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_resource_type",
+      "https://openknowledgegraphs.com/ontology#targetTitle": "ATECO",
+      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#FinanceBusiness\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/iab-content-taxonomy/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#FinanceBusiness\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/ateco/\"}]",
+      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
       "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
-      "https://openknowledgegraphs.com/ontology#reasonText": "Same resource type: Taxonomy"
+      "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Finance & Business"
+    },
+    {
+      "@id": "https://openknowledgegraphs.com/resource/iab-content-taxonomy/#recommendation-5c7a89f8b1e76b0d8f80",
+      "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
+      "https://openknowledgegraphs.com/ontology#recommendationTarget": {
+        "@id": "https://openknowledgegraphs.com/resource/australian-and-new-zealand-standard-industrial-classification/"
+      },
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 3,
+      "https://openknowledgegraphs.com/ontology#targetTitle": "Australian and New Zealand Standard Industrial Classification",
+      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#FinanceBusiness\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/iab-content-taxonomy/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#FinanceBusiness\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/australian-and-new-zealand-standard-industrial-classification/\"}]",
+      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
+      "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
+      "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Finance & Business"
+    },
+    {
+      "@id": "https://openknowledgegraphs.com/resource/iab-content-taxonomy/#recommendation-736340a736b11ec7b545",
+      "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
+      "https://openknowledgegraphs.com/ontology#recommendationTarget": {
+        "@id": "https://openknowledgegraphs.com/resource/db07/"
+      },
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 4,
+      "https://openknowledgegraphs.com/ontology#targetTitle": "DB07",
+      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#FinanceBusiness\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/iab-content-taxonomy/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#FinanceBusiness\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/db07/\"}]",
+      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
+      "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
+      "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Finance & Business"
     },
     {
       "@id": "https://openknowledgegraphs.com/resource/iab-content-taxonomy/#recommendation-090e6ec741565c380ace",
@@ -104,38 +133,12 @@
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
         "@id": "https://openknowledgegraphs.com/resource/fraud-tools-tactics-and-techniques/"
       },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 3,
-      "https://openknowledgegraphs.com/ontology#targetTitle": "Fraud Tools, Tactics, and Techniques",
-      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#Taxonomy\",\"predicate\":\"http://www.w3.org/1999/02/22-rdf-syntax-ns#type\",\"subject\":\"https://openknowledgegraphs.com/resource/iab-content-taxonomy/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#Taxonomy\",\"predicate\":\"http://www.w3.org/1999/02/22-rdf-syntax-ns#type\",\"subject\":\"https://openknowledgegraphs.com/resource/fraud-tools-tactics-and-techniques/\"}]",
-      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_resource_type",
-      "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
-      "https://openknowledgegraphs.com/ontology#reasonText": "Same resource type: Taxonomy"
-    },
-    {
-      "@id": "https://openknowledgegraphs.com/resource/iab-content-taxonomy/#recommendation-248915f327d422f81f47",
-      "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
-      "https://openknowledgegraphs.com/ontology#recommendationTarget": {
-        "@id": "https://openknowledgegraphs.com/resource/iucn-global-ecosystem-typology-2-0/"
-      },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 4,
-      "https://openknowledgegraphs.com/ontology#targetTitle": "IUCN Global Ecosystem Typology 2.0",
-      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#Taxonomy\",\"predicate\":\"http://www.w3.org/1999/02/22-rdf-syntax-ns#type\",\"subject\":\"https://openknowledgegraphs.com/resource/iab-content-taxonomy/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#Taxonomy\",\"predicate\":\"http://www.w3.org/1999/02/22-rdf-syntax-ns#type\",\"subject\":\"https://openknowledgegraphs.com/resource/iucn-global-ecosystem-typology-2-0/\"}]",
-      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_resource_type",
-      "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
-      "https://openknowledgegraphs.com/ontology#reasonText": "Same resource type: Taxonomy"
-    },
-    {
-      "@id": "https://openknowledgegraphs.com/resource/iab-content-taxonomy/#recommendation-a76f3b1273383e81c8bf",
-      "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
-      "https://openknowledgegraphs.com/ontology#recommendationTarget": {
-        "@id": "https://openknowledgegraphs.com/resource/o-net-soc-occupational-taxonomy/"
-      },
       "https://openknowledgegraphs.com/ontology#recommendationRank": 5,
-      "https://openknowledgegraphs.com/ontology#targetTitle": "O*NET-SOC occupational taxonomy",
-      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#Taxonomy\",\"predicate\":\"http://www.w3.org/1999/02/22-rdf-syntax-ns#type\",\"subject\":\"https://openknowledgegraphs.com/resource/iab-content-taxonomy/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#Taxonomy\",\"predicate\":\"http://www.w3.org/1999/02/22-rdf-syntax-ns#type\",\"subject\":\"https://openknowledgegraphs.com/resource/o-net-soc-occupational-taxonomy/\"}]",
-      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_resource_type",
+      "https://openknowledgegraphs.com/ontology#targetTitle": "Fraud Tools, Tactics, and Techniques",
+      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#FinanceBusiness\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/iab-content-taxonomy/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#FinanceBusiness\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/fraud-tools-tactics-and-techniques/\"}]",
+      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
       "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
-      "https://openknowledgegraphs.com/ontology#reasonText": "Same resource type: Taxonomy"
+      "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Finance & Business"
     }
   ],
   "license": {
@@ -143,12 +146,21 @@
     "name": "Creative Commons Attribution 3.0 Unported",
     "sameAs": "http://www.wikidata.org/entity/Q14947546"
   },
-  "releasedEvent": {
-    "@type": "PublicationEvent",
-    "startDate": "2023-10-18",
-    "name": "Release 2.0"
-  },
   "subjectOf": [
+    {
+      "@type": "WebSite",
+      "url": "https://iabtechlab.com/standards/content-taxonomy",
+      "about": {
+        "@id": "https://openknowledgegraphs.com/resource/iab-content-taxonomy/"
+      },
+      "inLanguage": [
+        {
+          "@type": "Language",
+          "name": "English",
+          "sameAs": "http://www.wikidata.org/entity/Q1860"
+        }
+      ]
+    },
     {
       "@type": "WebSite",
       "url": "https://iabtechlab.com/standards/content-taxonomy/",
@@ -177,6 +189,11 @@
         "@type": "WebPage",
         "url": "http://www.wikidata.org/entity/statement/Q138858299-739E0FFD-10C4-44FA-9E83-78CF19825A28",
         "description": "copyright license: Creative Commons Attribution 3.0 Unported"
+      },
+      {
+        "@type": "WebPage",
+        "url": "http://www.wikidata.org/entity/statement/Q138858299-CC79B658-1F05-4F6C-A0FA-F3585EC7BA8A",
+        "description": "official website: https://iabtechlab.com/standards/content-taxonomy; language of work or name: English"
       },
       {
         "@type": "WebPage",
@@ -393,35 +410,35 @@
     <main class="detail-page" data-catalog-tab="ontologies" data-resource-title="IAB Content Taxonomy">
       <a href="https://openknowledgegraphs.com/" class="detail-back">&larr; Browse all resources</a>
       <h1 class="detail-title">IAB Content Taxonomy</h1>
-      <p class="detail-field"><strong>Also known as:</strong> IAB Tech Lab Content Taxonomy</p>
+      <p class="detail-field"><strong>Also known as:</strong> Content Taxonomy, IAB Tech Lab Content Taxonomy</p>
       <div class="detail-meta">
         <span class="detail-tag">Taxonomy</span>
-        <a href="https://openknowledgegraphs.com/?category=general-cross-domain" class="detail-category">General / Cross-domain</a>
+        <a href="https://openknowledgegraphs.com/?category=finance-business" class="detail-category">Finance &amp; Business</a>
 
       </div>
       <p class="detail-description">classification system providing a common language for describing digital content by topic, used for contextual advertising targeting and brand safety</p>
 
 
       <div class="detail-links">
-        <a href="https://iabtechlab.com/standards/content-taxonomy/" data-link-type="homepage" target="_blank" rel="noopener noreferrer">Homepage &nearr;</a>
+        <a href="https://iabtechlab.com/standards/content-taxonomy" data-link-type="homepage" target="_blank" rel="noopener noreferrer">Homepage &nearr;</a>
         <a href="https://www.wikidata.org/wiki/Q138858299" data-link-type="wikidata" target="_blank" rel="noopener noreferrer">Wikidata &nearr;</a>
         <a href="https://github.com/InteractiveAdvertisingBureau/Taxonomies" data-link-type="source" target="_blank" rel="noopener noreferrer">Source &nearr;</a>
       </div>
-      <dl class="detail-facts"><div><dt>Latest version</dt><dd>2.0</dd></div><div><dt>Released</dt><dd>2023-10-18</dd></div><div><dt>License</dt><dd>Creative Commons Attribution 3.0 Unported</dd></div></dl>
+      <dl class="detail-facts"><div><dt>Latest version</dt><dd>3.1</dd></div><div><dt>License</dt><dd>Creative Commons Attribution 3.0 Unported</dd></div></dl>
 
 
       <div class="detail-related">
         <h2 class="detail-related-heading">Related resources</h2>
         <div class="detail-related-links">
-          <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/aou-checklist-of-north-american-birds/"><span class="detail-related-reason">Same resource type</span><span class="detail-related-title">AOU Checklist of North American Birds</span><span class="detail-related-context">Taxonomy</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/blinding-identity-taxonomy-bit/"><span class="detail-related-reason">Same resource type</span><span class="detail-related-title">Blinding Identity Taxonomy (BIT)</span><span class="detail-related-context">Taxonomy</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/fraud-tools-tactics-and-techniques/"><span class="detail-related-reason">Same resource type</span><span class="detail-related-title">Fraud Tools, Tactics, and Techniques</span><span class="detail-related-context">Taxonomy</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/iucn-global-ecosystem-typology-2-0/"><span class="detail-related-reason">Same resource type</span><span class="detail-related-title">IUCN Global Ecosystem Typology 2.0</span><span class="detail-related-context">Taxonomy</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/o-net-soc-occupational-taxonomy/"><span class="detail-related-reason">Same resource type</span><span class="detail-related-title">O*NET-SOC occupational taxonomy</span><span class="detail-related-context">Taxonomy</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
+          <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/polish-classification-of-activities/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Polish Classification of Activities</span><span class="detail-related-context">Finance &amp; Business</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/ateco/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">ATECO</span><span class="detail-related-context">Finance &amp; Business</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/australian-and-new-zealand-standard-industrial-classification/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Australian and New Zealand Standard Industrial Classification</span><span class="detail-related-context">Finance &amp; Business</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/db07/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">DB07</span><span class="detail-related-context">Finance &amp; Business</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/fraud-tools-tactics-and-techniques/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Fraud Tools, Tactics, and Techniques</span><span class="detail-related-context">Finance &amp; Business</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
         </div>
       </div>
 
       <div class="detail-jobs-link">
-        <a href="https://openknowledgegraphs.com/?tab=jobs&amp;q=IAB%20Content%20Taxonomy">See job postings mentioning IAB Content Taxonomy &rarr;</a>
+        <a href="https://openknowledgegraphs.com/?tab=jobs&amp;q=Content%20Taxonomy">See job postings mentioning IAB Content Taxonomy &rarr;</a>
       </div>
       <details class="detail-sources"><summary>Sources and details</summary><dl class="detail-properties"><div class="detail-property"><dt>Licenses</dt><dd><ul><li><a href="http://www.wikidata.org/entity/Q14947546" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 3.0 Unported</a> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q138858299-739E0FFD-10C4-44FA-9E83-78CF19825A28">Wikidata statement</a></li></ul></dd></div>
-<div class="detail-property"><dt>Official websites</dt><dd><ul><li><a href="https://iabtechlab.com/standards/content-taxonomy/" target="_blank" rel="noopener noreferrer">https://iabtechlab.com/standards/content-taxonomy/</a> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q138858299-E6F59731-9E0C-47FE-BEF6-A78DF349C40E">Wikidata statement</a></li></ul></dd></div>
+<div class="detail-property"><dt>Official websites</dt><dd><ul><li><a href="https://iabtechlab.com/standards/content-taxonomy" target="_blank" rel="noopener noreferrer">https://iabtechlab.com/standards/content-taxonomy</a><ul class="detail-qualifiers"><li>language of work or name: <a href="http://www.wikidata.org/entity/Q1860" target="_blank" rel="noopener noreferrer">English</a></li></ul> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q138858299-CC79B658-1F05-4F6C-A0FA-F3585EC7BA8A">Wikidata statement</a></li><li><a href="https://iabtechlab.com/standards/content-taxonomy/" target="_blank" rel="noopener noreferrer">https://iabtechlab.com/standards/content-taxonomy/</a> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q138858299-E6F59731-9E0C-47FE-BEF6-A78DF349C40E">Wikidata statement</a></li></ul></dd></div>
 <div class="detail-property"><dt>Source repositories</dt><dd><ul><li><a href="https://github.com/InteractiveAdvertisingBureau/Taxonomies" target="_blank" rel="noopener noreferrer">https://github.com/InteractiveAdvertisingBureau/Taxonomies</a> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q138858299-E5C68DB2-A311-40A2-A589-6558CCD5A22E">Wikidata statement</a></li></ul></dd></div></dl></details>
     </main>
   </body>
