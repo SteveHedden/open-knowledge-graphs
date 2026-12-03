@@ -1058,7 +1058,9 @@ kgjs:remotive a dcat:Dataset ;
 src:WikidataOntologyEligibilityPolicy a okg:SourceEligibilityPolicy ;
     okg:catalogDataset <https://openknowledgegraphs.com/datasets/ontologies> ;
     okg:sourceDataset src:WikidataDataset ;
-    okg:sourceExclusion src:exclude-Q138494985,
+    okg:sourceExclusion src:exclude-Q30079268,
+        src:exclude-Q2025463,
+        src:exclude-Q138494985,
         src:exclude-Q138494916,
         src:exclude-Q138494613,
         src:exclude-Q138494685,
@@ -1887,6 +1889,19 @@ src:SoftwareTurtleDistribution a dcat:Distribution ;
     dcat:downloadURL <https://openknowledgegraphs.com/data/software.ttl> ;
     dcat:mediaType <https://www.iana.org/assignments/media-types/text/turtle> .
 
+src:exclude-Q30079268 a okg:SourceExclusion ;
+    dcterms:description "Geographic Metadata XML is a component of the ISO/TS 19139 XML implementation; independent standalone admission has not been established. Preserve its truthful schema classification."@en ;
+    dcterms:source <https://schemas.opengis.net/iso/19139/20070417/gmx/gmx.xsd>,
+        <https://github.com/SteveHedden/open-knowledge-graphs/issues/407> ;
+    okg:sourceEntity wd:Q30079268 .
+
+src:exclude-Q2025463 a okg:SourceExclusion ;
+    dcterms:description "Admission hold pending reconciliation of OpenMeta's combined metadata-convention and software-implementation identity and license scope. This is not OpenMetadata Q141668307; metadata-scheme typing itself is not rejected."@en ;
+    dcterms:source <https://github.com/tonyxiao/OpenMeta/blob/master/AboutOpenMeta.pdf>,
+        <https://github.com/tonyxiao/OpenMeta/blob/master/OpenMeta.h>,
+        <https://github.com/SteveHedden/open-knowledge-graphs/issues/407> ;
+    okg:sourceEntity wd:Q2025463 .
+
 src:exclude-Q116185807 a okg:SourceExclusion ;
     dcterms:description "Individual Homosaurus term, not a standalone controlled vocabulary."@en ;
     dcterms:source <https://homosaurus.org/> ;
@@ -2192,6 +2207,17 @@ src:class-Q1397073 a okg:SourceClassMapping ;
     okg:projectionValue "Schema" ;
     okg:sortOrder 38 ;
     okg:sourceClassId "Q1397073" ;
+    okg:sourceDataset src:WikidataDataset ;
+    okg:includeSubclasses false ;
+    okg:targetTerm okg:Schema .
+
+src:class-Q41623316 a okg:SourceClassMapping ;
+    dcterms:description "Direct instances of metadata scheme, a collection of elements describing resources. Standalone-resource eligibility still applies; no subclass traversal or blanket admission of schema components."@en ;
+    dcterms:source <https://github.com/SteveHedden/open-knowledge-graphs/issues/407> ;
+    okg:catalogDataset <https://openknowledgegraphs.com/datasets/ontologies> ;
+    okg:projectionValue "Schema" ;
+    okg:sortOrder 39 ;
+    okg:sourceClassId "Q41623316" ;
     okg:sourceDataset src:WikidataDataset ;
     okg:includeSubclasses false ;
     okg:targetTerm okg:Schema .

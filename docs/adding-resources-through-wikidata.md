@@ -157,12 +157,19 @@ this class expansion does not automatically admit other items. Separately review
 | Q9341450 | Semantic standard | Standard |
 | Q1043076 | XML schema | Schema |
 | Q1397073 | Data schema | Schema |
+| Q41623316 | Metadata scheme | Schema |
 | Q116671597 | Bibliographic standard | Standard |
 
 The data-schema route admits direct instances of reusable schemas, including
 LinkML schemas, without requiring XML or ontology typing. Keep the source schema
 distinct from generated serializations, software packages, populated registries,
-and data instances. Schema-specific licenses and versions take precedence over
+and data instances. Direct metadata-scheme membership is also supported, without
+expanding all data-schema subclasses. Named application profiles can qualify when
+they are independently documented and maintained; a namespace alone does not make
+an internal schema module a standalone resource. Recorded component exclusions and
+unresolved artifact-identity holds apply even when class membership is correct
+(see [the metadata-scheme review](https://github.com/SteveHedden/open-knowledge-graphs/issues/407)).
+Schema-specific licenses and versions take precedence over
 unrelated package metadata; omit claims whose scope is unresolved. This does not
 admit subclasses automatically or relax metadata and detail-page checks.
 
