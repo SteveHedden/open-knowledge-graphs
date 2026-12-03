@@ -90,3 +90,21 @@ test("vector metadata preserves response fields and generation provenance", () =
   assert.deepEqual(result.programmingLanguages, ["Python", "Rust"]);
   assert.deepEqual(result.licenses, ["Apache-2.0", "MIT License"]);
 });
+
+
+test("renamed software remains searchable by aliases without changing its identity", () => {
+  const renamed = {
+    title: "fastrdf",
+    aliases: ["maplib RDF", " maplib ", "maplib"],
+    description: "RDF data mapping library",
+    wikidataId: "https://www.wikidata.org/wiki/Q140704881",
+    canonicalUrl: "https://openknowledgegraphs.com/software/maplib/",
+  };
+  for (const query of ["fastrdf", "maplib", "MAPLIB RDF", "maplib library"]) {
+    assert.equal(matchesTextQuery(renamed, query), true, query);
+  }
+  assert.equal(matchesTextQuery(renamed, "unrelated software"), false);
+  assert.equal(buildSemanticProjection(renamed).split("\n")[1], "aliases: maplib | maplib RDF");
+  assert.equal(vectorId("G1", "software", renamed), "G1:software:Q140704881");
+  assert.equal(matchesTextQuery({ title: "Unchanged", aliases: null }, "maplib"), false);
+});

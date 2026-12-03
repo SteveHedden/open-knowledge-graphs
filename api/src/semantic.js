@@ -29,6 +29,7 @@ function stableValues(value, objectKeys) {
 
 const SEMANTIC_FIELDS = [
   ["title", (item) => stableValues(item.title)],
+  ["aliases", (item) => stableValues(item.aliases)],
   ["description", (item) => stableValues(item.description)],
   ["resource types", (item) => stableValues(item.types)],
   ["category", (item) => stableValues(item.categories ?? item.category)],
