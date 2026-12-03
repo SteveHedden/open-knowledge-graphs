@@ -1908,12 +1908,59 @@
       }).slice(0, 5);
   }
 
+  // Reviewed activity-score selection, 2026-12-03. This is a dated snapshot,
+  // not a live or catalog-wide ranking. See docs/featured-resources.md.
+  const FEATURED_RESOURCE_QIDS = [
+    "Q142336047", // Open Bot Ontology
+    "Q25917172",  // QUDT
+    "Q138494805", // Knowledge Graph Change Language
+    "Q55118609",  // Semanticscience Integrated Ontology
+    "Q44955561",  // Bibliographic Reference Ontology
+  ];
+
+  function renderFeaturedResources(list) {
+    const records = new Map(store.ontologies.map((item) =>
+      [(item.wikidataId || "").split("/").pop(), item]));
+    list.textContent = "";
+    for (const qid of FEATURED_RESOURCE_QIDS) {
+      const item = records.get(qid);
+      if (!item) continue;
+      const li = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = getDetailPageUrl(item, "ontologies") || `https://www.wikidata.org/wiki/${qid}`;
+      link.className = "activity-item";
+      link.title = item.title;
+      const title = document.createElement("span");
+      title.className = "activity-title";
+      title.textContent = item.title;
+      link.appendChild(title);
+      if (item.description) {
+        const description = document.createElement("p");
+        description.className = "card-description";
+        description.textContent = item.description;
+        link.appendChild(description);
+      }
+      li.appendChild(link);
+      list.appendChild(li);
+    }
+    if (!list.children.length) {
+      const empty = document.createElement("li");
+      empty.className = "card-description";
+      empty.textContent = "Featured resources are temporarily unavailable.";
+      list.appendChild(empty);
+    }
+  }
+
   function renderRecentActivity(eventsResult) {
     const events = eventsResult.status === "fulfilled" && Array.isArray(eventsResult.value.payload?.events)
       ? eventsResult.value.payload.events : null;
     for (const tab of TAB_ORDER) {
       const list = document.getElementById(`new-${tab}`);
       if (!list) continue;
+      if (tab === "ontologies") {
+        renderFeaturedResources(list);
+        continue;
+      }
       const jobs = tab === "jobs";
       const kind = tab === "software" ? "software" : "resource";
       const available = store.loadStatus[tab] === "ready" && (jobs || tab === "software" || events !== null);

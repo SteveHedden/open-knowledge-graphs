@@ -1079,6 +1079,8 @@ test("recent activity uses actual dates, distinct identities, eligibility, and a
 
 test("activity resolves QID variants and registered pages, labels dates, and excludes unqualified or expired jobs", async () => {
   const resources = syntheticItems(3, "Resource");
+  resources[0].wikidataId = "https://www.wikidata.org/wiki/Q142336047";
+  resources[1].wikidataId = "https://www.wikidata.org/wiki/Q25917172";
   const software = syntheticItems(3, "Software");
   const payloads = defaultPayloads(resources, software);
   const today = new Date().toISOString().slice(0, 10);
@@ -1101,13 +1103,13 @@ test("activity resolves QID variants and registered pages, labels dates, and exc
   assert.equal(softwareList.children.length, 2);
   assert.match(softwareList.textContent, /Released/);
   assert.doesNotMatch(softwareList.textContent, /Added to OKG|Software 00002/);
-  assert.match(list.textContent, /Released/);
+  assert.doesNotMatch(list.textContent, /Released/);
   assert.equal(list.querySelectorAll("a")[0].href, "./resource/resource-resource-00000/");
   assert.match(list.querySelectorAll("a")[1].href, /^https:\/\/www.wikidata.org\/wiki\/Q/);
   assert.equal(app.document.getElementById("new-jobs").children.length, 1);
   assert.match(app.document.getElementById("new-jobs").textContent, /Qualified job/);
   const failed = await createApp({payloads, failures: ["catalog-events"]});
-  assert.match(failed.document.getElementById("new-ontologies").textContent, /temporarily unavailable/);
+  assert.equal(failed.document.getElementById("new-ontologies").querySelectorAll("a").length, 2);
   assert.match(failed.document.getElementById("new-jobs").textContent, /Qualified job/);
   assert.equal(failed.document.getElementById("ontologies-table-body").children.length, 3);
 });
@@ -1132,7 +1134,17 @@ test("current activity feed renders up to five linked entries in each homepage b
         Date.parse(item.releaseDate) >= cutoff && Date.parse(item.releaseDate) <= Date.now());
       if (recent.length >= 5) assert.equal(links.length, 5, "recent catalog releases must populate the box");
     }
-    assert.equal(links.length, list.querySelectorAll("time").length);
+    if (tab === "ontologies") {
+      assert.equal(links.length, 5);
+      assert.equal(list.querySelectorAll("time").length, 0);
+      assert.deepEqual(links.map(link => link.title), [
+        "Open Bot Ontology", "QUDT - Quantities, Units, Dimensions and Data Types Ontologies",
+        "Knowledge Graph Change Language", "Semanticscience Integrated Ontology",
+        "Bibliographic Reference Ontology",
+      ]);
+    } else {
+      assert.equal(links.length, list.querySelectorAll("time").length);
+    }
     for (const link of links) assert.ok(link.href.startsWith("./") || /^https?:\/\//.test(link.href));
     assert.doesNotMatch(list.textContent, /temporarily unavailable|Loading/);
   }
