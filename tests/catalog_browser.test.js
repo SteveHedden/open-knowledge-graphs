@@ -262,6 +262,7 @@ function append(document, parent, tagName, options = {}) {
 function buildDocument() {
   const document = new FakeDocument();
   const body = append(document, document.root, "body");
+  append(document, body, "section", { id: "recent-activity" });
   const search = append(document, body, "input", { id: "catalog-search" });
   append(document, body, "p", { id: "results-meta" }).textContent = "Loading catalog data...";
 
@@ -1317,4 +1318,27 @@ test("startup loads the catalog without emitting a history navigation", async ()
     assert.equal(app.window.location.search, search);
     assert.equal(recordCount(app.document.getElementById(`${tab}-table-body`)), 50);
   }
+});
+
+
+test("catalog browsing hides highlights while home and back restore them", async () => {
+  const payloads = defaultPayloads(syntheticItems(75, "Resource"), syntheticItems(75, "Software"));
+  const app = await createApp({ payloads });
+  const highlights = app.document.getElementById("recent-activity");
+  assert.equal(highlights.hidden, false);
+  app.document.getElementById("tab-software").click();
+  assert.equal(highlights.hidden, true);
+  assert.equal(recordCount(app.document.getElementById("software-table-body")), 50);
+  app.window.history.back();
+  assert.equal(highlights.hidden, false);
+  app.window.history.forward();
+  assert.equal(highlights.hidden, true);
+  for (const tab of ["ontologies", "software", "jobs"]) {
+    const direct = await createApp({ payloads, search: `?tab=${tab}` });
+    assert.equal(direct.document.getElementById("recent-activity").hidden, true);
+  }
+  const home = await createApp({ payloads });
+  home.document.getElementById("tab-ontologies").click();
+  assert.equal(home.document.getElementById("recent-activity").hidden, true);
+  assert.match(SITE_SOURCE, /class="site-home-link" href="\.\/"/);
 });

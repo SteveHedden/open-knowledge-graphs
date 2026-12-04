@@ -581,3 +581,9 @@ a:hover {
 .activity-signal-popular { background: #e8f0fa; color: #365e83; }
 .activity-signal-metadata { background: #f0ebf8; color: #72518c; }
 .activity-signal-release { background: #e6f2eb; color: #367253; }
+
+/* Keep highlights on the landing page and results close to catalog controls. */
+#recent-activity[hidden] { display: none !important; }
+.site-home-link { display: inline-flex; align-items: center; gap: 0.4em; color: inherit; text-decoration: none; }
+.site-home-link:hover, .site-home-link:focus, .site-home-link:active, .site-home-link:visited { color: inherit; text-decoration: none; }
+.site-home-link:focus-visible { outline: 2px solid var(--brand-strong); outline-offset: 5px; border-radius: 3px; }
