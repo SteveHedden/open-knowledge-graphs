@@ -9,3 +9,7 @@ UI-only pull requests run frontend tests and candidate integrity checks instead 
 Use normal publication for detail-page generator/JSON-LD changes, backend changes, or refreshed datasets. UI-only publication refuses pending data changes relative to `catalog-current`, so it cannot overwrite an unpublished refresh. If there are no UI changes, it does not create or deploy a generation. Scheduled and refresh-triggered publications keep their existing behavior.
 
 Files under `outputs/mockups/` are not published by this path.
+
+## December 4, 2026 featured selection
+
+The approved activity-review selection is Auryn, Fluree, OntoBricks, Omnigraph, and ohi. Omnigraph moves to fourth and ohi replaces OpenMetadata. Resource order and the one-per-column badge assignments remain unchanged. This is a reviewed editorial snapshot; routine data refreshes continue updating displayed release metadata without recalculating the selection.

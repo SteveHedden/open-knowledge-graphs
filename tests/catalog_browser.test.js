@@ -1135,7 +1135,7 @@ test("current activity feed renders up to five linked entries in each homepage b
     assert.ok(links.length <= 5);
     if (tab === "software") {
       assert.deepEqual(list.querySelectorAll(".activity-title").map(title => title.textContent),
-        ["Auryn", "Fluree", "OntoBricks", "OpenMetadata", "Omnigraph"]);
+        ["Auryn", "Fluree", "OntoBricks", "Omnigraph", "ohi"]);
     }
     if (tab !== "jobs") {
       for (const kind of ["popular", "metadata", "release"]) {
@@ -1165,7 +1165,7 @@ test("current activity feed renders up to five linked entries in each homepage b
 
 test("featured software preserves editorial order, missing release dates, and fallback links", async () => {
   const software = syntheticItems(5, "Software");
-  const qids = ["Q142219047", "Q124653386", "Q141108893", "Q141668307", "Q142337162"];
+  const qids = ["Q142219047", "Q124653386", "Q141108893", "Q142337162", "Q142266807"];
   software.forEach((item, i) => {
     item.wikidataId = `https://www.wikidata.org/wiki/${qids[i]}`;
     item.latestVersion = `1.${i}`;
