@@ -223,6 +223,7 @@
     });
   }
 
+  let catalogBrowsing = new URLSearchParams(window.location.search).has("tab") || window.location.hash === "#catalog-results";
   let state = normalizeState(parseStateFromUrl());
   let lastTrackedSearchSignature = "";
 
@@ -1628,7 +1629,7 @@
 
   function syncSearchInput() {
     const activity = document.getElementById("recent-activity");
-    if (activity) activity.hidden = Boolean(state.q.trim());
+    if (activity) activity.hidden = catalogBrowsing || Boolean(state.q.trim());
     if (dom.searchInput) {
       dom.searchInput.value = state.q;
     }
@@ -1665,9 +1666,10 @@
   }
 
   function switchTab(nextTab) {
-    if (!isValidTab(nextTab) || nextTab === state.tab) {
-      return;
-    }
+    if (!isValidTab(nextTab)) return;
+    catalogBrowsing = true;
+    syncSearchInput();
+    if (nextTab === state.tab) return;
     const previousTab = state.tab;
     const nextState = { ...state, tab: nextTab, page: 1 };
     if (!isSortAllowed(nextState.tab, nextState.sort)) {
@@ -1859,6 +1861,7 @@
     });
 
     window.addEventListener("popstate", () => {
+      catalogBrowsing = new URLSearchParams(window.location.search).has("tab") || window.location.hash === "#catalog-results";
       if (tagIndex) {
         tagSelections = globalThis.OKGTags.selections(new URLSearchParams(window.location.search));
         for (const dim of globalThis.OKGTags.dimensions) {
