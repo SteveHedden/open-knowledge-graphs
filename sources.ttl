@@ -2923,3 +2923,27 @@ src:include-Q3489024 a okg:SourceInclusion ;
     okg:sourceDataset src:WikidataDataset ;
     okg:sourceEntity wd:Q3489024 ;
     okg:targetTerm okg:Taxonomy .
+
+# Reviewed software inclusion approved in issue #423; remove if a supported class later covers this identity.
+src:include-Q142385475 a okg:SourceInclusion ;
+    dcterms:description "Quest Data Intelligence authors typed business and technical asset networks with named forward and reverse semantic relationships. Individually reviewed metadata-model authoring scope; do not infer Data Modeler RDF export or admit all catalogs."@en ;
+    dcterms:source <https://www.quest.com/products/quest-data-intelligence/>,
+        <https://bookshelf.quest.com/bookshelf/16.0DIBookshelf/Content/PDFs/Quest%20DI%20Configuration%20Guide.pdf>,
+        <https://github.com/SteveHedden/open-knowledge-graphs/issues/423#issuecomment-7431137624> ;
+    okg:catalogDataset <https://openknowledgegraphs.com/datasets/software> ;
+    okg:projectionValue "Software" ;
+    okg:sourceDataset src:WikidataDataset ;
+    okg:sourceEntity wd:Q142385475 ;
+    okg:targetTerm okg:Software .
+
+# Reviewed software inclusion approved in issue #423; remove if a supported class later covers this identity.
+src:include-Q142385476 a okg:SourceInclusion ;
+    dcterms:description "Data360 Govern authors configurable asset types, named predicates and traversable business and technical metadata relationships. Individually reviewed semantic-model authoring scope; distinct from the entire Data Integrity Suite and not an assertion of RDF support."@en ;
+    dcterms:source <https://www.precisely.com/product/Precisely-data360/data360-govern/>,
+        <https://help.precisely.com/r/t/1012435238/2025-12-04/Data360-Govern/pub/Latest/en-US/Data360-Govern-Help/Field-settings>,
+        <https://github.com/SteveHedden/open-knowledge-graphs/issues/423#issuecomment-7431137624> ;
+    okg:catalogDataset <https://openknowledgegraphs.com/datasets/software> ;
+    okg:projectionValue "Software" ;
+    okg:sourceDataset src:WikidataDataset ;
+    okg:sourceEntity wd:Q142385476 ;
+    okg:targetTerm okg:Software .

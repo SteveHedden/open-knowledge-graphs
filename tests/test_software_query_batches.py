@@ -83,7 +83,8 @@ class SoftwareQueryBatches(unittest.TestCase):
         self.assertTrue(selected['references'])
 
     def test_reviewed_inclusions_add_only_the_named_software_and_deduplicate(self):
-        inclusion, = self.registry.inclusions_for(fetch_data.SOFTWARE_DATASET)
+        inclusion = next(item for item in self.registry.inclusions_for(fetch_data.SOFTWARE_DATASET)
+                         if item.source_qid == 'Q141936074')
         self.assertEqual(inclusion.source_qid, 'Q141936074')
         self.assertEqual(str(inclusion.target_class), str(fetch_data.OKG.Software))
         # Q6 has no supported class, Q1 already qualifies, Q7 is not reviewed.
