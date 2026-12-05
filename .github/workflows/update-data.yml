@@ -446,7 +446,7 @@ jobs:
         if: steps.changes.outputs.changed == 'true' && steps.candidate_pages_upload.outcome == 'success'
         id: candidate_deploy
         continue-on-error: true
-        uses: actions/deploy-pages@v4
+        uses: ./.github/actions/deploy-pages-with-retry
         with:
           artifact_name: candidate-pages
 
