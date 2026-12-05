@@ -13,3 +13,7 @@ Files under `outputs/mockups/` are not published by this path.
 ## December 4, 2026 featured selection
 
 The approved activity-review selection is Auryn, Fluree, OntoBricks, Omnigraph, and ohi. Omnigraph moves to fourth and ohi replaces OpenMetadata. Resource order and the one-per-column badge assignments remain unchanged. This is a reviewed editorial snapshot; routine data refreshes continue updating displayed release metadata without recalculating the selection.
+
+## December 5, 2026
+
+Replace ohi with Cognee in the fifth featured software position using the refreshed activity shortlist. Align all five highlight card rows and browse links across desktop columns; stacked mobile cards retain their natural height.
