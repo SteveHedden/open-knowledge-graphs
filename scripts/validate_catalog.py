@@ -1059,7 +1059,9 @@ def validate_catalog(
     validate_page_contracts(root, payloads, baseline, report, migrations)
     try:
         pages = read_json(root / "data/page_qids.json")
-        for row in active_redirects(migrations, registry, pages):
+        catalog_qids = {kind: set(items_by_qid(kind, payloads.get(kind, {}), report))
+                        for kind in DATASET_SPECS}
+        for row in active_redirects(migrations, registry, pages, catalog_qids):
             target = f'{BASE_URL}/{row["dataset"]}/{row["to"]}/'
             path = root / "site" / row["dataset"] / row["from"] / "index.html"
             if not path.is_file() or path.read_text() != redirect_document(target):
