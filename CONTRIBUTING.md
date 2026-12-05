@@ -25,8 +25,8 @@ python scripts/classification_review.py backlog
 python scripts/classification_issue.py --repository SteveHedden/open-knowledge-graphs
 ```
 
-Follow [the Codex review workflow](docs/classification-review.md) to inspect evidence,
-prepare RDF results, validate/import them, and publish through the coordinated release.
+Inspect the current evidence and approved vocabularies, validate/import supported
+RDF results, and publish through the coordinated release.
 Unreviewed eligible records can publish; tagging is independent of job admission.
 
 Local site preview:

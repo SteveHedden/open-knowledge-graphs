@@ -113,7 +113,7 @@ python scripts/wikidata_classification_audit.py execute
 
 The second command is a dry run by default. Live writes require both a separate review that changes every planned record to `approved` and the explicit `--apply-approved` option. Credentials are supplied only through `WIKI_USER` and `WIKI_PASS` environment variables and must never be committed.
 
-This lightweight architecture intentionally has no source mirrors, value-level crosswalk layer, Fuseki dependency, or Teacher workflow. Those remain out of scope until a concrete second-source normalization requirement exists.
+This lightweight architecture intentionally has no source mirrors, value-level crosswalk layer, or Fuseki dependency. Those remain out of scope until a concrete second-source normalization requirement exists.
 
 ## Repository Layout
 

@@ -529,7 +529,7 @@ class SemanticArchitectureTests(unittest.TestCase):
 
     def test_no_crosswalk_or_source_mirror_infrastructure_was_introduced(self):
         artifacts = self.ontology + self.sources + self.category_vocab.graph + self.software_vocab.graph
-        forbidden = ("crosswalk", "mirror", "fuseki", "teacher")
+        forbidden = ("crosswalk", "mirror", "fuseki")
         for subject, predicate, value in artifacts:
             rendered = f"{subject} {predicate} {value}".casefold()
             self.assertFalse(any(term in rendered for term in forbidden))

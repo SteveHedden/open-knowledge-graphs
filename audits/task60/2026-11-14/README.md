@@ -47,8 +47,7 @@ also still satisfied.
   remain.
 - Relate by Neo4j remains without suggestions: its frozen graph lacks a qualified
   connection to Neo4j. Vendor branding is not used to invent one. Missing creator,
-  functional classification and relationship evidence are queued as the separate
-  private Teacher metadata finding `task60-relate-relationship-evidence`.
+  functional classification and relationship evidence require primary-source research.
 - The specification/library uses edge is verified in fixtures, with **Uses** and
   **Used by** in the correct directions. The library is absent from this frozen
   catalog. Live admission and verification remain under issue #279.

@@ -1,6 +1,6 @@
 # Auryn, OpenMetadata and ETT classification closeout
 
-This batch follows `docs/classification-review.md` against the November 20 catalog evidence. It changes OKG classifications, not Wikidata, admission rules, licenses or product capabilities.
+This batch reviews the November 20 catalog evidence. It changes OKG classifications, not Wikidata, admission rules, licenses or product capabilities.
 
 | Record | Accepted assignments | Evidence |
 |---|---|---|

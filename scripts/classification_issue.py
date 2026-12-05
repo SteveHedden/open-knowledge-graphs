@@ -57,7 +57,7 @@ def render(rows, repo, ref='main'):
         link=base+r['evidence']
         lines.append(f'| [{safe_text(r["title"])[:180]}]({link}) | {safe_text(r["reason"])} | {safe_text(r["status"])} | {r["publication"]} |')
     if len(rows)>25:lines.append(f'\nShowing 25 of {len(rows)} records; use the full backlog.')
-    lines+=['',f'[Current backlog]({base}{review.BACKLOG}) · [Classification instructions]({base}docs/classification-review.md) · [Approved vocabularies]({base}data/tag-vocabularies.json) · [Software types]({base}vocabularies/software-types.ttl)',
+    lines+=['',f'[Current backlog]({base}{review.BACKLOG}) · [Approved vocabularies]({base}data/tag-vocabularies.json) · [Software types]({base}vocabularies/software-types.ttl)',
             '', 'Load the current machine-readable backlog before working. This issue is a summary, not frozen review input. Each backlog entry links its exact evidence snapshot, applicable vocabulary context, source and existing RDF assignments/corrections.', '',
             '- [ ] Review pending records and identify unresolved cases.',
             '- [ ] Validate results against current evidence and vocabulary.',

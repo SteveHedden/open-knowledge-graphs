@@ -1912,7 +1912,7 @@
   }
 
   // Reviewed activity-score selection, 2026-12-03. This is a dated snapshot,
-  // not a live or catalog-wide ranking. See docs/featured-resources.md.
+  // not a live or catalog-wide ranking.
   const FEATURED_RESOURCE_QIDS = [
     "Q142336047", // Open Bot Ontology
     "Q25917172",  // QUDT
