@@ -67,7 +67,8 @@ class SoftwareQueryBatches(unittest.TestCase):
                 None, qids, self.mappings, fetch_data.build_software_base_query, 'base')
             releases = fetch_data.fetch_software_batches(
                 None, qids, self.mappings, fetch_data.build_software_version_query, 'releases')
-        self.assertEqual(len(self.queries), class_count + 6)  # Three metadata and three release batches.
+        # Three metadata batches; three release batches of four QLever-safe parts each.
+        self.assertEqual(len(self.queries), class_count + 3 + 3 * 4)
         for query, _ in self.queries[class_count:]:
             self.assertNotIn('wdt:P279', query)
         self.assertEqual({r['item']['value'].split('/')[-1] for r in base}, qids)

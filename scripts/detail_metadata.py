@@ -18,16 +18,28 @@ FIELDS = {'P348': 'Versions', 'P275': 'Licenses', 'P155': 'Predecessors', 'P156'
 WB = 'http://wikiba.se/ontology#'
 
 
-def query(qids):
-    values = ' '.join('wd:' + q for q in qids)
-    return f'''PREFIX wd: <http://www.wikidata.org/entity/>
+_HEAD = """PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wikibase: <http://wikiba.se/ontology#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-SELECT DISTINCT ?item ?statement ?property ?propertyLabel ?value ?valueLabel ?rank
-                ?qualifier ?qualifierLabel ?qualifierValue ?qualifierValueLabel
-                ?precision ?calendar
-WHERE {{
- VALUES ?item {{ {values} }}
+"""
+_LABELS = """ OPTIONAL { ?property rdfs:label ?propertyLabel . FILTER(LANG(?propertyLabel) = "en") }
+ OPTIONAL { ?value rdfs:label ?valueLabel . FILTER(LANG(?valueLabel) = "en") }
+"""
+_QUALIFIERS = """   ?qualifier wikibase:qualifier ?qualifierPredicate .
+   ?statement ?qualifierPredicate ?qualifierValue .
+   OPTIONAL { ?qualifier rdfs:label ?qualifierLabel . FILTER(LANG(?qualifierLabel) = "en") }
+   OPTIONAL { ?qualifierValue rdfs:label ?qualifierValueLabel . FILTER(LANG(?qualifierValueLabel) = "en") }
+   OPTIONAL {
+     ?qualifier wikibase:qualifierValue ?qualifierNodePredicate .
+     ?statement ?qualifierNodePredicate ?timeNode .
+     ?timeNode wikibase:timeValue ?qualifierValue ; wikibase:timePrecision ?precision ; wikibase:timeCalendarModel ?calendar .
+   }
+"""
+
+
+def _statements(qids):
+    values = ' '.join('wd:' + q for q in qids)
+    return f''' VALUES ?item {{ {values} }}
  {{ VALUES ?property {{ wd:P275 wd:P155 wd:P156 wd:P629 wd:P6216 wd:P7510 wd:P856 wd:P1324 }} }}
  UNION {{ ?property wikibase:propertyType wikibase:ExternalId . }}
  UNION {{ BIND(wd:P348 AS ?property) }}
@@ -38,20 +50,36 @@ WHERE {{
  FILTER(?property != wd:P348 || EXISTS {{
    ?statement <http://www.wikidata.org/prop/qualifier/P275> ?versionLicense .
  }})
- OPTIONAL {{ ?property rdfs:label ?propertyLabel . FILTER(LANG(?propertyLabel) = "en") }}
- OPTIONAL {{ ?value rdfs:label ?valueLabel . FILTER(LANG(?valueLabel) = "en") }}
- OPTIONAL {{
-   ?qualifier wikibase:qualifier ?qualifierPredicate .
-   ?statement ?qualifierPredicate ?qualifierValue .
-   OPTIONAL {{ ?qualifier rdfs:label ?qualifierLabel . FILTER(LANG(?qualifierLabel) = "en") }}
-   OPTIONAL {{ ?qualifierValue rdfs:label ?qualifierValueLabel . FILTER(LANG(?qualifierValueLabel) = "en") }}
-   OPTIONAL {{
-     ?qualifier wikibase:qualifierValue ?qualifierNodePredicate .
-     ?statement ?qualifierNodePredicate ?timeNode .
-     ?timeNode wikibase:timeValue ?qualifierValue ; wikibase:timePrecision ?precision ; wikibase:timeCalendarModel ?calendar .
-   }}
- }}
-}}'''
+'''
+
+
+def query(qids):
+    return (_HEAD + """SELECT DISTINCT ?item ?statement ?property ?propertyLabel ?value ?valueLabel ?rank
+                ?qualifier ?qualifierLabel ?qualifierValue ?qualifierValueLabel
+                ?precision ?calendar
+WHERE {
+""" + _statements(qids) + _LABELS + " OPTIONAL {\n" + _QUALIFIERS + " }\n}")
+
+
+def queries(qids):
+    """The rows of query(), split into statements and qualifiers for WDQS v2 (QLever).
+
+    QLever evaluates an OPTIONAL body on its own before joining, so the
+    variable-predicate qualifier block in query() times out on
+    query-next.wikidata.org. As a required join in its own query it runs.
+    Statement rows come first, so parse() builds each entry (with its labels)
+    from them and then adds qualifiers; the result equals parse() of query() rows.
+    """
+    statements = _statements(qids)
+    return [
+        _HEAD + "SELECT DISTINCT ?item ?statement ?property ?propertyLabel ?value ?valueLabel ?rank\nWHERE {\n"
+        + statements + _LABELS + "}",
+        _HEAD + """SELECT DISTINCT ?item ?statement ?property ?value ?rank
+                ?qualifier ?qualifierLabel ?qualifierValue ?qualifierValueLabel
+                ?precision ?calendar
+WHERE {
+""" + statements + _QUALIFIERS + "}",
+    ]
 
 
 def parse(rows):

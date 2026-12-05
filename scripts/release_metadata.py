@@ -52,6 +52,49 @@ WHERE {{
       FILTER(!STRSTARTS(STR(?referenceProperty), "http://www.wikidata.org/prop/reference/value")) }} }}
 }}'''
 
+def queries(scope, version='P348', publication='P577'):
+    """The rows of query(), split into four queries for WDQS v2 (QLever).
+
+    QLever evaluates an OPTIONAL body on its own before joining, so the
+    variable-predicate qualifier/reference patterns in query() scan the whole
+    graph and time out on query-next.wikidata.org. As required joins they are
+    fast. candidates() merges rows per statement, so the concatenated rows
+    parse to the same result as query() on both WDQS v1 and v2.
+    """
+    head = query(scope, version, publication).split('SELECT', 1)[0]
+    core = f'''  {{ {scope} }}
+  ?item p:{version} ?verStmt .
+  ?verStmt ps:{version} ?version ; wikibase:rank ?versionRank .
+  FILTER(?versionRank != wikibase:DeprecatedRank)
+'''
+    return [
+        head + f'''SELECT DISTINCT ?item ?verStmt ?version ?versionRank ?pubDate ?precision ?calendar ?dateValue
+WHERE {{
+{core}  OPTIONAL {{
+    ?verStmt pq:{publication} ?pubDate ; pqv:{publication} ?dateValue .
+    ?dateValue wikibase:timeValue ?pubDate ; wikibase:timePrecision ?precision ; wikibase:timeCalendarModel ?calendar .
+  }}
+}}''',
+        head + f'''SELECT DISTINCT ?item ?verStmt ?version ?versionRank ?qualifierProperty ?qualifierValue
+WHERE {{
+{core}  ?verStmt ?qualifierProperty ?qualifierValue .
+  FILTER(STRSTARTS(STR(?qualifierProperty), "http://www.wikidata.org/prop/qualifier/"))
+  FILTER(!STRSTARTS(STR(?qualifierProperty), "http://www.wikidata.org/prop/qualifier/value"))
+}}''',
+        # References are two queries: an inner OPTIONAL also times out on v2.
+        head + f'''SELECT DISTINCT ?item ?verStmt ?version ?versionRank ?reference
+WHERE {{
+{core}  ?verStmt prov:wasDerivedFrom ?reference .
+}}''',
+        head + f'''SELECT DISTINCT ?item ?verStmt ?version ?versionRank ?reference ?referenceProperty ?referenceValue
+WHERE {{
+{core}  ?verStmt prov:wasDerivedFrom ?reference .
+  ?reference ?referenceProperty ?referenceValue .
+  FILTER(STRSTARTS(STR(?referenceProperty), "http://www.wikidata.org/prop/reference/"))
+  FILTER(!STRSTARTS(STR(?referenceProperty), "http://www.wikidata.org/prop/reference/value"))
+}}''',
+    ]
+
 def normalized_date(raw, precision, calendar):
     if calendar != GREGORIAN or precision not in (9,10,11): return None
     m=re.fullmatch(r'\+?(\d{4})-(\d{2})-(\d{2})T.*',raw or '')
