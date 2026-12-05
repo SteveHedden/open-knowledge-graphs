@@ -55,3 +55,48 @@ class UriMigrationTests(unittest.TestCase):
             for rows in [[{**ROW,'from':'../escape'}], [ROW,{**ROW,'qid':'Q456','from':'new-name','to':'next'}], [ROW,ROW]]:
                 (root/'validation/uri-migrations.json').write_text(json.dumps(rows))
                 with self.assertRaises(ValueError):migrations.load_migrations(root)
+
+class MergedIdentityRedirectTests(unittest.TestCase):
+    def setUp(self):
+        self.row = {**ROW, 'fromQid': 'Q456'}
+        self.registry = {'resource': {'Q123': 'new-name', 'Q456': 'old-name'}}
+
+    def test_merge_preserves_both_reservations_and_waits_for_refresh(self):
+        self.assertFalse(migrations.permits([self.row], "resource", "Q123", "old-name", "new-name"))
+        original = json.loads(json.dumps(self.registry))
+        migrations.apply_migrations(self.registry, [self.row])
+        self.assertEqual(self.registry, original)
+        pages = {'resource': {'Q123': 'new-name', 'Q456': 'old-name'}}
+        catalog = {'resource': {'Q123', 'Q456'}}
+        self.assertEqual(migrations.active_redirects([self.row], self.registry, pages, catalog), [])
+        # Missing source page alone is insufficient: the catalog must stop containing it.
+        pages['resource'].pop('Q456')
+        self.assertEqual(migrations.active_redirects([self.row], self.registry, pages, catalog), [])
+        self.assertEqual(migrations.active_redirects([self.row], self.registry, pages), [])
+        self.assertEqual(migrations.active_redirects([self.row], self.registry, pages,
+                         {'resource': {'Q123'}}), [self.row])
+
+    def test_merge_rejects_stale_pages_missing_target_and_registry_mismatch(self):
+        catalog = {'resource': {'Q123'}}
+        with self.assertRaises(ValueError):
+            migrations.active_redirects([self.row], self.registry,
+                {'resource': {'Q123': 'new-name', 'Q456': 'old-name'}}, catalog)
+        with self.assertRaises(ValueError):
+            migrations.active_redirects([self.row], self.registry, {'resource': {}}, catalog)
+        for bad in [{'Q123':'new-name'}, {'Q123':'new-name','Q456':'different'},
+                    {'Q123':'new-name','Q456':'old-name','Q789':'old-name'}]:
+            with self.assertRaises(ValueError):
+                migrations.apply_migrations({'resource': bad}, [self.row])
+
+    def test_merge_redirect_document_and_identity_validation(self):
+        pages = {'resource': {'Q123': 'new-name'}}
+        rows = migrations.active_redirects([self.row], self.registry, pages, {'resource': {'Q123'}})
+        with tempfile.TemporaryDirectory() as directory:
+            migrations.write_redirects(directory, rows)
+            html = (Path(directory)/'resource/old-name/index.html').read_text()
+            self.assertIn('content="noindex"', html)
+            self.assertIn('https://openknowledgegraphs.com/resource/new-name/', html)
+            root=Path(directory);(root/'validation').mkdir()
+            for source in ['Q123','invalid','../Q456']:
+                (root/'validation/uri-migrations.json').write_text(json.dumps([{**self.row,'fromQid':source}]))
+                with self.assertRaises(ValueError): migrations.load_migrations(root)

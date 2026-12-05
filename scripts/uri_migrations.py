@@ -20,7 +20,9 @@ def load_migrations(root):
                 or not re.fullmatch(r"Q[1-9][0-9]*", row.get("qid", ""))
                 or not all(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", row.get(k, ""))
                            for k in ("from", "to"))
-                or row["from"] == row["to"]):
+                or row["from"] == row["to"]
+                or ("fromQid" in row and (not re.fullmatch(r"Q[1-9][0-9]*", row["fromQid"])
+                                          or row["fromQid"] == row["qid"]))):
             raise ValueError("Invalid URI migration")
         identity = (row["dataset"], row["qid"])
         source = (row["dataset"], row["from"])
@@ -36,13 +38,22 @@ def load_migrations(root):
 
 
 def permits(rows, dataset, qid, old, new):
-    return any(r["dataset"] == dataset and r["qid"] == qid
+    return any("fromQid" not in r and r["dataset"] == dataset and r["qid"] == qid
                and r["from"] == old and r["to"] == new for r in rows)
 
 
 def apply_migrations(registry, rows):
     for row in rows:
         entries = registry.setdefault(row["dataset"], {})
+        if "fromQid" in row:
+            # Native item merges keep both historical slug reservations intact.
+            if (entries.get(row["fromQid"]) != row["from"]
+                    or entries.get(row["qid"]) != row["to"]):
+                raise ValueError("Merged identity redirect does not match reserved slugs")
+            if any(qid not in {row["qid"], row["fromQid"]}
+                   and slug in {row["from"], row["to"]} for qid, slug in entries.items()):
+                raise ValueError("Merged identity redirect conflicts with another identity")
+            continue
         for qid, slug in entries.items():
             if qid != row["qid"] and slug in {row["from"], row["to"]}:
                 raise ValueError("URI migration conflicts with another identity")
@@ -63,9 +74,16 @@ def redirect_document(target):
             f'</body></html>\n')
 
 
-def active_redirects(rows, registry, page_qids):
+def active_redirects(rows, registry, page_qids, catalog_qids=None):
     active = []
     for row in rows:
+        if "fromQid" in row:
+            # A code-only publication with pre-merge snapshots must retain both pages.
+            if catalog_qids is None or row["fromQid"] in catalog_qids.get(row["dataset"], set()):
+                continue
+            apply_migrations(registry, [row])
+            if row["fromQid"] in page_qids.get(row["dataset"], {}):
+                raise ValueError("Merged source still has a catalog page")
         # A migration is pending until a normal catalog fetch changes the registry.
         if registry.get(row["dataset"], {}).get(row["qid"]) != row["to"]:
             continue

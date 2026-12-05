@@ -1154,7 +1154,9 @@ def main(argv=None):
     destination_pages = {"resource": {}, "software": {}}
     for dataset, _, qid, slug in survivors:
         destination_pages[dataset][qid] = slug
-    redirects = active_redirects(migrations, registry, destination_pages)
+    catalog_qids = {kind: {extract_qid(item.get("wikidataId", "")) for item in items}
+                    for kind, items in (("resource", ont), ("software", sw))}
+    redirects = active_redirects(migrations, registry, destination_pages, catalog_qids)
 
     if args.refresh_shared_projections:
         from dataset_snapshots import reproject, KINDS

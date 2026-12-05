@@ -121,6 +121,26 @@ class PageMembershipBaselineTests(unittest.TestCase):
             (self.candidate / "data/page_qids.json").read_text(encoding="utf-8")
         )
 
+    def test_merged_identity_redirect_waits_for_catalog_refresh(self):
+        target = item("Q1", "retained", "https://example.test/stato")
+        source = item("Q2", "duplicate", "https://example.test/stato")
+        row = {"dataset":"resource", "qid":"Q1", "fromQid":"Q2",
+               "from":"duplicate", "to":"retained"}
+        write_json(self.candidate / "validation/uri-migrations.json", [row])
+        write_json(self.candidate / "data/uri_registry.json",
+                   {"resource":{"Q1":"retained", "Q2":"duplicate"}, "software":{}})
+        self.write_candidate([target, source])
+        self.run_generator(good_urls=[target["homepage"]])
+        old_page = self.candidate / "site/resource/duplicate/index.html"
+        self.assertNotIn('http-equiv="refresh"', old_page.read_text())
+        self.assertEqual(len(self.page_registry()["resource"]), 2)
+        self.write_candidate([target])
+        self.run_generator(good_urls=[target["homepage"]])
+        self.assertEqual(self.page_registry()["resource"], {"Q1":"retained"})
+        self.assertIn('http-equiv="refresh"', old_page.read_text())
+        self.assertIn('https://openknowledgegraphs.com/resource/retained/', old_page.read_text())
+        self.assertNotIn('/resource/duplicate/', (self.candidate / "site/sitemap.xml").read_text())
+
     def test_verified_repository_or_documentation_generates_page_without_homepage(self):
         for field, value in (("sourceRepo", "https://github.com/example/ontology"),
                              ("documentation", ["https://example.test/docs"])):
