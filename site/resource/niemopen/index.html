@@ -34,6 +34,7 @@
   "sameAs": "https://www.wikidata.org/wiki/Q4044950",
   "alternateName": [
     "NIEM",
+    "NIEM model",
     "National Information Exchange Model"
   ],
   "isPartOf": {
@@ -41,7 +42,13 @@
     "name": "Open Knowledge Graphs",
     "url": "https://openknowledgegraphs.com"
   },
+  "version": "5.2",
   "mentions": [
+    {
+      "@type": "DefinedTermSet",
+      "@id": "https://openknowledgegraphs.com/resource/gconsent/",
+      "name": "GConsent"
+    },
     {
       "@type": "DefinedTermSet",
       "@id": "https://openknowledgegraphs.com/resource/airs-linked-open-vocabulary/",
@@ -59,23 +66,31 @@
     },
     {
       "@type": "DefinedTermSet",
-      "@id": "https://openknowledgegraphs.com/resource/gconsent/",
-      "name": "GConsent"
-    },
-    {
-      "@type": "DefinedTermSet",
       "@id": "https://openknowledgegraphs.com/resource/military-scenario-ontology/",
       "name": "Military Scenario Ontology"
     }
   ],
   "https://openknowledgegraphs.com/ontology#recommendation": [
     {
+      "@id": "https://openknowledgegraphs.com/resource/niemopen/#recommendation-59b5aadb06a3b14819fe",
+      "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
+      "https://openknowledgegraphs.com/ontology#recommendationTarget": {
+        "@id": "https://openknowledgegraphs.com/resource/gconsent/"
+      },
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 1,
+      "https://openknowledgegraphs.com/ontology#targetTitle": "GConsent",
+      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#GovernmentPublicSector\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/niemopen/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#GovernmentPublicSector\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/gconsent/\"}]",
+      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
+      "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
+      "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Government & Public Sector"
+    },
+    {
       "@id": "https://openknowledgegraphs.com/resource/niemopen/#recommendation-946a4ced511d0cda5fc6",
       "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
         "@id": "https://openknowledgegraphs.com/resource/airs-linked-open-vocabulary/"
       },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 1,
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 2,
       "https://openknowledgegraphs.com/ontology#targetTitle": "AIRS Linked Open Vocabulary",
       "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#GovernmentPublicSector\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/niemopen/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#GovernmentPublicSector\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/airs-linked-open-vocabulary/\"}]",
       "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
@@ -88,7 +103,7 @@
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
         "@id": "https://openknowledgegraphs.com/resource/battle-management-ontology/"
       },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 2,
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 3,
       "https://openknowledgegraphs.com/ontology#targetTitle": "Battle Management Ontology",
       "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#GovernmentPublicSector\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/niemopen/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#GovernmentPublicSector\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/battle-management-ontology/\"}]",
       "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
@@ -101,22 +116,9 @@
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
         "@id": "https://openknowledgegraphs.com/resource/document-act-ontology/"
       },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 3,
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 4,
       "https://openknowledgegraphs.com/ontology#targetTitle": "Document Act Ontology",
       "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#GovernmentPublicSector\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/niemopen/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#GovernmentPublicSector\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/document-act-ontology/\"}]",
-      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
-      "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
-      "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Government & Public Sector"
-    },
-    {
-      "@id": "https://openknowledgegraphs.com/resource/niemopen/#recommendation-59b5aadb06a3b14819fe",
-      "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
-      "https://openknowledgegraphs.com/ontology#recommendationTarget": {
-        "@id": "https://openknowledgegraphs.com/resource/gconsent/"
-      },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 4,
-      "https://openknowledgegraphs.com/ontology#targetTitle": "GConsent",
-      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#GovernmentPublicSector\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/niemopen/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#GovernmentPublicSector\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/gconsent/\"}]",
       "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
       "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
       "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Government & Public Sector"
@@ -135,6 +137,16 @@
       "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Government & Public Sector"
     }
   ],
+  "license": {
+    "@type": "CreativeWork",
+    "name": "Creative Commons Attribution 4.0 International",
+    "sameAs": "http://www.wikidata.org/entity/Q20007257"
+  },
+  "releasedEvent": {
+    "@type": "PublicationEvent",
+    "startDate": "2023-02-10",
+    "name": "Release 5.2"
+  },
   "subjectOf": [
     {
       "@type": "WebPage",
@@ -163,8 +175,17 @@
       "about": {
         "@id": "https://openknowledgegraphs.com/resource/niemopen/"
       }
+    },
+    {
+      "@type": "WebPage",
+      "url": "https://github.com/niemopen/niem-model",
+      "name": "Source repository",
+      "about": {
+        "@id": "https://openknowledgegraphs.com/resource/niemopen/"
+      }
     }
   ],
+  "copyrightNotice": "copyrighted",
   "identifier": [
     {
       "@type": "PropertyValue",
@@ -189,6 +210,11 @@
     "citation": [
       {
         "@type": "WebPage",
+        "url": "http://www.wikidata.org/entity/statement/Q4044950-18F5F65B-4F99-4F8D-8BEF-AFAF0BBE6BEE",
+        "description": "copyright status: copyrighted"
+      },
+      {
+        "@type": "WebPage",
         "url": "http://www.wikidata.org/entity/statement/Q4044950-1DB900DB-8CF4-49EB-AD77-16A4720660CC",
         "description": "Microsoft Academic ID (discontinued): 2777407568"
       },
@@ -199,6 +225,11 @@
       },
       {
         "@type": "WebPage",
+        "url": "http://www.wikidata.org/entity/statement/Q4044950-928E5776-A007-4643-A53E-0A0D8F0AB646",
+        "description": "source code repository URL: https://github.com/niemopen/niem-model; version control system: Git; web interface software: GitHub"
+      },
+      {
+        "@type": "WebPage",
         "url": "http://www.wikidata.org/entity/statement/Q4044950-E2E67E9E-56D5-417E-8CA2-925F9CC5375B",
         "description": "official website: https://niemopen.org/"
       },
@@ -206,6 +237,11 @@
         "@type": "WebPage",
         "url": "http://www.wikidata.org/entity/statement/Q4044950-F3E8D0E5-AEA1-49BF-817A-1303ED189AE5",
         "description": "Freebase ID: /m/0777sd"
+      },
+      {
+        "@type": "WebPage",
+        "url": "http://www.wikidata.org/entity/statement/Q4044950-FB9B6B3E-6AE9-4EB5-8D1D-EFC16A5E078E",
+        "description": "copyright license: Creative Commons Attribution 4.0 International"
       }
     ]
   }
@@ -412,7 +448,7 @@
     <main class="detail-page" data-catalog-tab="ontologies" data-resource-title="NIEMOpen">
       <a href="https://openknowledgegraphs.com/" class="detail-back">&larr; Browse all resources</a>
       <h1 class="detail-title">NIEMOpen</h1>
-      <p class="detail-field"><strong>Also known as:</strong> NIEM, National Information Exchange Model</p>
+      <p class="detail-field"><strong>Also known as:</strong> NIEM, NIEM model, National Information Exchange Model</p>
       <div class="detail-meta">
         <span class="detail-tag">Ontology</span>
         <a href="https://openknowledgegraphs.com/?category=government-public-sector" class="detail-category">Government &amp; Public Sector</a>
@@ -424,16 +460,16 @@
       <div class="detail-links">
         <a href="https://niemopen.org/" data-link-type="homepage" target="_blank" rel="noopener noreferrer">Homepage &nearr;</a>
         <a href="https://www.wikidata.org/wiki/Q4044950" data-link-type="wikidata" target="_blank" rel="noopener noreferrer">Wikidata &nearr;</a>
-
+        <a href="https://github.com/niemopen/niem-model" data-link-type="source" target="_blank" rel="noopener noreferrer">Source &nearr;</a>
       </div>
-
+      <dl class="detail-facts"><div><dt>Latest version</dt><dd>5.2</dd></div><div><dt>Released</dt><dd>2023-02-10</dd></div><div><dt>License</dt><dd>Creative Commons Attribution 4.0 International</dd></div></dl>
       <section class="detail-resource-links"><h2>Documentation</h2><ul><li><a href="https://docs.oasis-open.org/niemopen/niem-model/v6.0/niem-model-v6.0.html" target="_blank" rel="noopener noreferrer">docs.oasis-open.org/niemopen/niem-model/v6.0/niem-model-v6.0.html &nearr;</a></li></ul></section>
 
 
       <div class="detail-related">
         <h2 class="detail-related-heading">Related resources</h2>
         <div class="detail-related-links">
-          <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/airs-linked-open-vocabulary/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">AIRS Linked Open Vocabulary</span><span class="detail-related-context">Government &amp; Public Sector</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/battle-management-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Battle Management Ontology</span><span class="detail-related-context">Government &amp; Public Sector</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/document-act-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Document Act Ontology</span><span class="detail-related-context">Government &amp; Public Sector</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/gconsent/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">GConsent</span><span class="detail-related-context">Government &amp; Public Sector</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/military-scenario-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Military Scenario Ontology</span><span class="detail-related-context">Government &amp; Public Sector</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
+          <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/gconsent/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">GConsent</span><span class="detail-related-context">Government &amp; Public Sector</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/airs-linked-open-vocabulary/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">AIRS Linked Open Vocabulary</span><span class="detail-related-context">Government &amp; Public Sector</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/battle-management-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Battle Management Ontology</span><span class="detail-related-context">Government &amp; Public Sector</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/document-act-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Document Act Ontology</span><span class="detail-related-context">Government &amp; Public Sector</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/military-scenario-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Military Scenario Ontology</span><span class="detail-related-context">Government &amp; Public Sector</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
         </div>
       </div>
 
@@ -441,7 +477,10 @@
         <a href="https://openknowledgegraphs.com/?tab=jobs&amp;q=NIEM">See job postings mentioning NIEMOpen &rarr;</a>
       </div>
       <details class="detail-sources"><summary>Sources and details</summary><dl class="detail-properties"><div class="detail-property"><dt>Catalog identifiers</dt><dd><ul><li>Microsoft Academic ID (discontinued): 2777407568 <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q4044950-1DB900DB-8CF4-49EB-AD77-16A4720660CC">Wikidata statement</a></li><li>Freebase ID: /m/0777sd <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q4044950-F3E8D0E5-AEA1-49BF-817A-1303ED189AE5">Wikidata statement</a></li></ul></dd></div>
-<div class="detail-property"><dt>Official websites</dt><dd><ul><li><a href="http://www.niem.gov" target="_blank" rel="noopener noreferrer">http://www.niem.gov</a><ul class="detail-qualifiers"><li>language of work or name: <a href="http://www.wikidata.org/entity/Q1860" target="_blank" rel="noopener noreferrer">English</a></li></ul> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q4044950-8CD085D3-013A-4BFF-B560-9AED796E4F3F">Wikidata statement</a></li><li><a href="https://niemopen.org/" target="_blank" rel="noopener noreferrer">https://niemopen.org/</a> <span class="detail-tag">Preferred statement</span> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q4044950-E2E67E9E-56D5-417E-8CA2-925F9CC5375B">Wikidata statement</a></li></ul></dd></div></dl></details>
+<div class="detail-property"><dt>Copyright status</dt><dd><ul><li><a href="http://www.wikidata.org/entity/Q50423863" target="_blank" rel="noopener noreferrer">copyrighted</a> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q4044950-18F5F65B-4F99-4F8D-8BEF-AFAF0BBE6BEE">Wikidata statement</a></li></ul></dd></div>
+<div class="detail-property"><dt>Licenses</dt><dd><ul><li><a href="http://www.wikidata.org/entity/Q20007257" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International</a> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q4044950-FB9B6B3E-6AE9-4EB5-8D1D-EFC16A5E078E">Wikidata statement</a></li></ul></dd></div>
+<div class="detail-property"><dt>Official websites</dt><dd><ul><li><a href="http://www.niem.gov" target="_blank" rel="noopener noreferrer">http://www.niem.gov</a><ul class="detail-qualifiers"><li>language of work or name: <a href="http://www.wikidata.org/entity/Q1860" target="_blank" rel="noopener noreferrer">English</a></li></ul> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q4044950-8CD085D3-013A-4BFF-B560-9AED796E4F3F">Wikidata statement</a></li><li><a href="https://niemopen.org/" target="_blank" rel="noopener noreferrer">https://niemopen.org/</a> <span class="detail-tag">Preferred statement</span> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q4044950-E2E67E9E-56D5-417E-8CA2-925F9CC5375B">Wikidata statement</a></li></ul></dd></div>
+<div class="detail-property"><dt>Source repositories</dt><dd><ul><li><a href="https://github.com/niemopen/niem-model" target="_blank" rel="noopener noreferrer">https://github.com/niemopen/niem-model</a><ul class="detail-qualifiers"><li>version control system: <a href="http://www.wikidata.org/entity/Q186055" target="_blank" rel="noopener noreferrer">Git</a></li><li>web interface software: <a href="http://www.wikidata.org/entity/Q364" target="_blank" rel="noopener noreferrer">GitHub</a></li></ul> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q4044950-928E5776-A007-4643-A53E-0A0D8F0AB646">Wikidata statement</a></li></ul></dd></div></dl></details>
     </main>
   </body>
 </html>

@@ -58,11 +58,6 @@
     },
     {
       "@type": "SoftwareApplication",
-      "@id": "https://openknowledgegraphs.com/software/blazegraph/",
-      "name": "Blazegraph"
-    },
-    {
-      "@type": "SoftwareApplication",
       "@id": "https://openknowledgegraphs.com/software/flockdb/",
       "name": "FlockDB"
     },
@@ -70,6 +65,11 @@
       "@type": "SoftwareApplication",
       "@id": "https://openknowledgegraphs.com/software/nebulagraph/",
       "name": "NebulaGraph"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://openknowledgegraphs.com/software/orientdb/",
+      "name": "OrientDB"
     }
   ],
   "https://openknowledgegraphs.com/ontology#uses": [
@@ -106,25 +106,12 @@
       "https://openknowledgegraphs.com/ontology#reasonText": "Both classified as: graph database management system"
     },
     {
-      "@id": "https://openknowledgegraphs.com/software/janusgraph/#recommendation-507f8630092786051b3a",
-      "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
-      "https://openknowledgegraphs.com/ontology#recommendationTarget": {
-        "@id": "https://openknowledgegraphs.com/software/blazegraph/"
-      },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 3,
-      "https://openknowledgegraphs.com/ontology#targetTitle": "Blazegraph",
-      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"http://www.wikidata.org/entity/Q137916409\",\"predicate\":\"https://openknowledgegraphs.com/ontology#sourceType\",\"subject\":\"https://openknowledgegraphs.com/software/janusgraph/\"},{\"object\":\"http://www.wikidata.org/entity/Q137916409\",\"predicate\":\"https://openknowledgegraphs.com/ontology#sourceType\",\"subject\":\"https://openknowledgegraphs.com/software/blazegraph/\"}]",
-      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_source_type",
-      "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
-      "https://openknowledgegraphs.com/ontology#reasonText": "Both classified as: graph database management system"
-    },
-    {
       "@id": "https://openknowledgegraphs.com/software/janusgraph/#recommendation-48a0385bbce9ea1e4f7e",
       "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
         "@id": "https://openknowledgegraphs.com/software/flockdb/"
       },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 4,
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 3,
       "https://openknowledgegraphs.com/ontology#targetTitle": "FlockDB",
       "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"http://www.wikidata.org/entity/Q137916409\",\"predicate\":\"https://openknowledgegraphs.com/ontology#sourceType\",\"subject\":\"https://openknowledgegraphs.com/software/janusgraph/\"},{\"object\":\"http://www.wikidata.org/entity/Q137916409\",\"predicate\":\"https://openknowledgegraphs.com/ontology#sourceType\",\"subject\":\"https://openknowledgegraphs.com/software/flockdb/\"}]",
       "https://openknowledgegraphs.com/ontology#reasonCode": "shared_source_type",
@@ -137,9 +124,22 @@
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
         "@id": "https://openknowledgegraphs.com/software/nebulagraph/"
       },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 5,
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 4,
       "https://openknowledgegraphs.com/ontology#targetTitle": "NebulaGraph",
       "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"http://www.wikidata.org/entity/Q137916409\",\"predicate\":\"https://openknowledgegraphs.com/ontology#sourceType\",\"subject\":\"https://openknowledgegraphs.com/software/janusgraph/\"},{\"object\":\"http://www.wikidata.org/entity/Q137916409\",\"predicate\":\"https://openknowledgegraphs.com/ontology#sourceType\",\"subject\":\"https://openknowledgegraphs.com/software/nebulagraph/\"}]",
+      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_source_type",
+      "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
+      "https://openknowledgegraphs.com/ontology#reasonText": "Both classified as: graph database management system"
+    },
+    {
+      "@id": "https://openknowledgegraphs.com/software/janusgraph/#recommendation-c70e08d1d301c2c41a51",
+      "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
+      "https://openknowledgegraphs.com/ontology#recommendationTarget": {
+        "@id": "https://openknowledgegraphs.com/software/orientdb/"
+      },
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 5,
+      "https://openknowledgegraphs.com/ontology#targetTitle": "OrientDB",
+      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"http://www.wikidata.org/entity/Q137916409\",\"predicate\":\"https://openknowledgegraphs.com/ontology#sourceType\",\"subject\":\"https://openknowledgegraphs.com/software/janusgraph/\"},{\"object\":\"http://www.wikidata.org/entity/Q137916409\",\"predicate\":\"https://openknowledgegraphs.com/ontology#sourceType\",\"subject\":\"https://openknowledgegraphs.com/software/orientdb/\"}]",
       "https://openknowledgegraphs.com/ontology#reasonCode": "shared_source_type",
       "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
       "https://openknowledgegraphs.com/ontology#reasonText": "Both classified as: graph database management system"
@@ -147,8 +147,8 @@
   ],
   "license": {
     "@type": "CreativeWork",
-    "name": "Apache License",
-    "sameAs": "http://www.wikidata.org/entity/Q616526"
+    "name": "Apache License 2.0",
+    "sameAs": "http://www.wikidata.org/entity/Q13785927"
   },
   "releasedEvent": {
     "@type": "PublicationEvent",
@@ -215,7 +215,7 @@
       {
         "@type": "WebPage",
         "url": "http://www.wikidata.org/entity/statement/Q56856628-579E2109-571C-4626-A1A5-E875EB2C8768",
-        "description": "copyright license: Apache License"
+        "description": "copyright license: Apache License 2.0"
       },
       {
         "@type": "WebPage",
@@ -441,13 +441,13 @@
         <a href="https://www.wikidata.org/wiki/Q56856628" data-link-type="wikidata" target="_blank" rel="noopener noreferrer">Wikidata &nearr;</a>
         <a href="https://github.com/JanusGraph/janusgraph" data-link-type="source" target="_blank" rel="noopener noreferrer">Source &nearr;</a>
       </div>
-      <dl class="detail-facts"><div><dt>Latest version</dt><dd>1.2.0</dd></div><div><dt>Released</dt><dd>2026-10-25</dd></div><div><dt>License</dt><dd>Apache License</dd></div></dl>
+      <dl class="detail-facts"><div><dt>Latest version</dt><dd>1.2.0</dd></div><div><dt>Released</dt><dd>2026-10-25</dd></div><div><dt>License</dt><dd>Apache License 2.0</dd></div></dl>
 
 
       <div class="detail-related">
         <h2 class="detail-related-heading">Related resources</h2>
         <div class="detail-related-links">
-          <a class="detail-related-card" href="https://openknowledgegraphs.com/software/linkurious-enterprise/"><span class="detail-related-reason">Used by</span><span class="detail-related-title">Linkurious Enterprise</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/arcadedb/"><span class="detail-related-reason">Both classified as</span><span class="detail-related-title">ArcadeDB</span><span class="detail-related-context">graph database management system</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/blazegraph/"><span class="detail-related-reason">Both classified as</span><span class="detail-related-title">Blazegraph</span><span class="detail-related-context">graph database management system</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/flockdb/"><span class="detail-related-reason">Both classified as</span><span class="detail-related-title">FlockDB</span><span class="detail-related-context">graph database management system</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/nebulagraph/"><span class="detail-related-reason">Both classified as</span><span class="detail-related-title">NebulaGraph</span><span class="detail-related-context">graph database management system</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
+          <a class="detail-related-card" href="https://openknowledgegraphs.com/software/linkurious-enterprise/"><span class="detail-related-reason">Used by</span><span class="detail-related-title">Linkurious Enterprise</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/arcadedb/"><span class="detail-related-reason">Both classified as</span><span class="detail-related-title">ArcadeDB</span><span class="detail-related-context">graph database management system</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/flockdb/"><span class="detail-related-reason">Both classified as</span><span class="detail-related-title">FlockDB</span><span class="detail-related-context">graph database management system</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/nebulagraph/"><span class="detail-related-reason">Both classified as</span><span class="detail-related-title">NebulaGraph</span><span class="detail-related-context">graph database management system</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/orientdb/"><span class="detail-related-reason">Both classified as</span><span class="detail-related-title">OrientDB</span><span class="detail-related-context">graph database management system</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
         </div>
       </div>
 
@@ -456,7 +456,7 @@
       </div>
       <details class="detail-sources"><summary>Sources and details</summary><dl class="detail-properties"><div class="detail-property"><dt>Catalog identifiers</dt><dd><ul><li>Google Knowledge Graph ID: /g/11fj329llz <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q56856628-25E794ED-5B58-4313-B0C9-8DC005CBD636">Wikidata statement</a></li><li>GitHub account: janusgraph <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q56856628-34c754ea-47dd-df9c-278e-e24688887c1e">Wikidata statement</a></li><li>X username: JanusGraph<ul class="detail-qualifiers"><li>start time: 2016-11-22</li><li>X (Twitter) numeric user ID: 800917557901463552</li></ul> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q56856628-40e65606-4ff2-bff3-6a0e-722d116b098a">Wikidata statement</a></li></ul></dd></div>
 <div class="detail-property"><dt>Copyright status</dt><dd><ul><li><a href="http://www.wikidata.org/entity/Q50423863" target="_blank" rel="noopener noreferrer">copyrighted</a> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q56856628-326E6844-1BFF-49B6-8C15-ABBC1BB68417">Wikidata statement</a></li></ul></dd></div>
-<div class="detail-property"><dt>Licenses</dt><dd><ul><li><a href="http://www.wikidata.org/entity/Q616526" target="_blank" rel="noopener noreferrer">Apache License</a> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q56856628-579E2109-571C-4626-A1A5-E875EB2C8768">Wikidata statement</a></li></ul></dd></div>
+<div class="detail-property"><dt>Licenses</dt><dd><ul><li><a href="http://www.wikidata.org/entity/Q13785927" target="_blank" rel="noopener noreferrer">Apache License 2.0</a> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q56856628-579E2109-571C-4626-A1A5-E875EB2C8768">Wikidata statement</a></li></ul></dd></div>
 <div class="detail-property"><dt>Official websites</dt><dd><ul><li><a href="https://janusgraph.org/" target="_blank" rel="noopener noreferrer">https://janusgraph.org/</a> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q56856628-522c18c5-e5df-4ead-946d-d2c3d327f767">Wikidata statement</a></li></ul></dd></div>
 <div class="detail-property"><dt>Source repositories</dt><dd><ul><li><a href="https://github.com/JanusGraph/janusgraph" target="_blank" rel="noopener noreferrer">https://github.com/JanusGraph/janusgraph</a><ul class="detail-qualifiers"><li>protocol: <a href="http://www.wikidata.org/entity/Q63085261" target="_blank" rel="noopener noreferrer">Git Smart HTTP over TLS</a></li><li>version control system: <a href="http://www.wikidata.org/entity/Q186055" target="_blank" rel="noopener noreferrer">Git</a></li><li>web interface software: <a href="http://www.wikidata.org/entity/Q364" target="_blank" rel="noopener noreferrer">GitHub</a></li></ul> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q56856628-ee2e978f-49cd-6b17-85f4-205b81436db0">Wikidata statement</a></li></ul></dd></div></dl></details>
     </main>
