@@ -25,7 +25,8 @@ def test_organization_view_exposes_required_audit_fields_and_is_responsive():
     ):
         assert required in page
     assert "../../data/organizations.json" in page
-    assert "../audits/organization-registry-audit.json" in page
+    assert "../audits/" not in page
+    assert "registry.counts" in page
     assert "../runtime/first-party/run.json" in page
     assert "@media (max-width:760px)" in page
     assert "local audit view · not published" in page

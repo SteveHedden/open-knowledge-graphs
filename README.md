@@ -104,7 +104,7 @@ Curated assignments persist independently of a refresh. An assignment is emitted
 
 `sources.ttl` also owns the narrow ontology eligibility policy. A raw ontology candidate is automatically rejected only when it is directly typed with one of the declared term/component markers and has a direct part-of parent that independently remains eligible in the same source snapshot. Confirmed exclusions and reviewed exceptions are QID-specific RDF decisions with public evidence; labels, descriptions, generic component types, and fragment-style URLs are audit signals only.
 
-Task 24's reproducible public source snapshot and review-first audit are stored in `audits/wikidata/`. The audit covers the complete six-class pre-filter ontology cohort and records exact before/proposed claims, evidence, rationales, and revision fields. Validate it locally with:
+Source snapshots and review-first audits are kept locally in gitignored `audits/wikidata/`. The audit covers the complete six-class pre-filter ontology cohort and records exact before/proposed claims, evidence, rationales, and revision fields. Validate it locally with:
 
 ```bash
 python scripts/wikidata_classification_audit.py validate

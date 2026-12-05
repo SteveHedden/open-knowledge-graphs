@@ -26,8 +26,7 @@ Every path has two source triples. There is no arbitrary transitive traversal.
 The direct rules allow reverse *recommendations*, not reversed source claims.
 No implementation relationship is synthesized from a uses claim.
 
-The class allowlist and labels are in `APPROVED_SHARED_CLASSES`. Its reviewed
-Wikidata definitions are captured in `audits/task60/2026-11-14/`. Functional classes
+The class allowlist and labels are in `APPROVED_SHARED_CLASSES`. Functional classes
 include triplestore, graph database management system, ontology editor, and graph
 visualization software; bounded reference classes include unit ontology and name
 authority file. Unknown classes are supporting evidence only. Data format,

@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from task42_discovery import LinkParser, _provider  # noqa: E402
 from task42_source_audit import fixed_cohort, task42_review_sources  # noqa: E402
 
-DEFAULT_BASELINE = ROOT / "audits" / "task42-careers-discovery.json"
+DEFAULT_BASELINE = ROOT / "career-monitor-baseline.json"
 DEFAULT_OUTPUT = ROOT / "runtime" / "task42-discovery-monitor" / "run.json"
 MAX_RESPONSE_BYTES = 512_000
 TIMEOUT_SECONDS = 15

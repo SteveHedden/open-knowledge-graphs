@@ -62,6 +62,7 @@ def directory_digest(path: Path) -> str:
     return digest.hexdigest()
 
 
+@pytest.mark.skipif(not (ROOT / "audits").exists(), reason="Private audit bundle is not installed")
 def test_production_loader_admits_task39_task42_and_task43_approved_sources():
     sources = fps.load_production_first_party_sources()
     approval = json.loads((ROOT / 'audits/task41-production-approval.json').read_text())

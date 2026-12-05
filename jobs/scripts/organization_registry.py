@@ -83,7 +83,7 @@ def _class_index(graph: Graph) -> tuple[dict, dict]:
 
 def build_projection(
     organizations_path: Path = ORGANIZATIONS_PATH,
-    audit_path: Path = AUDIT_PATH,
+    audit_path: Path | None = None,
 ) -> dict:
     graph = Graph().parse(organizations_path, format="turtle")
     kinds, roles = _class_index(graph)
@@ -177,17 +177,20 @@ def build_projection(
             "reviewReason": str(review_reason) if review_reason is not None else None,
             "reviewStatus": review_status,
         })
-    try:
-        audit = json.loads(audit_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        raise OrganizationRegistryError("organization audit is missing or invalid") from exc
-    counts = audit.get("counts", {})
-    rejected = int(counts.get("rejected", counts.get("catalogRejected", 0)))
-    unresolved = int(counts.get("unresolved", counts.get("catalogUnresolved", 0)))
-    if rejected != 3 or unresolved != 0:
-        raise OrganizationRegistryError(
-            f"expected audit-only outcomes rejected=3 unresolved=0; found {rejected} and {unresolved}"
-        )
+    audit_counts = {}
+    if audit_path is not None:
+        try:
+            audit = json.loads(audit_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise OrganizationRegistryError("organization audit is missing or invalid") from exc
+        counts = audit.get("counts", {})
+        rejected = int(counts.get("rejected", counts.get("catalogRejected", 0)))
+        unresolved = int(counts.get("unresolved", counts.get("catalogUnresolved", 0)))
+        if rejected != 3 or unresolved != 0:
+            raise OrganizationRegistryError(
+                f"expected audit-only outcomes rejected=3 unresolved=0; found {rejected} and {unresolved}"
+            )
+        audit_counts = {"rejectedAuditOnly": rejected, "unresolvedAuditOnly": unresolved}
     last_verified = max(record["lastVerified"] for record in records)
     return {
         "schemaVersion": 2,
@@ -196,8 +199,7 @@ def build_projection(
         "counts": {
             "accepted": len(records),
             "jobsProductionEnabled": enabled_count,
-            "rejectedAuditOnly": rejected,
-            "unresolvedAuditOnly": unresolved,
+            **audit_counts,
         },
         "organizations": sorted(records, key=lambda row: (row["name"].casefold(), row["iri"])),
     }

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import pytest
 import sys
 from pathlib import Path
 
@@ -144,6 +145,10 @@ def test_neptune_canonical_choice_preserves_both_reserved_uris_without_fake_redi
     assert registry["software"]["Q48843359"] == "amazon-neptune"
     assert registry["software"]["Q124653384"] == "aws-neptune"
     assert not (REPO_ROOT / "site/software/aws-neptune/index.html").exists()
+
+
+@pytest.mark.skipif(not (ROOT / "audits/task46-page-admission.json").exists(), reason="Private admission audit is not installed")
+def test_private_neptune_admission_audit():
     audit = json.loads((ROOT / "audits/task46-page-admission.json").read_text())
     decision = audit["neptune"]["canonicalDecision"]
     assert decision["selectedQid"] == "Q48843359"

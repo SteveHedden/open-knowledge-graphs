@@ -19,6 +19,14 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Reject tracked private audit folders
+        shell: bash
+        run: |
+          if [ -n "$(git ls-files -- audits jobs/audits)" ]; then
+            echo "Audit folders must remain local and untracked."
+            exit 1
+          fi
+
       - name: Classify UI-only changes using the base branch policy
         id: scope
         env:
@@ -80,10 +88,6 @@ jobs:
       - name: Validate shared classification evidence and projections
         if: steps.scope.outputs.ui_only != 'true'
         run: python scripts/validate_shared_tags.py
-
-      - name: Validate Task 24 public Wikidata audit
-        if: steps.scope.outputs.ui_only != 'true'
-        run: python scripts/wikidata_classification_audit.py validate
 
       - name: Verify transactional snapshot manifest
         if: steps.scope.outputs.ui_only != 'true'

@@ -205,6 +205,7 @@ def test_each_approved_source_runs_through_the_real_production_pipeline(
     assert all(row["classification"] == "qualified" for row in public)
 
 
+@pytest.mark.skipif(not (ROOT / "audits").exists(), reason="Private audit bundle is not installed")
 def test_tracked_manager_review_audit_is_complete_and_nonpublishing():
     audit = json.loads(
         (ROOT / "audits" / "task43-peer-employer-review.json").read_text()
@@ -231,6 +232,7 @@ def test_tracked_manager_review_audit_is_complete_and_nonpublishing():
     assert context_plane["title"] == "Context Plane Python Engineer"
 
 
+@pytest.mark.skipif(not (ROOT / "audits").exists(), reason="Private audit bundle is not installed")
 def test_manager_approval_is_exactly_six_sources_and_qualified_only():
     approval = json.loads(APPROVAL.read_text())
     assert approval == {

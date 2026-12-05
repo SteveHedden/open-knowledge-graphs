@@ -80,7 +80,7 @@
         const results = document.getElementById("results");
         const search = document.getElementById("search");
         const status = document.getElementById("status");
-        let organizations = [], sourceByOrg = new Map(), audit = null;
+        let organizations = [], sourceByOrg = new Map();
         function sourceTerms(row) {
           const source = sourceByOrg.get(row.iri);
           if (!source) return row.jobsProductionEnabled ? "Career source metadata unavailable" : "Not applicable — jobs disabled";
@@ -109,13 +109,12 @@
         }
         Promise.all([
           fetch("../../data/organizations.json").then(r => { if (!r.ok) throw new Error(`organizations HTTP ${r.status}`); return r.json(); }),
-          fetch("../audits/organization-registry-audit.json").then(r => { if (!r.ok) throw new Error(`audit HTTP ${r.status}`); return r.json(); }),
           fetch("../runtime/first-party/run.json").then(r => r.ok ? r.json() : null).catch(() => null),
-        ]).then(([registry,auditData,run]) => {
-          organizations = registry.organizations || []; audit = auditData;
+        ]).then(([registry,run]) => {
+          organizations = registry.organizations || [];
           sourceByOrg = new Map((run?.sources || []).map(source => [source.organizationIri,source]));
-          const c = audit.counts;
-          document.getElementById("counts").innerHTML = [[c.accepted,"Accepted"],[c.unresolved,"Unresolved"],[c.rejected,"Rejected"],[c.missingRelationship,"Supplemental / missing catalog relationship"]].map(item => `<div class="count"><strong>${item[0]}</strong><span>${item[1]}</span></div>`).join("");
+          const c = registry.counts;
+          document.getElementById("counts").innerHTML = [[c.accepted,"Accepted"],[c.jobsProductionEnabled,"Jobs enabled"]].map(item => `<div class="count"><strong>${item[0]}</strong><span>${item[1]}</span></div>`).join("");
           render();
         }).catch(error => { results.textContent = `Could not load the local registry: ${error.message}`; grid.className="empty"; grid.textContent="Run jobs/scripts/organization_registry.py and serve the repository root over HTTP."; });
         search.addEventListener("input",render); status.addEventListener("change",render);

@@ -68,7 +68,7 @@ earlier replay remains visible there even if later replays have no new discovery
 Posting-date diagnostics concern current canonical projections, not inferred
 employer activity. The ledger prevents repeat discovery events on identical runs.
 
-The initial migration (`audits/task55/migrate.py`) reads pinned committed history,
+The initial migration reads pinned committed history,
 backfills supported earliest capture dates, and processes only the current sample
 for publication. It saves predecessor RDF before rebuilding so the normal
 classification projection can reuse evidence. Follow it with:

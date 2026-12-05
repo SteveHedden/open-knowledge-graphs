@@ -305,6 +305,7 @@ def test_rdf_workplace_mapping_covers_all_modes_and_unknown_omission():
         assert (str(actual) if actual is not None else None) == rdf_value
 
 
+@pytest.mark.skipif(not (ROOT / "audits/task44-employer-source-audit.json").exists(), reason="Private employer audit is not installed")
 def test_employer_audit_and_review_contracts():
     audit = json.loads((ROOT / "audits/task44-employer-source-audit.json").read_text())
     expected_employers = {"Salesforce", "Workday", "ServiceNow", "Oracle"}

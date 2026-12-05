@@ -105,6 +105,7 @@ def test_fixed_cohort_is_exactly_107_and_preserves_the_85_22_baseline():
     } == approved
 
 
+@pytest.mark.skipif(not DISCOVERY.exists() or not AUDIT.exists() or not NIGHTLY_PLAN.exists() or not APPROVAL.exists(), reason="Private source audit bundle is not installed")
 def test_discovery_capture_has_actual_bounded_evidence_for_all_85_pages():
     payload = json.loads(DISCOVERY.read_text(encoding="utf-8"))
     validate_discovery(payload)
@@ -128,6 +129,7 @@ def test_discovery_capture_has_actual_bounded_evidence_for_all_85_pages():
     )
 
 
+@pytest.mark.skipif(not DISCOVERY.exists() or not AUDIT.exists() or not NIGHTLY_PLAN.exists() or not APPROVAL.exists(), reason="Private source audit bundle is not installed")
 def test_known_misses_have_specific_retrieved_provider_decisions(tmp_path):
     audit = build_audit(fixture_runtime(tmp_path))
     by_id = {row["id"]: row for row in audit["organizations"]}
@@ -482,6 +484,7 @@ def test_every_task42_source_runs_end_to_end_through_the_real_production_pipelin
     assert all(row["classification"] == "qualified" for row in published)
 
 
+@pytest.mark.skipif(not (ROOT / "audits/task42-live-review-inputs.zip").exists(), reason="Private review archive is not installed")
 def test_task42_live_review_archive_approves_only_two_current_jobs():
     archive = ROOT / "audits" / "task42-live-review-inputs.zip"
     records = []
@@ -809,6 +812,7 @@ def test_nightly_nonpublishing_monitor_revisits_every_unresolved_careers_page(tm
     assert "jobs/runtime/careers-discovery/run.json" in workflow_text
 
 
+@pytest.mark.skipif(not DISCOVERY.exists() or not AUDIT.exists() or not NIGHTLY_PLAN.exists() or not APPROVAL.exists(), reason="Private source audit bundle is not installed")
 def test_nightly_operational_contract_chains_into_catalog_generation_with_fallback():
     sources = task42_nightly.production_sources()
     batches = task42_nightly.bounded_parallel_batches(sources)
@@ -1144,6 +1148,7 @@ def test_discovery_monitor_isolates_page_failures_and_records_them(tmp_path):
     assert all(row["retrievalError"] for row in run["pages"])
 
 
+@pytest.mark.skipif(not DISCOVERY.exists() or not AUDIT.exists() or not NIGHTLY_PLAN.exists() or not APPROVAL.exists(), reason="Private source audit bundle is not installed")
 def test_audit_requires_successful_complete_runtime_diagnostics(tmp_path):
     runtime = fixture_runtime(tmp_path)
     audit = build_audit(runtime)
@@ -1157,6 +1162,7 @@ def test_audit_requires_successful_complete_runtime_diagnostics(tmp_path):
         build_audit(runtime)
 
 
+@pytest.mark.skipif(not DISCOVERY.exists() or not AUDIT.exists() or not NIGHTLY_PLAN.exists() or not APPROVAL.exists(), reason="Private source audit bundle is not installed")
 def test_audit_accepts_a_legitimate_refreshed_zero_but_not_a_silent_mismatch(tmp_path):
     runtime = fixture_runtime(tmp_path)
     run_path = runtime / "run.json"
@@ -1176,6 +1182,7 @@ def test_audit_accepts_a_legitimate_refreshed_zero_but_not_a_silent_mismatch(tmp
         build_audit(runtime)
 
 
+@pytest.mark.skipif(not DISCOVERY.exists() or not AUDIT.exists() or not NIGHTLY_PLAN.exists() or not APPROVAL.exists(), reason="Private source audit bundle is not installed")
 def test_committed_audit_covers_every_page_and_separates_all_three_classes():
     audit = json.loads(AUDIT.read_text(encoding="utf-8"))
     rows = audit["organizations"]

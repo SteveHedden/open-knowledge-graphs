@@ -146,7 +146,6 @@ proved. There is no second indexing pipeline introduced by the split.
 Actions records each acquisition/classification/build/deploy phase duration.
 Snapshot CLI phases additionally emit elapsed seconds; classification reports
 processed/uncached/reused records; page generation reports generated/reused counts.
-See `audits/task50/README.md` for measured baseline, targets and verification evidence.
 
 ## Temporary embedding pause (2026-09-25)
 

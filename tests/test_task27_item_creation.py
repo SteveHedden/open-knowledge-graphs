@@ -19,6 +19,8 @@ AUDIT_PATH = ROOT / "audits" / "wikidata" / "task-27-item-creation.json"
 class Task27AuditTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        if not AUDIT_PATH.exists():
+            raise unittest.SkipTest("Private item-creation audit is not installed")
         cls.audit = task27.load_audit(AUDIT_PATH)
         cls.payload = task27.compile_entity_payload(cls.audit)
 

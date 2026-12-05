@@ -24,4 +24,4 @@ Catalog RDF consumers should migrate from `okg:usesResource` to `okg:uses` for a
 
 `relatedTools` keeps its existing structure, with optional `reason.sources` for use evidence. RDF recommendations and embedded JSON-LD carry the matching `okg:evidenceSources` JSON literal. Page JSON-LD also contains all canonical `okg:uses` targets, including those outside the five displayed suggestions. Resource/software technology links are displayed only in Related resources; category/software-type badges and Jobs pills remain unchanged.
 
-Publication is a separate step. The Task 61 review in `audits/task61/` is generated from a frozen local catalog replay; it is not a production deployment.
+Publication is a separate step; local catalog replays are not production deployments.
