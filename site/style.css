@@ -587,3 +587,11 @@ a:hover {
 .site-home-link { display: inline-flex; align-items: center; gap: 0.4em; color: inherit; text-decoration: none; }
 .site-home-link:hover, .site-home-link:focus, .site-home-link:active, .site-home-link:visited { color: inherit; text-decoration: none; }
 .site-home-link:focus-visible { outline: 2px solid var(--brand-strong); outline-offset: 5px; border-radius: 3px; }
+
+/* Align highlight cards and browse links across desktop columns. */
+@media (min-width: 761px) {
+  .activity-list { flex: 1; grid-template-rows: repeat(5, minmax(min-content, 1fr)); }
+  .activity-list li { display: flex; }
+  .activity-item { width: 100%; height: 100%; }
+  .activity-browse { margin: 0 auto; padding-top: 1rem; }
+}

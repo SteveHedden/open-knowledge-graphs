@@ -1926,7 +1926,7 @@
     "Q124653386", // Fluree
     "Q141108893", // OntoBricks
     "Q142337162", // Omnigraph
-    "Q142266807", // ohi
+    "Q140639987", // Cognee
   ];
 
   // One of each badge per column, on distinct cards, from the reviewed snapshot.
