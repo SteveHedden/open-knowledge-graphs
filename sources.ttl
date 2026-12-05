@@ -2947,3 +2947,13 @@ src:include-Q142385476 a okg:SourceInclusion ;
     okg:sourceDataset src:WikidataDataset ;
     okg:sourceEntity wd:Q142385476 ;
     okg:targetTerm okg:Software .
+
+# Individually reviewed Judd classification; issue #394.
+src:include-Q28454585 a okg:SourceInclusion ;
+    dcterms:description "Judd plant classification family documented in the 1999 and 2002 Plant Systematics treatments and explicitly recognized among proposed systems by APG II (2003), p. 402. Preserve the classification family separately from textbook editions and APG."@en ;
+    dcterms:source <https://doi.org/10.1046/j.1095-8339.2003.t01-1-00158.x>, <https://asbs.org.au/wp-content/uploads/2023/08/00-sep-104.pdf>, <https://github.com/SteveHedden/open-knowledge-graphs/issues/394#issuecomment-7431485264> ;
+    okg:catalogDataset <https://openknowledgegraphs.com/datasets/ontologies> ;
+    okg:projectionValue "Taxonomy" ;
+    okg:sourceDataset src:WikidataDataset ;
+    okg:sourceEntity wd:Q28454585 ;
+    okg:targetTerm okg:Taxonomy .
