@@ -9,8 +9,8 @@ The item Q140834866 was pre-created; this script adds the properties:
 - P348 (software version): 5.20.2
 
 Usage:
-  WIKI_USER="Lemoncheddar@okg-updater" WIKI_PASS="botpassword" python3 scripts/create_yasgui_matdata_item.py
-  WIKI_USER="Lemoncheddar@okg-updater" WIKI_PASS="botpassword" python3 scripts/create_yasgui_matdata_item.py --dry-run
+  WIKI_USER="YOUR_USERNAME@YOUR_BOT" WIKI_PASS="botpassword" python3 scripts/create_yasgui_matdata_item.py
+  WIKI_USER="YOUR_USERNAME@YOUR_BOT" WIKI_PASS="botpassword" python3 scripts/create_yasgui_matdata_item.py --dry-run
 """
 
 from __future__ import annotations

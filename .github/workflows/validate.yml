@@ -19,13 +19,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Reject tracked private audit folders
-        shell: bash
-        run: |
-          if [ -n "$(git ls-files -- audits jobs/audits)" ]; then
-            echo "Audit folders must remain local and untracked."
-            exit 1
-          fi
+      - name: Reject tracked private working records
+        run: python3 scripts/publication_privacy.py
 
       - name: Classify UI-only changes using the base branch policy
         id: scope

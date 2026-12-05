@@ -7,8 +7,8 @@ Changes:
 - Update description to reference upstream
 
 Usage:
-  WIKI_USER="Lemoncheddar@okg-updater" WIKI_PASS="botpassword" python3 scripts/update_yasgui_matdata_fork_relationship.py
-  WIKI_USER="Lemoncheddar@okg-updater" WIKI_PASS="botpassword" python3 scripts/update_yasgui_matdata_fork_relationship.py --dry-run
+  WIKI_USER="YOUR_USERNAME@YOUR_BOT" WIKI_PASS="botpassword" python3 scripts/update_yasgui_matdata_fork_relationship.py
+  WIKI_USER="YOUR_USERNAME@YOUR_BOT" WIKI_PASS="botpassword" python3 scripts/update_yasgui_matdata_fork_relationship.py --dry-run
 """
 
 from __future__ import annotations

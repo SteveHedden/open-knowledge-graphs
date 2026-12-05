@@ -25,6 +25,9 @@ python scripts/classification_review.py backlog
 python scripts/classification_issue.py --repository SteveHedden/open-knowledge-graphs
 ```
 
+Review working files are local-only and excluded from Git and publication.
+Public GitHub inbox synchronization is disabled.
+
 Inspect the current evidence and approved vocabularies, validate/import supported
 RDF results, and publish through the coordinated release.
 Unreviewed eligible records can publish; tagging is independent of job admission.

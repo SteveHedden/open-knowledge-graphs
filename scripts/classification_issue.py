@@ -105,6 +105,7 @@ def sync(client, rows, repo, ref='main'):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,default=tags.ROOT);p.add_argument('--repository',default=os.getenv('GITHUB_REPOSITORY'));p.add_argument('--ref',default='main');p.add_argument('--sync',action='store_true');a=p.parse_args()
+    if a.sync:p.error('Classification working records are private; public issue synchronization is disabled')
     if not a.repository or not re.fullmatch(r'[\w.-]+/[\w.-]+',a.repository):p.error('A GitHub owner/repository is required')
     with review.lock(a.root):
         backlog=tags.read(a.root/review.BACKLOG)

@@ -5,8 +5,8 @@ The PICO ontology (Population, Intervention, Comparison, Outcome) is a formal
 representation of the PICO framework used in systematic reviews and evidence-based medicine.
 
 Usage:
-  WIKI_USER="Lemoncheddar@okg-updater" WIKI_PASS="botpassword" python3 scripts/create_pico_ontology_item.py
-  WIKI_USER="Lemoncheddar@okg-updater" WIKI_PASS="botpassword" python3 scripts/create_pico_ontology_item.py --dry-run
+  WIKI_USER="YOUR_USERNAME@YOUR_BOT" WIKI_PASS="botpassword" python3 scripts/create_pico_ontology_item.py
+  WIKI_USER="YOUR_USERNAME@YOUR_BOT" WIKI_PASS="botpassword" python3 scripts/create_pico_ontology_item.py --dry-run
 """
 
 from __future__ import annotations

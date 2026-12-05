@@ -5,8 +5,8 @@ Biomedical researcher, knowledge graph expert, and founder of Copperline
 Professional Solutions. Research Affiliate at RENCI.
 
 Usage:
-  WIKI_USER="Lemoncheddar@okg-updater" WIKI_PASS="botpassword" python3 scripts/create_karamarie_fecho_item.py
-  WIKI_USER="Lemoncheddar@okg-updater" WIKI_PASS="botpassword" python3 scripts/create_karamarie_fecho_item.py --dry-run
+  WIKI_USER="YOUR_USERNAME@YOUR_BOT" WIKI_PASS="botpassword" python3 scripts/create_karamarie_fecho_item.py
+  WIKI_USER="YOUR_USERNAME@YOUR_BOT" WIKI_PASS="botpassword" python3 scripts/create_karamarie_fecho_item.py --dry-run
 """
 
 from __future__ import annotations

@@ -49,12 +49,14 @@ def phase(name):
         print(json.dumps({'phase': name, 'elapsedSeconds': round(time.monotonic()-start, 3)}), flush=True)
 
 
-def files_for(root, kind):
+def files_for(root, kind, include_private=False):
     if kind == 'jobs':
         paths = [p.relative_to(root).as_posix() for p in (root/'data/jobs').rglob('*')
                  if p.is_file() and p.name != 'manifest.json']
     else:
         stem = STEMS[kind]; paths = [f'data/{stem}.json', f'data/{stem}.ttl']
+    if not include_private:
+        return sorted(paths)
     history = root/f'data/classification-history/{kind}.ttl'
     if history.exists(): paths.append(history.relative_to(root).as_posix())
     evidence = root/f'data/classification-evidence/{kind}'
@@ -77,13 +79,6 @@ def copy_dataset(source, root, kind):
         if relative.startswith('data/classification-history/') and target.exists():
             tags.write_rdf(target,Graph().parse(target)+Graph().parse(source/relative))
         else:shutil.copy2(source/relative,target)
-    # Old sealed snapshots may still carry the accumulated assessment history.
-    # Retain correction bindings, but do not reintroduce that history into Git.
-    from classification_review import archive
-    import classification_store as store
-    for path in (root/f'data/classification-evidence/{kind}').glob('*.json'):
-        store.compact_evidence(root,path,kind)
-    archive(root,kind)
 
 
 def bundle(root, kind, destination, code):
@@ -106,15 +101,13 @@ def bundle(root, kind, destination, code):
             for q in g.objects(s, tags.OKG.wikidataId):
                 selected.add((s, tags.OKG.wikidataId, q))
         tags.write_rdf(destination/'classifications.ttl', selected)
-    audit = root/'build/related-resources.json'
-    if kind != 'jobs' and audit.exists(): shutil.copy2(audit, destination/'source-audit.json')
     hashes = {p.relative_to(destination).as_posix(): catalog.sha256_file(p)
               for p in sorted(destination.rglob('*')) if p.is_file()}
     # Ignore RDF serialization and retrieval timestamps when deciding whether
     # an unchanged catalog needs a new snapshot. Jobs include source freshness.
     effective = {p: catalog.normalized_artifact_fingerprint(destination, p)
                  if kind != 'jobs' else digest for p, digest in hashes.items()}
-    manifest = {'schemaVersion': 1, 'dataset': kind, 'code': code,
+    manifest = {'schemaVersion': 2, 'dataset': kind, 'code': code,
                 'createdAt': catalog.utc_now(), 'sourceRetrievedAt': (max(tags.read(root/'data/jobs/run.json').get('sourceRefreshes', {}).values(), default=catalog.utc_now()) if kind == 'jobs' else tags.read(root/f'data/{STEMS[kind]}.json')['generatedAt']), 'files': hashes,
                 'effectiveDigest': tags.digest(effective)}
     payload = tags.read(root/f'data/{STEMS[kind]}.json')
@@ -130,7 +123,7 @@ def bundle(root, kind, destination, code):
 
 def verify(root, kind):
     manifest = tags.read(root/'snapshot.json')
-    if manifest.get('schemaVersion') != 1 or manifest.get('dataset') != kind:
+    if manifest.get('schemaVersion') not in (1, 2) or manifest.get('dataset') != kind:
         raise ValueError('Incompatible dataset snapshot')
     expected = dict(manifest); snapshot_id = expected.pop('snapshotId')
     if snapshot_id != tags.digest(expected):
@@ -138,10 +131,10 @@ def verify(root, kind):
     actual = {p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()}
     if actual != set(manifest['files']) | {'snapshot.json'}:
         raise ValueError('Partial snapshot or unlisted files')
-    allowed = set(files_for(root, kind)) | {'vocabulary.json'}
+    allowed = set(files_for(root, kind, include_private=manifest['schemaVersion']==1)) | {'vocabulary.json'}
     if kind != 'jobs':
         allowed |= {'registry.json', 'classifications.ttl'}
-        if 'source-audit.json' in manifest['files']: allowed.add('source-audit.json')
+        if manifest['schemaVersion']==1 and 'source-audit.json' in manifest['files']: allowed.add('source-audit.json')
     if set(manifest['files']) != allowed:
         raise ValueError('Dataset snapshot crosses its ownership boundary')
     for relative, checksum in manifest['files'].items():

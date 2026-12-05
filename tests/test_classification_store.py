@@ -104,7 +104,7 @@ class MigrationTests(unittest.TestCase):
    with self.assertRaisesRegex(ValueError,'outside'):review.migrate(root,root/'archive')
 
 class SnapshotContextTests(unittest.TestCase):
- def test_new_snapshots_carry_contexts_and_old_snapshots_cannot_erase_them(self):
+ def test_new_snapshots_exclude_contexts_and_hydration_preserves_local_contexts(self):
   from test_dataset_snapshots import fixture
   with tempfile.TemporaryDirectory() as d:
    base=Path(d);root=base/'root';fixture(root)
@@ -113,10 +113,8 @@ class SnapshotContextTests(unittest.TestCase):
    store.write(p,{'kind':'jobs','fields':{},'vocabularyContextHash':sha})
    destination=base/'bundle';snapshots.bundle(root,'jobs',destination,'code')
    snapshots.verify(destination,'jobs')
-   self.assertTrue(store.context_path(destination,'jobs',sha).exists())
-   # A v1 snapshot has inline context and no context directory.
-   import shutil
-   shutil.rmtree(destination/store.CONTEXTS)
+   self.assertFalse(store.context_path(destination,'jobs',sha).exists())
+   # An old snapshot's private context must not replace local working records.
    store.write(destination/p.relative_to(root),{'kind':'jobs','fields':{},'vocabularyContext':ctx})
    snapshots.copy_dataset(destination,root,'jobs')
    self.assertEqual(store.evidence(root,p)['vocabularyContext'],ctx)

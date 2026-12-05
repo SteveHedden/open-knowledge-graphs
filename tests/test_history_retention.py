@@ -46,6 +46,6 @@ class HistoryRetentionTests(unittest.TestCase):
             g.add((URIRef('https://example.org/old'),RDF.type,tags.OKG.TagAssessment))
             tags.write_rdf(path,g)
             snapshots.copy_dataset(source,root,'jobs')
-            self.assertEqual(set(review.correction_bindings(root,'jobs')),{'source','destination'})
+            self.assertEqual(set(review.correction_bindings(root,'jobs')),{'destination'})
             self.assertFalse(list(Graph().parse(root/'data/classification-history/jobs.ttl').subjects(RDF.type,tags.OKG.TagAssessment)))
             self.assertTrue(list(Graph().parse(path).subjects(RDF.type,tags.OKG.TagAssessment)))

@@ -240,7 +240,9 @@ def prepare_record(root, r, terms, prior, results, overrides, bindings=None):
             bindings[ident]={'owner':r['subject'],'target':target,'fields':baseline,
                              'semantics':semantics(old_term) if old_term else ''}
         baseline=bindings[ident]
-        relevant=bool(baseline['fields']) and (baseline['fields']==r['fields'] if field=='review' else baseline['fields'].get(field)==r['fields'].get(field))
+        hashes=baseline.get('fieldHashes', {k:tags.digest(v) for k,v in baseline.get('fields',{}).items()})
+        current={k:tags.digest(v) for k,v in r['fields'].items()}
+        relevant=bool(hashes) and (hashes==current if field=='review' else field in hashes and hashes[field]==current.get(field))
         compatible=target in terms and baseline['semantics']==semantics(terms[target])
         if relevant and compatible:r['overrides'][key]=decision
         else:r['assessment_status']='pending';r['review_reason']='changed'
@@ -284,7 +286,6 @@ def annotate(g,r,terms):
     g.set((ass,O.vocabularyContext,Literal(json.dumps(r.get('vocabulary_context',{}),sort_keys=True))))
     g.set((ass,O.reviewReason,Literal(r.get('review_reason','missing'))))
     if r.get('applied_review'):g.set((ass,O.appliedReview,URIRef(r['applied_review'])))
-    if r.get('reviewer'):g.set((ass,O.reviewedBy,Literal(r['reviewer'])))
     for finding in r.get('findings',[]):g.add((ass,O.unresolvedFinding,Literal(finding)))
     if r.get('software_type'):
         g.set((ass,O.reviewedSoftwareType,URIRef(r['software_type'])))
@@ -325,8 +326,9 @@ def archive(root,kind,graphs=None):
 
 def correction_bindings(root,kind):
     p=Path(root)/f'data/classification-history/{kind}.ttl';out={}
-    if not p.exists():return out
-    g=Graph().parse(p)
+    public=Path(root)/f'curation/correction-state/{kind}.json'
+    if public.exists():out.update(json.loads(public.read_text()))
+    g=Graph().parse(p) if p.exists() else Graph()
     for s in g.subjects(RDF.type,O.CorrectionEvidence):
         out[str(g.value(s,O.decisionHash))]={'owner':str(g.value(s,O.tagSubject)),
             'target':str(g.value(s,O.tagTarget)),'fields':json.loads(str(g.value(s,O.evidenceSnapshot))),
@@ -336,13 +338,18 @@ def correction_bindings(root,kind):
 
 def save_bindings(root,kind,bindings):
     p=Path(root)/f'data/classification-history/{kind}.ttl';g=Graph().parse(p) if p.exists() else Graph()
+    public={}
     for key,row in bindings.items():
+        public[key]={k:row[k] for k in ('owner','target','semantics')}
+        public[key]['fieldHashes']=row.get('fieldHashes', {k:tags.digest(v) for k,v in row.get('fields',{}).items()})
+        if 'fields' not in row:continue
         s=URIRef(tags.BASE+'classification-correction-evidence/'+key)
         for pred,val in [(RDF.type,O.CorrectionEvidence),(O.decisionHash,Literal(key)),
                          (O.tagSubject,URIRef(row['owner'])),(O.tagTarget,URIRef(row['target'])),
                          (O.evidenceSnapshot,Literal(json.dumps(row['fields'],sort_keys=True))),
                          (O.termSemanticsHash,Literal(row['semantics']))]:g.add((s,pred,val))
     tags.write_rdf(p,g)
+    if public:atom_json(Path(root)/f'curation/correction-state/{kind}.json',public)
 
 
 def build_backlog(root):

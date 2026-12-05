@@ -6,8 +6,8 @@ is an open-source knowledge graph system for exploring relationships between
 biomedical entities, developed by RENCI and UNC-Chapel Hill.
 
 Usage:
-  WIKI_USER="Lemoncheddar@okg-updater" WIKI_PASS="botpassword" python3 scripts/create_robokop_item.py
-  WIKI_USER="Lemoncheddar@okg-updater" WIKI_PASS="botpassword" python3 scripts/create_robokop_item.py --dry-run
+  WIKI_USER="YOUR_USERNAME@YOUR_BOT" WIKI_PASS="botpassword" python3 scripts/create_robokop_item.py
+  WIKI_USER="YOUR_USERNAME@YOUR_BOT" WIKI_PASS="botpassword" python3 scripts/create_robokop_item.py --dry-run
 """
 
 from __future__ import annotations

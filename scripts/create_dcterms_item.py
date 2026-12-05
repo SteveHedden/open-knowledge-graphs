@@ -6,8 +6,8 @@ Initiative. Includes all DCMES elements plus additional properties, classes,
 datatypes, and vocabulary encoding schemes for RDF and Linked Data.
 
 Usage:
-  WIKI_USER="Lemoncheddar@okg-updater" WIKI_PASS="botpassword" python3 scripts/create_dcterms_item.py
-  WIKI_USER="Lemoncheddar@okg-updater" WIKI_PASS="botpassword" python3 scripts/create_dcterms_item.py --dry-run
+  WIKI_USER="YOUR_USERNAME@YOUR_BOT" WIKI_PASS="botpassword" python3 scripts/create_dcterms_item.py
+  WIKI_USER="YOUR_USERNAME@YOUR_BOT" WIKI_PASS="botpassword" python3 scripts/create_dcterms_item.py --dry-run
 """
 
 from __future__ import annotations

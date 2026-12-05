@@ -19,6 +19,7 @@ from typing import Any, Callable, Iterable, Sequence
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 import requests
+from publication_privacy import is_private_path
 from jsonschema import Draft202012Validator
 from jsonschema.exceptions import SchemaError
 from rdflib import Graph
@@ -155,7 +156,7 @@ def canonical_artifact_digest(entries: Iterable[tuple[str, str]]) -> str:
 
 
 def _ignored(relative_path: str) -> bool:
-    return any(part in IGNORED_PARTS for part in PurePosixPath(relative_path).parts)
+    return is_private_path(relative_path) or any(part in IGNORED_PARTS for part in PurePosixPath(relative_path).parts)
 
 
 def _generated_detail_page(relative_path: str) -> bool:

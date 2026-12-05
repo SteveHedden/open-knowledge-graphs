@@ -3,19 +3,19 @@
 
 Usage examples:
   # Add/update description only
-  WIKI_USER="Lemoncheddar" WIKI_PASS="[botpass]" python3 scripts/update_wikidata.py \
+  WIKI_USER="YOUR_USERNAME" WIKI_PASS="[botpass]" python3 scripts/update_wikidata.py \
     -q Q130626355 -d "EU infrastructure for European railway network data"
   
   # Add P856 (official website)
-  WIKI_USER="Lemoncheddar" WIKI_PASS="[botpass]" python3 scripts/update_wikidata.py \
+  WIKI_USER="YOUR_USERNAME" WIKI_PASS="[botpass]" python3 scripts/update_wikidata.py \
     -q Q130626355 -p P856 -v "https://www.era.europa.eu/domains/registers/era-knowlege-graph_en"
   
   # Both
-  WIKI_USER="Lemoncheddar" WIKI_PASS="[botpass]" python3 scripts/update_wikidata.py \
+  WIKI_USER="YOUR_USERNAME" WIKI_PASS="[botpass]" python3 scripts/update_wikidata.py \
     -q Q130626355 -d "Description here" -p P856 -v "https://example.com"
   
   # Dry run
-  WIKI_USER="Lemoncheddar" WIKI_PASS="[botpass]" python3 scripts/update_wikidata.py \
+  WIKI_USER="YOUR_USERNAME" WIKI_PASS="[botpass]" python3 scripts/update_wikidata.py \
     -q Q130626355 -d "Description" --dry-run
 """
 
