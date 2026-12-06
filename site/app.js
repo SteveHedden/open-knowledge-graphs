@@ -1911,41 +1911,22 @@
       }).slice(0, 5);
   }
 
-  // Reviewed activity-score selection, 2026-12-03. This is a dated snapshot,
-  // not a live or catalog-wide ranking.
-  const FEATURED_RESOURCE_QIDS = [
-    "Q142336047", // Open Bot Ontology
-    "Q25917172",  // QUDT
-    "Q138494805", // Knowledge Graph Change Language
-    "Q55118609",  // Semanticscience Integrated Ontology
-    "Q44955561",  // Bibliographic Reference Ontology
-  ];
-
-  const FEATURED_SOFTWARE_QIDS = [
-    "Q142219047", // Auryn
-    "Q124653386", // Fluree
-    "Q141108893", // OntoBricks
-    "Q142337162", // Omnigraph
-    "Q140639987", // Cognee
-  ];
-
-  // One of each badge per column, on distinct cards, from the reviewed snapshot.
+  // Editorial selections are independent of catalog refreshes.
+  let featured = { resources: [], software: [] };
   const FEATURED_BADGES = {
-    Q25917172: ["popular", "↗", "Popular"],
-    Q55118609: ["metadata", "✎", "Metadata updated"],
-    Q142336047: ["release", "✦", "New release"],
-    Q141108893: ["popular", "↗", "Popular"],
-    Q142219047: ["metadata", "✎", "Metadata updated"],
-    Q124653386: ["release", "✦", "New release"],
+    popular: ["popular", "↗", "Popular"],
+    metadata: ["metadata", "✎", "Metadata updated"],
+    release: ["release", "✦", "New release"],
   };
 
   function renderFeaturedEntries(list, tab) {
     const software = tab === "software";
-    const qids = software ? FEATURED_SOFTWARE_QIDS : FEATURED_RESOURCE_QIDS;
+    const selections = software ? featured.software : featured.resources;
     const records = new Map(store[tab].map((item) =>
       [(item.wikidataId || "").split("/").pop(), item]));
     list.textContent = "";
-    for (const qid of qids) {
+    for (const selection of selections) {
+      const qid = selection.qid;
       const item = records.get(qid);
       if (!item) continue;
       const li = document.createElement("li");
@@ -1982,7 +1963,7 @@
         description.textContent = item.description;
         link.appendChild(description);
       }
-      const badge = FEATURED_BADGES[qid];
+      const badge = FEATURED_BADGES[selection.badge];
       if (badge) {
         const signals = document.createElement("div");
         signals.className = "activity-signals";
@@ -2103,7 +2084,7 @@
   async function init() {
     setLoadingState();
 
-    const [ontologyResult, softwareResult, vocabularyResult, qidResult, manifestResult, jobsResult, eventsResult] =
+    const [ontologyResult, softwareResult, vocabularyResult, qidResult, manifestResult, jobsResult, eventsResult, featuredResult] =
       await Promise.allSettled([
         fetchJsonWithFallback(DATA_PATHS.ontologies),
         fetchJsonWithFallback(DATA_PATHS.software),
@@ -2115,7 +2096,16 @@
         // survive a successful jobs publication.
         fetchJsonWithFallback(DATA_PATHS.jobs, { cache: "no-cache" }),
         fetchJsonWithFallback(DATA_PATHS.events),
+        fetchJsonWithFallback(["./featured.json"], { cache: "no-cache" }),
       ]);
+
+    if (featuredResult.status === "fulfilled") {
+      const config = featuredResult.value.payload;
+      for (const kind of ["resources", "software"]) {
+        featured[kind] = Array.isArray(config?.[kind])
+          ? config[kind].filter(entry => /^Q[1-9][0-9]*$/.test(entry?.qid)).slice(0, 5) : [];
+      }
+    }
 
     if (vocabularyResult.status === "fulfilled") {
       configureControlledVocabularies(vocabularyResult.value.payload);

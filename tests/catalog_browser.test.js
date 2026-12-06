@@ -445,6 +445,7 @@ function defaultPayloads(ontologies, software) {
 }
 
 async function createApp({ payloads, failures = [], width = 1200, search = "" }) {
+  payloads = { featured: JSON.parse(fs.readFileSync(path.join(ROOT, "site/featured.json"), "utf8")), ...payloads };
   const { document } = buildDocument();
   const media = makeMedia(width);
   const listeners = new Map();
@@ -1341,4 +1342,16 @@ test("catalog browsing hides highlights while home and back restore them", async
   home.document.getElementById("tab-ontologies").click();
   assert.equal(home.document.getElementById("recent-activity").hidden, true);
   assert.match(SITE_SOURCE, /class="site-home-link" href="\.\/"/);
+});
+
+
+test("featured configuration changes order without changing application code", async () => {
+  const payloads = defaultPayloads([], []);
+  payloads.software = JSON.parse(fs.readFileSync(path.join(ROOT, "data/software.json"), "utf8"));
+  payloads.featured = JSON.parse(fs.readFileSync(path.join(ROOT, "site/featured.json"), "utf8"));
+  payloads.featured.software.reverse();
+  const app = await createApp({payloads});
+  assert.equal(app.document.getElementById("new-software").querySelectorAll(".activity-title")[0].textContent, "Cognee");
+  const request = app.fetchRequests.find(r => r.path === "./featured.json");
+  assert.equal(request.options.cache, "no-cache");
 });

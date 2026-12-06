@@ -1,0 +1,130 @@
+"""Homepage releases must not consume unpublished catalog/backend changes."""
+import json
+from pathlib import Path
+import shutil
+import sys
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+import homepage_release as release
+import catalog_snapshot as catalog
+from test_catalog_snapshot import ROOT, make_catalog, finalize, write
+
+
+class SelectionTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.config = {'reviewedOn': '2026-12-05', 'resources': [{'qid': f'Q{i}'} for i in range(1, 6)],
+                       'software': [{'qid': f'Q{i}'} for i in range(6, 11)]}
+        for kind, filename in [('resources', 'ontologies'), ('software', 'software')]:
+            write(self.root / f'data/{filename}.json', json.dumps({'items': [
+                {'wikidataId': 'http://www.wikidata.org/entity/' + e['qid']} for e in self.config[kind]]}))
+
+    def validate(self):
+        write(self.root / 'site/featured.json', json.dumps(self.config))
+        return release.validate_selection(self.root, self.root)
+
+    def test_known_ids_and_badges_are_accepted_in_editorial_order(self):
+        self.config['software'].reverse()
+        self.config['software'][0]['badge'] = 'metadata'
+        self.assertEqual(self.validate(), self.config)
+
+    def test_unknown_duplicate_wrong_catalog_or_badge_rejected(self):
+        for entry in [{'qid': 'Q999'}, {'qid': 'Q2'}, {'qid': 'Q6'}, {'qid': 'Q1', 'badge': 'sponsored'}]:
+            with self.subTest(entry=entry):
+                self.config['resources'][0] = entry
+                with self.assertRaises(ValueError):
+                    self.validate()
+
+
+class IsolationTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.baseline, self.source, self.dest = (self.root / p for p in ('baseline', 'source', 'candidate'))
+        make_catalog(self.baseline)
+        for name in catalog.STAGING_SUPPORT_FILES:
+            target = self.baseline / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / name, target)
+        finalize(self.baseline)
+        subprocess.run(['git', 'init', '-q', str(self.baseline)], check=True)
+        subprocess.run(['git', 'add', '.'], cwd=self.baseline, check=True)
+        write(self.source / 'site/index.html', '<link href="./style.css"><script src="./app.js"></script>')
+        write(self.source / 'site/style.css', 'body {color: black}')
+        write(self.source / 'site/app.js', '// homepage')
+        write(self.source / 'site/featured.json', '{}')
+        # Use the same real manifest verifier for this synthetic baseline,
+        # which intentionally has no executable scripts checkout.
+        self.verify = patch.object(release, 'verify_baseline', catalog.verify_all_manifests)
+        self.verify.start()
+        self.addCleanup(self.verify.stop)
+        self.selection = patch.object(release, 'validate_selection')
+        self.selection.start()
+        self.addCleanup(self.selection.stop)
+
+    def test_unpublished_backend_data_and_detail_pages_never_enter_release(self):
+        write(self.source / 'scripts/detail_metadata.py', 'raise Exception("unreleased")')
+        write(self.source / 'data/software.json', 'unpublished broken data')
+        write(self.source / 'site/software/example/index.html', 'unpublished detail page')
+        before = release.protected(self.baseline)
+        result = release.stage(self.source, self.baseline, self.dest)
+        self.assertEqual(release.protected(self.dest), before)
+        self.assertNotEqual(result['generationId'], catalog.read_manifest(self.baseline)['generationId'])
+        self.assertIn('?v=', (self.dest / 'site/index.html').read_text())
+        self.assertEqual((self.dest / 'site/app.js').read_text(), '// homepage')
+
+    def test_corrupt_live_baseline_is_rejected_before_staging(self):
+        write(self.baseline / 'data/software.json', '{}')
+        with self.assertRaises(catalog.SnapshotError):
+            release.stage(self.source, self.baseline, self.dest)
+        self.assertFalse(self.dest.exists())
+
+    def test_symlink_overlay_is_rejected(self):
+        (self.source / 'site/app.js').unlink()
+        (self.source / 'site/app.js').symlink_to(self.baseline / 'site/app.js')
+        with self.assertRaisesRegex(ValueError, 'symlink'):
+            release.stage(self.source, self.baseline, self.dest)
+
+    def test_private_archived_material_is_not_republished(self):
+        write(self.baseline / 'data/classification-evidence/private.json', '{"private": true}')
+        release.stage(self.source, self.baseline, self.dest)
+        self.assertFalse((self.dest / 'data/classification-evidence').exists())
+
+
+if __name__ == '__main__':
+    unittest.main()
+
+
+ACTION = ROOT / ".github/actions/deploy-pages-with-retry"
+
+class RetryTests(unittest.TestCase):
+    def test_only_terminal_service_failure_is_retryable(self):
+        script = r'''
+const assert = require('node:assert/strict');
+const retry = require(process.argv[1]);
+(async () => {
+ const context = {repo:{owner:'owner',repo:'repo'},sha:'trigger-sha'};
+ const core = {info(){},warning(){}};
+ for (const status of ['deployment_failed','deployment_content_failed','succeed','queued','in_progress','',undefined]) {
+  const github = {request:async (route,args) => {
+   assert.equal(route,'GET /repos/{owner}/{repo}/pages/deployments/{pages_deployment_id}');
+   assert.deepEqual(args,{owner:'owner',repo:'repo',pages_deployment_id:'trigger-sha'});
+   return {data:{status}};
+  }};
+  assert.equal(await retry({github,context,core}),status==='deployment_failed');
+ }
+ for (const status of [403,404,429,500]) {
+  const github={request:async()=>{throw {status};}};
+  assert.equal(await retry({github,context,core}),false);
+ }
+})().catch(e=>{console.error(e);process.exit(1)});
+'''
+        subprocess.run(['node','-e',script,str(ACTION/'retry-status.cjs')],check=True)
+
