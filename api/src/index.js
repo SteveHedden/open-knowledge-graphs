@@ -1,5 +1,6 @@
 import "../../site/shared-tags.js";
 import { formatVectorResult, matchesTextQuery } from "./semantic.js";
+import {hasSearchIndexes, loadSearchIndexes, queryMatcher, hydrateMatches, resetSearchIndexCache} from './compact-search.js';
 
 const CACHE_TTL = 60 * 60;
 const EMBED_MODEL = "@cf/baai/bge-base-en-v1.5";
@@ -15,6 +16,7 @@ let catalogCache = { generationId: null, manifestFingerprint: null, datasets: ne
 export class CatalogUnavailableError extends Error {}
 
 export function resetCatalogCache() {
+  resetSearchIndexCache();
   catalogCache = { generationId: null, manifestFingerprint: null, datasets: new Map() };
 }
 
@@ -42,8 +44,9 @@ export default {
 
 export async function handleRoot(env) {
   const manifest = await getLiveManifest(env);
-  const snapshot = await loadFallbackCatalog(env, ["ontologies", "software"], manifest);
-  const vectorState = await getVectorState(env, snapshot.generationId);
+  const counts = manifest.counts?.records;
+  if (!Number.isSafeInteger(counts?.resources) || !Number.isSafeInteger(counts?.software) || counts.resources < 0 || counts.software < 0) throw new CatalogUnavailableError('Invalid catalog counts');
+  const vectorState = await getVectorState(env, manifest.generationId);
   const mode = searchModeFor(env, vectorState);
   const sharedVocabulary = (manifest.artifacts || []).some(a => a.path === "data/tag-vocabularies.json") ? await verifiedJson(env, manifest, "data/tag-vocabularies.json") : null;
 
@@ -53,7 +56,7 @@ export async function handleRoot(env) {
       "Semantic search over ontologies, vocabularies, taxonomies, data standards, schemas, and semantic software tools cataloged from Wikidata.",
     status: mode.searchMode === "semantic" ? "ok" : "degraded",
     searchMode: mode.searchMode,
-    catalogGenerationId: snapshot.generationId,
+    catalogGenerationId: manifest.generationId,
     vectorGenerationId: vectorState.vectorGenerationId,
     fallbackReason: mode.fallbackReason,
     endpoints: {
@@ -77,8 +80,8 @@ export async function handleRoot(env) {
       "General / Cross-domain",
     ],
     source: "https://openknowledgegraphs.com",
-    total_ontologies: snapshot.datasets.ontologies.length,
-    total_software: snapshot.datasets.software.length,
+    total_ontologies: counts.resources,
+    total_software: counts.software,
   });
 }
 
@@ -180,9 +183,19 @@ async function semanticSearch(env, params, generationId, embedding) {
   if (matches.some(match => match.metadata?.sharedTagsVersion)) {
     const manifest = await getLiveManifest(env);
     if (manifest.generationId !== generationId) throw new CatalogUnavailableError("Catalog changed during semantic result hydration");
-    const snapshot = await loadFallbackCatalog(env, selectedDatasets(path, type), manifest);
-    const records = new Map(Object.values(snapshot.datasets).flat().map(item => [item.canonicalUrl, item]));
-    items = items.map(item => ({...item, ...(records.get(item.canonicalUrl) || {})}));
+    const datasets=selectedDatasets(path,type);
+    if (hasSearchIndexes(manifest,datasets)) {
+      const indexes=await loadSearchIndexes(env,manifest,datasets,verifiedJson);
+      const wanted=new Set(items.map(item=>item.canonicalUrl)), selected=[];
+      for (const index of indexes) for (const row of index.items) if (wanted.has(row.canonicalUrl)) selected.push({index,row});
+      const records=new Map((await hydrateMatches(env,manifest,selected,verifiedJson)).map(item=>[item.canonicalUrl,item]));
+      items=items.map(item=>({...item,...(records.get(item.canonicalUrl)||{})}));
+      if ((await getLiveManifest(env)).generationId!==generationId) throw new CatalogUnavailableError('Catalog changed during semantic result hydration');
+    } else {
+      const snapshot = await loadFallbackCatalog(env, datasets, manifest);
+      const records = new Map(Object.values(snapshot.datasets).flat().map(item => [item.canonicalUrl, item]));
+      items = items.map(item => ({...item, ...(records.get(item.canonicalUrl) || {})}));
+    }
   }
   await logQuery(env, { q, category, type, path, total: items.length });
 
@@ -201,6 +214,7 @@ async function semanticSearch(env, params, generationId, embedding) {
 async function fallbackSearch(env, params, manifest, vectorGenerationId, fallbackReason, cause) {
   try {
     const datasets = selectedDatasets(params.path, params.type);
+    if (hasSearchIndexes(manifest,datasets)) return await compactSearch(env,params,manifest,vectorGenerationId,fallbackReason);
     const snapshot = await loadFallbackCatalog(env, datasets, manifest);
     return textSearch(env, params, snapshot, vectorGenerationId, fallbackReason);
   } catch (error) {
@@ -539,10 +553,29 @@ async function tagContext(env, manifest, params) {
 
 async function searchSharedTags(url, env, params, manifest) {
   const context = await tagContext(env, manifest, url.searchParams);
+  if (hasSearchIndexes(manifest,selectedDatasets(params.path,params.type))) return compactSearch(env,params,manifest,null,'shared-tag-filter',context);
   const snapshot = await loadFallbackCatalog(env, selectedDatasets(params.path, params.type), manifest);
   if (snapshot.generationId !== manifest.generationId) throw new CatalogUnavailableError("Catalog changed during shared-tag search");
   const results = Object.values(snapshot.datasets).flat().filter(item => globalThis.OKGTags.matches(item, context.selected, context.index) && (!params.q || matchesTextQuery(item, params.q)));
   return json({query:params.q,category:params.category||null,filters:context.selected,total:results.length,results:results.slice(0,params.limit),searchMode:"text-fallback",fallbackReason:"shared-tag-filter",catalogGenerationId:snapshot.generationId,vectorGenerationId:null});
+}
+
+async function compactSearch(env,params,manifest,vectorGenerationId,fallbackReason,context=null) {
+  const indexes=await loadSearchIndexes(env,manifest,selectedDatasets(params.path,params.type),verifiedJson,Boolean(context || params.category));
+  const matches=[], matchQuery=queryMatcher(params.q);
+  let total=0;
+  for (const index of indexes) for (let position=0;position<index.items.length;position++) {
+    const row=index.items[position], filter=index.filters?.[position];
+    if (context ? !globalThis.OKGTags.matches({...row,...filter},context.selected,context.index) : params.category && !filter.categories.some(c=>c.toLowerCase()===params.category.toLowerCase())) continue;
+    if (!matchQuery(row)) continue;
+    total++;
+    if (matches.length<params.limit) matches.push({index,row});
+  }
+  const results=await hydrateMatches(env,manifest,matches,verifiedJson);
+  const current=await getLiveManifest(env);
+  if (current.generationId!==manifest.generationId || manifestFingerprint(current)!==manifestFingerprint(manifest)) throw new CatalogUnavailableError('Catalog changed during search');
+  await logQuery(env,{...params,total});
+  return json({query:params.q,category:params.category||null,...(context?{filters:context.selected}:{}),total,results,searchMode:'text-fallback',fallbackReason,catalogGenerationId:manifest.generationId,vectorGenerationId});
 }
 
 export async function handleTags(url, env) {

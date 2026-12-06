@@ -214,6 +214,7 @@ def deployed_files(root: Path, include_manifest: bool = True) -> list[str]:
             or relative == MANIFEST_PATH
             or relative == "data/organizations.json"
             or relative == "organizations.ttl"
+            or relative.startswith("data/api-search/")
             or _generated_detail_page(relative)
         ]
     return unique
@@ -379,6 +380,9 @@ def write_manifest(
     completed_at: str | None = None,
 ) -> dict[str, Any]:
     destination = root / MANIFEST_PATH
+    # Derived search data is built before checksums/generation identity, using
+    # exactly the canonical data in this candidate (including homepage overlays).
+    subprocess.run(["node", str(Path(__file__).with_name("build-api-search.mjs")), str(root)], check=True)
     if destination.exists():
         destination.unlink()
     manifest = make_manifest(

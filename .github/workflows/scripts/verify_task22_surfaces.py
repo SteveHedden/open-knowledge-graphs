@@ -11,6 +11,7 @@ import sys
 import time
 import urllib.parse
 import urllib.request
+import urllib.error
 from typing import Any
 
 
@@ -34,8 +35,12 @@ def fetch_json(url: str, *, timeout: float = 30.0) -> dict[str, Any]:
             "User-Agent": "okg-task22-verifier/1.0",
         },
     )
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        payload = json.load(response)
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            payload = json.load(response)
+    except urllib.error.HTTPError as error:
+        detail = error.read(2000).decode('utf-8', errors='replace')
+        raise RuntimeError(f'{url}: HTTP {error.code}: {detail}') from error
     if not isinstance(payload, dict):
         raise AssertionError(f"Expected an object from {url}")
     return payload
