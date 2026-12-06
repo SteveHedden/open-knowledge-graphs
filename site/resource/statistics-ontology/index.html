@@ -32,13 +32,17 @@
   "description": "ontology for statistical concepts, methods and data analysis",
   "url": "http://stato-ontology.org",
   "sameAs": "https://www.wikidata.org/wiki/Q55118626",
-  "alternateName": "STATO",
+  "alternateName": [
+    "STATO",
+    "The Statistical Methods Ontology",
+    "stato"
+  ],
   "isPartOf": {
     "@type": "DataCatalog",
     "name": "Open Knowledge Graphs",
     "url": "https://openknowledgegraphs.com"
   },
-  "version": "1.5",
+  "version": "2026-04-20",
   "mentions": [
     {
       "@type": "DefinedTermSet",
@@ -47,13 +51,13 @@
     },
     {
       "@type": "DefinedTermSet",
-      "@id": "https://openknowledgegraphs.com/resource/the-statistical-methods-ontology/",
-      "name": "The Statistical Methods Ontology"
+      "@id": "https://openknowledgegraphs.com/resource/chemical-analysis-ontology/",
+      "name": "Chemical Analysis Ontology"
     },
     {
       "@type": "DefinedTermSet",
-      "@id": "https://openknowledgegraphs.com/resource/chemical-analysis-ontology/",
-      "name": "Chemical Analysis Ontology"
+      "@id": "https://openknowledgegraphs.com/resource/mass-spectrometry-ontology/",
+      "name": "Mass spectrometry ontology"
     },
     {
       "@type": "DefinedTermSet",
@@ -87,27 +91,27 @@
       "https://openknowledgegraphs.com/ontology#evidenceSources": "[{\"kind\":\"wikidata\",\"predicate\":\"http://www.wikidata.org/prop/direct/P2283\",\"source\":\"https://www.wikidata.org/wiki/Q55118626\",\"target\":\"http://www.wikidata.org/entity/Q4866972\"}]"
     },
     {
-      "@id": "https://openknowledgegraphs.com/resource/statistics-ontology/#recommendation-0b34cc46c1cdc5182008",
-      "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
-      "https://openknowledgegraphs.com/ontology#recommendationTarget": {
-        "@id": "https://openknowledgegraphs.com/resource/the-statistical-methods-ontology/"
-      },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 2,
-      "https://openknowledgegraphs.com/ontology#targetTitle": "The Statistical Methods Ontology",
-      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://github.com/ISA-tools/stato\",\"predicate\":\"https://openknowledgegraphs.com/ontology#sourceRepo\",\"subject\":\"https://openknowledgegraphs.com/resource/statistics-ontology/\"},{\"object\":\"https://github.com/ISA-tools/stato\",\"predicate\":\"https://openknowledgegraphs.com/ontology#sourceRepo\",\"subject\":\"https://openknowledgegraphs.com/resource/the-statistical-methods-ontology/\"}]",
-      "https://openknowledgegraphs.com/ontology#reasonCode": "same_repository",
-      "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
-      "https://openknowledgegraphs.com/ontology#reasonText": "Same repository"
-    },
-    {
       "@id": "https://openknowledgegraphs.com/resource/statistics-ontology/#recommendation-5bbe26f794cb9bda2a4a",
       "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
         "@id": "https://openknowledgegraphs.com/resource/chemical-analysis-ontology/"
       },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 3,
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 2,
       "https://openknowledgegraphs.com/ontology#targetTitle": "Chemical Analysis Ontology",
       "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#PhysicalSciencesMathematics\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/statistics-ontology/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#PhysicalSciencesMathematics\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/chemical-analysis-ontology/\"}]",
+      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
+      "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
+      "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Physical Sciences & Mathematics"
+    },
+    {
+      "@id": "https://openknowledgegraphs.com/resource/statistics-ontology/#recommendation-a5048a3925ea2617eaff",
+      "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
+      "https://openknowledgegraphs.com/ontology#recommendationTarget": {
+        "@id": "https://openknowledgegraphs.com/resource/mass-spectrometry-ontology/"
+      },
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 3,
+      "https://openknowledgegraphs.com/ontology#targetTitle": "Mass spectrometry ontology",
+      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#PhysicalSciencesMathematics\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/statistics-ontology/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#PhysicalSciencesMathematics\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/mass-spectrometry-ontology/\"}]",
       "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
       "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
       "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Physical Sciences & Mathematics"
@@ -139,15 +143,27 @@
       "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Physical Sciences & Mathematics"
     }
   ],
+  "license": {
+    "@type": "CreativeWork",
+    "name": "Creative Commons Attribution 3.0 Unported",
+    "sameAs": "http://www.wikidata.org/entity/Q14947546"
+  },
   "releasedEvent": {
     "@type": "PublicationEvent",
-    "startDate": "2024-07-10",
-    "name": "Release 1.5"
+    "startDate": "2026-04-20",
+    "name": "Release 2026-04-20"
   },
   "subjectOf": [
     {
       "@type": "WebSite",
       "url": "http://stato-ontology.org",
+      "about": {
+        "@id": "https://openknowledgegraphs.com/resource/statistics-ontology/"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "url": "http://stato-ontology.org/",
       "about": {
         "@id": "https://openknowledgegraphs.com/resource/statistics-ontology/"
       }
@@ -178,6 +194,16 @@
         "@type": "WebPage",
         "url": "http://www.wikidata.org/entity/statement/Q55118626-969237FA-C4B6-4369-BA77-C93375C3AF94",
         "description": "official website: http://stato-ontology.org"
+      },
+      {
+        "@type": "WebPage",
+        "url": "http://www.wikidata.org/entity/statement/Q55118626-DD4C4B2C-8DEB-41A7-AE03-E6CD57667039",
+        "description": "copyright license: Creative Commons Attribution 3.0 Unported"
+      },
+      {
+        "@type": "WebPage",
+        "url": "http://www.wikidata.org/entity/statement/Q55118626-F463C9BE-29F5-4D45-881D-49B1CA94E4BF",
+        "description": "official website: http://stato-ontology.org/"
       }
     ]
   }
@@ -384,7 +410,7 @@
     <main class="detail-page" data-catalog-tab="ontologies" data-resource-title="Statistics Ontology">
       <a href="https://openknowledgegraphs.com/" class="detail-back">&larr; Browse all resources</a>
       <h1 class="detail-title">Statistics Ontology</h1>
-      <p class="detail-field"><strong>Also known as:</strong> STATO</p>
+      <p class="detail-field"><strong>Also known as:</strong> STATO, The Statistical Methods Ontology, stato</p>
       <div class="detail-meta">
         <span class="detail-tag">Ontology</span>
         <a href="https://openknowledgegraphs.com/?category=physical-sciences-mathematics" class="detail-category">Physical Sciences &amp; Mathematics</a>
@@ -398,20 +424,21 @@
         <a href="https://www.wikidata.org/wiki/Q55118626" data-link-type="wikidata" target="_blank" rel="noopener noreferrer">Wikidata &nearr;</a>
         <a href="https://github.com/ISA-tools/stato" data-link-type="source" target="_blank" rel="noopener noreferrer">Source &nearr;</a>
       </div>
-      <dl class="detail-facts"><div><dt>Latest version</dt><dd>1.5</dd></div><div><dt>Released</dt><dd>2024-07-10</dd></div></dl>
+      <dl class="detail-facts"><div><dt>Latest version</dt><dd>2026-04-20</dd></div><div><dt>Released</dt><dd>2026-04-20</dd></div><div><dt>License</dt><dd>Creative Commons Attribution 3.0 Unported</dd></div></dl>
 
 
       <div class="detail-related">
         <h2 class="detail-related-heading">Related resources</h2>
         <div class="detail-related-links">
-          <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/basic-formal-ontology/"><span class="detail-related-reason">Uses</span><span class="detail-related-title">Basic Formal Ontology</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/the-statistical-methods-ontology/"><span class="detail-related-reason">Same repository</span><span class="detail-related-title">The Statistical Methods Ontology</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/chemical-analysis-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Chemical Analysis Ontology</span><span class="detail-related-context">Physical Sciences &amp; Mathematics</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/dynamic-earth-sciences-ontologies-process-and-event-ontologies/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Dynamic Earth Sciences Ontologies: Process and Event Ontologies</span><span class="detail-related-context">Physical Sciences &amp; Mathematics</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/enanomapper-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">eNanoMapper ontology</span><span class="detail-related-context">Physical Sciences &amp; Mathematics</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
+          <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/basic-formal-ontology/"><span class="detail-related-reason">Uses</span><span class="detail-related-title">Basic Formal Ontology</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/chemical-analysis-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Chemical Analysis Ontology</span><span class="detail-related-context">Physical Sciences &amp; Mathematics</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/mass-spectrometry-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Mass spectrometry ontology</span><span class="detail-related-context">Physical Sciences &amp; Mathematics</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/dynamic-earth-sciences-ontologies-process-and-event-ontologies/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Dynamic Earth Sciences Ontologies: Process and Event Ontologies</span><span class="detail-related-context">Physical Sciences &amp; Mathematics</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/enanomapper-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">eNanoMapper ontology</span><span class="detail-related-context">Physical Sciences &amp; Mathematics</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
         </div>
       </div>
 
       <div class="detail-jobs-link">
         <a href="https://openknowledgegraphs.com/?tab=jobs&amp;q=STATO">See job postings mentioning Statistics Ontology &rarr;</a>
       </div>
-      <details class="detail-sources"><summary>Sources and details</summary><dl class="detail-properties"><div class="detail-property"><dt>Official websites</dt><dd><ul><li><a href="http://stato-ontology.org" target="_blank" rel="noopener noreferrer">http://stato-ontology.org</a> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q55118626-969237FA-C4B6-4369-BA77-C93375C3AF94">Wikidata statement</a></li></ul></dd></div>
+      <details class="detail-sources"><summary>Sources and details</summary><dl class="detail-properties"><div class="detail-property"><dt>Licenses</dt><dd><ul><li><a href="http://www.wikidata.org/entity/Q14947546" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 3.0 Unported</a> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q55118626-DD4C4B2C-8DEB-41A7-AE03-E6CD57667039">Wikidata statement</a></li></ul></dd></div>
+<div class="detail-property"><dt>Official websites</dt><dd><ul><li><a href="http://stato-ontology.org" target="_blank" rel="noopener noreferrer">http://stato-ontology.org</a> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q55118626-969237FA-C4B6-4369-BA77-C93375C3AF94">Wikidata statement</a></li><li><a href="http://stato-ontology.org/" target="_blank" rel="noopener noreferrer">http://stato-ontology.org/</a> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q55118626-F463C9BE-29F5-4D45-881D-49B1CA94E4BF">Wikidata statement</a></li></ul></dd></div>
 <div class="detail-property"><dt>Source repositories</dt><dd><ul><li><a href="https://github.com/ISA-tools/stato" target="_blank" rel="noopener noreferrer">https://github.com/ISA-tools/stato</a><ul class="detail-qualifiers"><li>version control system: <a href="http://www.wikidata.org/entity/Q186055" target="_blank" rel="noopener noreferrer">Git</a></li><li>web interface software: <a href="http://www.wikidata.org/entity/Q364" target="_blank" rel="noopener noreferrer">GitHub</a></li></ul> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q55118626-426E8019-0694-459E-8CF0-CB63648ABE9D">Wikidata statement</a></li></ul></dd></div></dl></details>
     </main>
   </body>
