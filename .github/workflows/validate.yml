@@ -118,7 +118,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_ui_release.py' -v
 
       - name: Verify UI candidate against unchanged base datasets
-        if: steps.scope.outputs.ui_only == 'true' || steps.homepage_scope.outputs.homepage_only == 'true'
+        if: steps.scope.outputs.ui_only == 'true' && steps.homepage_scope.outputs.homepage_only != 'true'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
@@ -130,3 +130,9 @@ jobs:
         run: |
           python -m unittest discover -s tests -p test_homepage_release.py -v
           python scripts/homepage_release.py validate --source .
+
+      - name: Rehearse homepage overlay against verified live snapshot
+        if: steps.homepage_scope.outputs.homepage_only == 'true'
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/homepage-baseline" catalog-current
+          python scripts/homepage_release.py stage --baseline "$RUNNER_TEMP/homepage-baseline" --destination "$RUNNER_TEMP/homepage-candidate"
