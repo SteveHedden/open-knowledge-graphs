@@ -445,6 +445,7 @@ function defaultPayloads(ontologies, software) {
 }
 
 async function createApp({ payloads, failures = [], width = 1200, search = "" }) {
+  payloads = { featured: JSON.parse(fs.readFileSync(path.join(ROOT, "site/featured.json"), "utf8")), ...payloads };
   const { document } = buildDocument();
   const media = makeMedia(width);
   const listeners = new Map();
@@ -1133,13 +1134,15 @@ test("current activity feed renders up to five linked entries in each homepage b
     const list = app.document.getElementById(`new-${tab}`);
     const links = list.querySelectorAll("a");
     assert.ok(links.length <= 5);
-    if (tab === "software") {
-      assert.deepEqual(list.querySelectorAll(".activity-title").map(title => title.textContent),
-        ["Auryn", "Fluree", "OntoBricks", "Omnigraph", "Cognee"]);
-    }
     if (tab !== "jobs") {
+      const config = JSON.parse(fs.readFileSync(path.join(ROOT, "site/featured.json"), "utf8"));
+      const entries = config[tab === "software" ? "software" : "resources"];
+      const byQid = new Map(payloads[tab].items.map(item => [item.wikidataId.split("/").pop(), item]));
+      assert.deepEqual(list.querySelectorAll(".activity-title").map(title => title.textContent),
+        entries.map(entry => byQid.get(entry.qid).title));
       for (const kind of ["popular", "metadata", "release"]) {
-        assert.equal(list.querySelectorAll(`.activity-signal-${kind}`).length, 1);
+        assert.equal(list.querySelectorAll(`.activity-signal-${kind}`).length,
+          entries.filter(entry => entry.badge === kind).length);
       }
       for (const link of links) {
         assert.ok(link.querySelectorAll(".activity-signal").length <= 1);
@@ -1149,12 +1152,7 @@ test("current activity feed renders up to five linked entries in each homepage b
     if (tab === "ontologies") {
       assert.equal(links.length, 5);
       assert.equal(list.querySelectorAll("time").length, 0);
-      assert.deepEqual(list.querySelectorAll(".activity-title").map(title => title.textContent), [
-        "Open Bot Ontology", "QUDT - Quantities, Units, Dimensions and Data Types Ontologies",
-        "Knowledge Graph Change Language", "Semanticscience Integrated Ontology",
-        "Bibliographic Reference Ontology",
-      ]);
-    } else {
+    } else if (tab === "jobs") {
       assert.equal(links.length, list.querySelectorAll("time").length);
     }
     for (const link of links) assert.ok(link.href.startsWith("./") || /^https?:\/\//.test(link.href));
@@ -1173,6 +1171,8 @@ test("featured software preserves editorial order, missing release dates, and fa
   });
   delete software[1].releaseDate;
   const payloads = defaultPayloads([], [...software].reverse());
+  payloads.featured = { resources: [], software: qids.map((qid, i) =>
+    ({qid, ...(i < 3 ? {badge: ["metadata", "release", "popular"][i]} : {})})) };
   delete payloads.page_qids.software[qids[2]];
   const app = await createApp({payloads, failures: ["catalog-events"]});
   const list = app.document.getElementById("new-software");
@@ -1341,4 +1341,17 @@ test("catalog browsing hides highlights while home and back restore them", async
   home.document.getElementById("tab-ontologies").click();
   assert.equal(home.document.getElementById("recent-activity").hidden, true);
   assert.match(SITE_SOURCE, /class="site-home-link" href="\.\/"/);
+});
+
+
+test("featured configuration changes order without changing application code", async () => {
+  const payloads = defaultPayloads([], []);
+  payloads.software = JSON.parse(fs.readFileSync(path.join(ROOT, "data/software.json"), "utf8"));
+  payloads.featured = JSON.parse(fs.readFileSync(path.join(ROOT, "site/featured.json"), "utf8"));
+  payloads.featured.software.reverse();
+  const app = await createApp({payloads});
+  const first = payloads.software.items.find(item => item.wikidataId.endsWith("/" + payloads.featured.software[0].qid));
+  assert.equal(app.document.getElementById("new-software").querySelectorAll(".activity-title")[0].textContent, first.title);
+  const request = app.fetchRequests.find(r => r.path === "./featured.json");
+  assert.equal(request.options.cache, "no-cache");
 });

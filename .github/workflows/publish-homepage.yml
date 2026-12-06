@@ -1,0 +1,148 @@
+name: Publish Homepage
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+  actions: read
+
+concurrency:
+  group: repository-publication
+  cancel-in-progress: false
+  queue: max
+
+env:
+  EMBEDDINGS_PAUSED: "true"
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Require default branch
+        env:
+          REF: ${{ github.ref_name }}
+          DEFAULT: ${{ github.event.repository.default_branch }}
+        run: test "$REF" = "$DEFAULT"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          ssh-key: ${{ secrets.CATALOG_DEPLOY_KEY }}
+
+      - name: Pin last verified live catalog
+        run: |
+          git fetch --depth=1 origin refs/tags/catalog-current:refs/tags/catalog-current
+          git worktree add --detach "$RUNNER_TEMP/homepage-baseline" catalog-current
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install release dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Test homepage behavior and publication isolation
+        run: |
+          node --test tests/catalog_browser.test.js
+          python -m unittest discover -s tests -p test_homepage_release.py -v
+
+      - name: Verify baseline is still live
+        run: |
+          generation=$(python -c 'import json,os; print(json.load(open(os.environ["RUNNER_TEMP"]+"/homepage-baseline/data/manifest.json"))["generationId"])')
+          python "$RUNNER_TEMP/homepage-baseline/scripts/catalog_snapshot.py" smoke --base-url https://openknowledgegraphs.com --generation-id "$generation"
+
+      - name: Overlay homepage on verified live data
+        id: stage
+        run: >-
+          python scripts/homepage_release.py stage
+          --baseline "$RUNNER_TEMP/homepage-baseline"
+          --destination "$RUNNER_TEMP/homepage-candidate"
+          --output-file "$GITHUB_OUTPUT"
+
+      - name: Prepare immutable release commit without pushing main
+        id: commit
+        run: |
+          python scripts/catalog_snapshot.py promote --candidate "$RUNNER_TEMP/homepage-candidate" --repository .
+          git add -A -- ontology.ttl sources.ttl organizations.ttl data curation vocabularies site
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Publish homepage ${{ steps.stage.outputs.generation_id }}"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          python scripts/catalog_snapshot.py verify --root .
+
+      # The API code is not redeployed. Register the unchanged dataset under
+      # the new manifest generation using the verified baseline's vector tooling.
+      - name: Prepare existing API for unchanged catalog generation
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          OKG_DATA_DIR: ${{ github.workspace }}/data
+        run: |
+          npm --prefix "$RUNNER_TEMP/homepage-baseline/api" ci
+          npm --prefix "$RUNNER_TEMP/homepage-baseline/api" run vectors:ensure
+          npm --prefix "$RUNNER_TEMP/homepage-baseline/api" run vectors:verify
+
+      - uses: actions/configure-pages@v5
+      - name: Build verified Pages artifacts
+        run: |
+          python scripts/catalog_snapshot.py build-pages --root . --destination "$RUNNER_TEMP/homepage-pages"
+          python "$RUNNER_TEMP/homepage-baseline/scripts/catalog_snapshot.py" build-pages --root "$RUNNER_TEMP/homepage-baseline" --destination "$RUNNER_TEMP/homepage-rollback"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          name: homepage-candidate
+          path: ${{ runner.temp }}/homepage-pages
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          name: homepage-rollback
+          path: ${{ runner.temp }}/homepage-rollback
+
+      - name: Deploy homepage
+        id: deploy
+        continue-on-error: true
+        uses: ./.github/actions/deploy-pages-with-retry
+        with:
+          artifact_name: homepage-candidate
+
+      - name: Verify homepage and catalog live
+        if: steps.deploy.outcome == 'success'
+        id: live
+        continue-on-error: true
+        run: |
+          python scripts/homepage_release.py verify-live --source . --base-url https://openknowledgegraphs.com
+          python scripts/catalog_snapshot.py smoke --base-url https://openknowledgegraphs.com --generation-id "${{ steps.stage.outputs.generation_id }}"
+          python -m pip install -e mcp-server
+          python .github/workflows/scripts/verify_task22_surfaces.py --pages-base-url https://openknowledgegraphs.com --api-base-url https://api.openknowledgegraphs.com --generation-id "${{ steps.stage.outputs.generation_id }}" --allow-embedding-fallback
+
+      - name: Record verified release atomically
+        if: steps.live.outcome == 'success'
+        id: record
+        continue-on-error: true
+        run: python scripts/catalog_snapshot.py advance-success --repository . --generation-id "${{ steps.stage.outputs.generation_id }}" --commit "${{ steps.commit.outputs.sha }}"
+
+      - name: Restore previous homepage after failure
+        if: always() && (steps.deploy.outcome == 'failure' || steps.live.outcome == 'failure' || steps.record.outcome == 'failure')
+        id: rollback
+        uses: ./.github/actions/deploy-pages-with-retry
+        with:
+          artifact_name: homepage-rollback
+      - name: Verify restored catalog
+        if: always() && steps.rollback.outcome == 'success'
+        run: |
+          generation=$(python -c 'import json,os; print(json.load(open(os.environ["RUNNER_TEMP"]+"/homepage-baseline/data/manifest.json"))["generationId"])')
+          python "$RUNNER_TEMP/homepage-baseline/scripts/catalog_snapshot.py" smoke --base-url https://openknowledgegraphs.com --generation-id "$generation"
+      - name: Report outcome
+        if: always()
+        env:
+          VERIFIED: ${{ steps.record.outcome == 'success' }}
+        run: |
+          echo "Homepage release verified: $VERIFIED" >> "$GITHUB_STEP_SUMMARY"
+          test "$VERIFIED" = true

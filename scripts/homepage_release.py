@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Publish editorial homepage assets over a verified catalog, never main's data."""
+from __future__ import annotations
+import argparse
+from datetime import date
+import hashlib
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+
+import catalog_snapshot as catalog
+from publication_privacy import is_private_path
+
+ASSETS = ('index.html', 'app.js', 'style.css', 'featured.json')
+BADGES = {'release', 'metadata', 'popular'}
+SCOPED_FILES = {'site/' + p for p in ASSETS} | {
+    'scripts/homepage_release.py', 'tests/test_homepage_release.py',
+    'tests/catalog_browser.test.js', 'docs/homepage-publishing.md',
+    '.github/workflows/publish-homepage.yml', '.github/workflows/validate.yml',
+}
+
+
+def validate_selection(source, baseline):
+    config = json.loads((source / 'site/featured.json').read_text())
+    if set(config) != {'reviewedOn', 'resources', 'software'}:
+        raise ValueError('Featured configuration must contain reviewedOn, resources, software')
+    date.fromisoformat(config['reviewedOn'])
+    for kind, filename in [('resources', 'ontologies'), ('software', 'software')]:
+        entries = config[kind]
+        if not isinstance(entries, list) or len(entries) != 5:
+            raise ValueError(f'{kind}: select exactly five entries')
+        records = json.loads((baseline / f'data/{filename}.json').read_text())['items']
+        ids = {r.get('wikidataId', '').rsplit('/', 1)[-1] for r in records}
+        seen = set()
+        for entry in entries:
+            if not isinstance(entry, dict) or not set(entry) <= {'qid', 'badge'}:
+                raise ValueError(f'{kind}: invalid entry')
+            qid = entry.get('qid', '')
+            if not re.fullmatch(r'Q[1-9][0-9]*', qid) or qid not in ids or qid in seen:
+                raise ValueError(f'{kind}: unknown or duplicate live catalog ID {qid}')
+            if 'badge' in entry and entry['badge'] not in BADGES:
+                raise ValueError(f'{kind}: unknown badge {entry["badge"]}')
+            seen.add(qid)
+    return config
+
+
+def protected(root):
+    return {p: catalog.sha256_file(root / p)
+            for p in catalog.deployed_files(root, include_manifest=True)
+            if p not in {'site/' + name for name in ASSETS}
+            and p != catalog.MANIFEST_PATH and not is_private_path(p)}
+
+
+def verify_baseline(baseline):
+    # A historical snapshot must be verified with its own manifest policy:
+    # newer privacy exclusions must not invalidate the original checksums.
+    subprocess.run([sys.executable, str(baseline / 'scripts/catalog_snapshot.py'),
+                    'verify', '--root', str(baseline)], check=True, stdout=subprocess.DEVNULL)
+
+
+def stage(source, baseline, destination):
+    source, baseline, destination = (p.resolve() for p in (source, baseline, destination))
+    if destination.exists():
+        raise ValueError('Candidate destination must not already exist')
+    for root in (source, baseline):
+        if destination == root or root in destination.parents:
+            raise ValueError('Candidate must be outside source and baseline')
+    for name in ASSETS:
+        if not (source / 'site' / name).is_file() or (source / 'site' / name).is_symlink():
+            raise ValueError(f'Missing or symlink homepage asset: {name}')
+    verify_baseline(baseline)
+    validate_selection(source, baseline)
+    before = protected(baseline)
+    catalog.prepare_staging(baseline, destination)
+    for name in ASSETS:
+        shutil.copy2(source / 'site' / name, destination / 'site' / name)
+    index = destination / 'site/index.html'
+    content = index.read_text()
+    for name in ('app.js', 'style.css'):
+        digest = catalog.sha256_file(destination / 'site' / name)[:12]
+        content, count = re.subn(r'(\./' + re.escape(name) + r')(?:\?v=[^"\s]+)?',
+                                lambda m: m[1] + '?v=' + digest, content)
+        if count != 1:
+            raise ValueError(f'Expected one homepage reference to {name}, found {count}')
+    index.write_text(content)
+    if protected(destination) != before:
+        raise ValueError('Homepage release changed protected catalog data or detail pages')
+    previous = catalog.read_manifest(baseline)
+    manifest = catalog.write_manifest(destination, catalog.utc_now(), previous['sourceRetrievedAt'])
+    catalog.verify_all_manifests(destination)
+    return manifest
+
+
+def verify_live(root, base_url):
+    """Verify deployed homepage bytes as well as ordinary catalog smoke checks."""
+    import time
+    import requests
+    for attempt in range(12):
+        try:
+            for name in ASSETS:
+                url = base_url.rstrip('/') + '/' + ('' if name == 'index.html' else name)
+                response = requests.get(url, params={'homepage_check': str(time.time_ns())}, timeout=20)
+                response.raise_for_status()
+                if hashlib.sha256(response.content).hexdigest() != catalog.sha256_file(root / 'site' / name):
+                    raise ValueError(f'Live homepage asset does not match: {name}')
+            return
+        except (requests.RequestException, ValueError):
+            if attempt == 11:
+                raise
+            time.sleep(5)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('command', choices=['stage', 'validate', 'classify', 'verify-live'])
+    p.add_argument('--source', type=Path, default=Path('.'))
+    p.add_argument('--baseline', type=Path)
+    p.add_argument('--destination', type=Path)
+    p.add_argument('--base')
+    p.add_argument('--base-url')
+    p.add_argument('--output-file', type=Path)
+    args = p.parse_args()
+    if args.command == 'classify':
+        files = subprocess.check_output(['git', 'diff', '--name-only', args.base, 'HEAD'], cwd=args.source, text=True).splitlines()
+        result = {'homepage_only': bool(files) and bool(set(files) & {'site/' + n for n in ASSETS}) and set(files) <= SCOPED_FILES}
+    elif args.command == 'stage':
+        result = {'generation_id': stage(args.source, args.baseline, args.destination)['generationId']}
+    elif args.command == 'validate':
+        validate_selection(args.source, args.baseline or args.source)
+        result = {'valid': True}
+    else:
+        verify_live(args.source, args.base_url)
+        result = {'live_verified': True}
+    print(json.dumps(result))
+    if args.output_file:
+        with args.output_file.open('a') as f:
+            for k, v in result.items():
+                f.write(f'{k}={str(v).lower() if isinstance(v, bool) else v}\n')
+
+
+if __name__ == '__main__':
+    main()

@@ -35,6 +35,25 @@ jobs:
             echo "ui_only=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Classify dedicated homepage release changes
+        id: homepage_scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          python - <<'PYTHON'
+          import os, subprocess
+          allowed = {'site/index.html', 'site/app.js', 'site/style.css', 'site/featured.json',
+                     'scripts/homepage_release.py', 'tests/test_homepage_release.py',
+                     'tests/catalog_browser.test.js', 'docs/homepage-publishing.md',
+                     '.github/workflows/publish-homepage.yml', '.github/workflows/validate.yml',
+                     '.github/actions/deploy-pages-with-retry/action.yml',
+                     '.github/actions/deploy-pages-with-retry/retry-status.cjs'}
+          paths = set(subprocess.check_output(['git', 'diff', '--name-only', os.environ['BASE_SHA'], 'HEAD'], text=True).splitlines())
+          homepage_only = bool(paths) and paths <= allowed and any(p.startswith('site/') for p in paths)
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write('homepage_only=' + str(homepage_only).lower() + '\n')
+          PYTHON
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -52,7 +71,7 @@ jobs:
           cache-dependency-path: api/package-lock.json
 
       - name: Install dependencies
-        if: steps.scope.outputs.ui_only != 'true'
+        if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true'
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
@@ -61,47 +80,59 @@ jobs:
           npm --prefix api ci
 
       - name: Run regression tests
-        if: steps.scope.outputs.ui_only != 'true'
+        if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true'
         run: python -m unittest discover -s tests -v
 
       - name: Run KG Jobs tests
-        if: steps.scope.outputs.ui_only != 'true'
+        if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true'
         run: python -m pytest jobs/tests -q --durations=10
 
       - name: Run generation-aware API and Vectorize tests
-        if: steps.scope.outputs.ui_only != 'true'
+        if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true'
         run: npm --prefix api test
 
       - name: Run local MCP generation and fallback tests
-        if: steps.scope.outputs.ui_only != 'true'
+        if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true'
         run: python -m unittest discover -s mcp-server/tests -v
 
       - name: Validate catalog against the base branch
-        if: steps.scope.outputs.ui_only != 'true'
+        if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true'
         run: python scripts/validate_catalog.py --baseline-ref "${{ github.event.pull_request.base.sha }}"
 
       - name: Validate shared classification evidence and projections
-        if: steps.scope.outputs.ui_only != 'true'
+        if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true'
         run: python scripts/validate_shared_tags.py
 
       - name: Verify transactional snapshot manifest
-        if: steps.scope.outputs.ui_only != 'true'
+        if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true'
         run: python scripts/catalog_snapshot.py verify --root .
 
       - name: Install UI validation dependencies
-        if: steps.scope.outputs.ui_only == 'true'
+        if: steps.scope.outputs.ui_only == 'true' || steps.homepage_scope.outputs.homepage_only == 'true'
         run: python -m pip install -r requirements.txt
 
       - name: Test frontend behavior and UI release guardrails
-        if: steps.scope.outputs.ui_only == 'true'
+        if: steps.scope.outputs.ui_only == 'true' || steps.homepage_scope.outputs.homepage_only == 'true'
         run: |
           node --test tests/catalog_browser.test.js
           python -m unittest discover -s tests -p 'test_ui_release.py' -v
 
       - name: Verify UI candidate against unchanged base datasets
-        if: steps.scope.outputs.ui_only == 'true'
+        if: steps.scope.outputs.ui_only == 'true' && steps.homepage_scope.outputs.homepage_only != 'true'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           git worktree add --detach "$RUNNER_TEMP/ui-baseline" "$BASE_SHA"
           python scripts/ui_release.py stage --repository . --baseline "$RUNNER_TEMP/ui-baseline" --destination "$RUNNER_TEMP/ui-candidate" --started-at "$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+
+      - name: Test dedicated homepage publication
+        if: steps.homepage_scope.outputs.homepage_only == 'true'
+        run: |
+          python -m unittest discover -s tests -p test_homepage_release.py -v
+          python scripts/homepage_release.py validate --source .
+
+      - name: Rehearse homepage overlay against verified live snapshot
+        if: steps.homepage_scope.outputs.homepage_only == 'true'
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/homepage-baseline" catalog-current
+          python scripts/homepage_release.py stage --baseline "$RUNNER_TEMP/homepage-baseline" --destination "$RUNNER_TEMP/homepage-candidate"
