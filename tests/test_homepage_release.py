@@ -56,9 +56,10 @@ class IsolationTests(unittest.TestCase):
         finalize(self.baseline)
         subprocess.run(['git', 'init', '-q', str(self.baseline)], check=True)
         subprocess.run(['git', 'add', '.'], cwd=self.baseline, check=True)
-        write(self.source / 'site/index.html', '<link href="./style.css"><script src="./app.js"></script>')
+        write(self.source / 'site/index.html', '<link href="./style.css"><script src="./app.js"></script><script src="./contribute.js"></script>')
         write(self.source / 'site/style.css', 'body {color: black}')
         write(self.source / 'site/app.js', '// homepage')
+        write(self.source / 'site/contribute.js', '// contribution form')
         write(self.source / 'site/featured.json', '{}')
         # Use the same real manifest verifier for this synthetic baseline,
         # which intentionally has no executable scripts checkout.
@@ -79,6 +80,7 @@ class IsolationTests(unittest.TestCase):
         self.assertNotEqual(result['generationId'], catalog.read_manifest(self.baseline)['generationId'])
         self.assertIn('?v=', (self.dest / 'site/index.html').read_text())
         self.assertEqual((self.dest / 'site/app.js').read_text(), '// homepage')
+        self.assertEqual((self.dest / 'site/contribute.js').read_text(), '// contribution form')
 
     def test_corrupt_live_baseline_is_rejected_before_staging(self):
         write(self.baseline / 'data/software.json', '{}')

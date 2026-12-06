@@ -42,7 +42,7 @@ jobs:
         run: |
           python - <<'PYTHON'
           import os, subprocess
-          allowed = {'site/index.html', 'site/app.js', 'site/style.css', 'site/featured.json',
+          allowed = {'site/index.html', 'site/app.js', 'site/style.css', 'site/featured.json', 'site/contribute.js',
                      'scripts/homepage_release.py', 'tests/test_homepage_release.py',
                      'tests/catalog_browser.test.js', 'docs/homepage-publishing.md',
                      '.github/workflows/publish-homepage.yml', '.github/workflows/validate.yml',
