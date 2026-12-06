@@ -14,7 +14,7 @@ import sys
 import catalog_snapshot as catalog
 from publication_privacy import is_private_path
 
-ASSETS = ('index.html', 'app.js', 'style.css', 'featured.json')
+ASSETS = ('index.html', 'app.js', 'style.css', 'featured.json', 'contribute.js')
 BADGES = {'release', 'metadata', 'popular'}
 SCOPED_FILES = {'site/' + p for p in ASSETS} | {
     'scripts/homepage_release.py', 'tests/test_homepage_release.py',
@@ -79,7 +79,7 @@ def stage(source, baseline, destination):
         shutil.copy2(source / 'site' / name, destination / 'site' / name)
     index = destination / 'site/index.html'
     content = index.read_text()
-    for name in ('app.js', 'style.css'):
+    for name in ('app.js', 'style.css', 'contribute.js'):
         digest = catalog.sha256_file(destination / 'site' / name)[:12]
         content, count = re.subn(r'(\./' + re.escape(name) + r')(?:\?v=[^"\s]+)?',
                                 lambda m: m[1] + '?v=' + digest, content)

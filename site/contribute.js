@@ -18,7 +18,7 @@
       '### What should we add or change?', fields.get('change').trim(),
       '### Wikidata link (optional)', fields.get('wikidata').trim() || 'Not provided',
     ].join('\n\n');
-    const url = new URL('https://github.com/SteveHedden/open-knowledge-graphs/issues/new');
+    const url = new URL('https://github.com/openknowledgegraphs/open-knowledge-graphs/issues/new');
     url.searchParams.set('title', `Project request: ${fields.get('project').trim()}`);
     url.searchParams.set('body', body);
     window.open(url.href, '_blank', 'noopener,noreferrer');

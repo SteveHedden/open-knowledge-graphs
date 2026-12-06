@@ -11,7 +11,7 @@ No catalog refresh is needed. Regular catalog publication also includes this
 file, so data refreshes do not reset the editorial selection.
 
 The publisher uses a shallow checkout and the last live-verified catalog tag.
-It overlays only index.html, app.js, style.css, and featured.json, validates the
+It overlays only index.html, app.js, style.css, featured.json, and contribute.js, validates the
 selected IDs, updates cache keys, and checks every other public file's checksum.
 Previously archived private working files are excluded under the current
 publication privacy policy. It does not generate detail pages, recompute
