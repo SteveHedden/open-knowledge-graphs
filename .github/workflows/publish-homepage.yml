@@ -2,6 +2,11 @@ name: Publish Homepage
 
 on:
   workflow_dispatch:
+    inputs:
+      deploy_api:
+        description: Deploy the API with the derived search indexes; restore its prior version if verification fails
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -112,8 +117,28 @@ jobs:
         with:
           artifact_name: homepage-candidate
 
+      - name: Capture API deployment before explicit API update
+        if: inputs.deploy_api && steps.deploy.outcome == 'success'
+        id: worker_baseline
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          npm --prefix api ci
+          npm --prefix api exec -- wrangler deployments status --config api/wrangler.toml --json > "$RUNNER_TEMP/homepage-worker-before.json"
+          python .github/workflows/scripts/worker_deployment.py validate --status-file "$RUNNER_TEMP/homepage-worker-before.json"
+
+      - name: Deploy API explicitly
+        if: inputs.deploy_api && steps.worker_baseline.outcome == 'success'
+        id: api
+        continue-on-error: true
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npm --prefix api run deploy
+
       - name: Verify homepage and catalog live
-        if: steps.deploy.outcome == 'success'
+        if: steps.deploy.outcome == 'success' && (!inputs.deploy_api || steps.api.outcome == 'success')
         id: live
         continue-on-error: true
         run: |
@@ -129,11 +154,21 @@ jobs:
         run: python scripts/catalog_snapshot.py advance-success --repository . --generation-id "${{ steps.stage.outputs.generation_id }}" --commit "${{ steps.commit.outputs.sha }}"
 
       - name: Restore previous homepage after failure
-        if: always() && (steps.deploy.outcome == 'failure' || steps.live.outcome == 'failure' || steps.record.outcome == 'failure')
+        if: always() && steps.deploy.outcome != 'skipped' && steps.record.outcome != 'success'
         id: rollback
         uses: ./.github/actions/deploy-pages-with-retry
         with:
           artifact_name: homepage-rollback
+
+      - name: Restore API after failed explicit update
+        if: always() && inputs.deploy_api && steps.worker_baseline.outcome == 'success' && steps.api.outcome != 'skipped' && steps.record.outcome != 'success'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          mapfile -t specs < <(python .github/workflows/scripts/worker_deployment.py specs --status-file "$RUNNER_TEMP/homepage-worker-before.json")
+          test "${#specs[@]}" -gt 0
+          npm --prefix api exec -- wrangler versions deploy "${specs[@]}" -y --config api/wrangler.toml --message "Restore API after failed homepage/API release"
       - name: Verify restored catalog
         if: always() && steps.rollback.outcome == 'success'
         run: |
