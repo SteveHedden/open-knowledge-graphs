@@ -171,7 +171,9 @@ test("unchanged items reuse earlier vectors; changed, unhashed, wrong-size and n
   const { run, embeddedTexts, upserted } = seedWithReuse({ previous });
   const result = await run;
 
-  assert.equal(result.reused, 1);
+  assert.equal(result.reusedVectorCount, 1);
+  assert.equal(result.reused, false);
+  assert.deepEqual(result.mutationIds, ["mutation"]);
   assert.equal(result.embedded, 4);
   assert.deepEqual(embeddedTexts, [
     "title: Edited",
@@ -207,7 +209,8 @@ test("a fully unchanged catalog makes no embedding call", async () => {
   });
   const result = await run;
   assert.equal(calls, 0);
-  assert.equal(result.reused, 5);
+  assert.equal(result.reusedVectorCount, 5);
+  assert.equal(result.reused, false);
 });
 
 test("a failed reuse lookup falls back to embedding the batch", async () => {

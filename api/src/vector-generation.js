@@ -66,7 +66,7 @@ export async function seedVerifiedGeneration({
   const mutations = [];
   const representativeVectors = [];
   let embedded = 0;
-  let reused = 0;
+  let reusedVectorCount = 0;
 
   await writeReadiness({
     generationId,
@@ -117,7 +117,7 @@ export async function seedVerifiedGeneration({
         });
       }
       embedded += missing.length;
-      reused += batch.length - missing.length;
+      reusedVectorCount += batch.length - missing.length;
 
       const vectors = batch.map(({ dataset, item }, index) => {
         const vector = buildVectorRecord(item, dataset, generationId, embeddings[index]);
@@ -144,8 +144,8 @@ export async function seedVerifiedGeneration({
       failureReason: null,
     });
 
-    logFn(`Generation ${generationId}: embedded=${embedded} reused=${reused}`);
-    return { generationId, counts, mutationIds: mutations, expectedIds, embedded, reused };
+    logFn(`Generation ${generationId}: embedded=${embedded} reused=${reusedVectorCount}`);
+    return { generationId, counts, mutationIds: mutations, expectedIds, embedded, reusedVectorCount, reused: false };
   } catch (error) {
     await writeReadiness({
       generationId,

@@ -161,7 +161,7 @@ processed/uncached/reused records; page generation reports generated/reused coun
 
 To resume, remove the pause from both workflows and `api/wrangler.toml`, then prepare and verify vectors before enabling semantic publication again. The pause does not claim that the new catalog has matching vectors.
 
-The pause followed Workers AI quota exhaustion: every new catalog generation re-embedded all items (about 300,000 input tokens, est.). Seeding now copies vectors whose text is unchanged from the latest ready generation and embeds only new or edited items (see `api/README.md`, "Reusing unchanged vectors"). The first generation after resuming still embeds everything once, because older vectors carry no `textHash`.
+The pause followed Workers AI quota exhaustion: every new catalog generation re-embedded all items (about 300,000 input tokens, est.). Seeding now copies vectors whose text is unchanged from the latest ready generation and embeds only new or edited items (see `api/README.md`, "Reusing unchanged vectors"). The first newly seeded generation without a reusable hashed source still embeds everything once. Existing ready generations retain their read-only verification path. The model remains bge-base (768 dimensions) on `okg-catalog`; storage limits, migration and search-quality evaluation remain prerequisites to resuming semantic search (#587).
 
 ## Related-resource discovery fallback
 

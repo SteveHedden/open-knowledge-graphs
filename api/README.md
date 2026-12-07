@@ -1,6 +1,6 @@
 # OKG API generation contract
 
-The API never treats the long-lived `okg-catalog-384` Vectorize index as one mutable catalog. Each Task 21 catalog generation is an immutable Vectorize namespace. Vector IDs are globally unique:
+The API never treats the long-lived `okg-catalog` Vectorize index as one mutable catalog. Each Task 21 catalog generation is an immutable Vectorize namespace. Vector IDs are globally unique:
 
 ```text
 <generationId>:<dataset>:<QID>
@@ -10,13 +10,10 @@ The API never treats the long-lived `okg-catalog-384` Vectorize index as one mut
 
 ## Prepare a generation
 
-The index uses `@cf/baai/bge-small-en-v1.5` (384 dimensions). An index's
-dimensions are fixed, so it is created once, before the Worker that binds it
-is deployed:
-
-```sh
-npx wrangler vectorize create okg-catalog-384 --dimensions=384 --metric=cosine
-```
+The existing index uses `@cf/baai/bge-base-en-v1.5` (768 dimensions).
+This change only reuses unchanged embeddings; it does not change the model,
+create a new index, or resume semantic search. The model/index migration and
+storage-capacity checks are tracked separately in #587.
 
 Apply the D1 readiness migration once:
 

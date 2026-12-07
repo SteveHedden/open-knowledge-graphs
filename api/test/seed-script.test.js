@@ -751,3 +751,16 @@ test("reuse loader asks the earlier generation for the same items and drops fore
 test("no earlier generation means no reuse loader", () => {
   assert.equal(reusableVectorLoader(null), null);
 });
+
+// This PR must not silently perform the deferred model/index migration.
+test("reuse keeps the deployed model and Worker index configuration", async () => {
+  const { EMBED_MODEL, EMBED_DIMENSIONS, DEFAULT_VECTORIZE_INDEX } =
+    await import("../src/embedding-config.js");
+  const { readFileSync } = await import("node:fs");
+  assert.equal(EMBED_MODEL, "@cf/baai/bge-base-en-v1.5");
+  assert.equal(EMBED_DIMENSIONS, 768);
+  assert.equal(DEFAULT_VECTORIZE_INDEX, "okg-catalog");
+  const config = readFileSync(new URL("../wrangler.toml", import.meta.url), "utf8");
+  assert.ok(config.includes(`index_name = "${DEFAULT_VECTORIZE_INDEX}"`));
+  assert.ok(config.includes('EMBEDDINGS_PAUSED = "true"'));
+});
