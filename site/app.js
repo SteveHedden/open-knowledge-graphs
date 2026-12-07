@@ -134,6 +134,25 @@
     return label === "Expat license" ? "MIT License" : label;
   }
 
+  const CC_TERMS = { Attribution: "BY", ShareAlike: "SA", NonCommercial: "NC", NoDerivatives: "ND", NoDerivs: "ND" };
+  const CC_LABEL = /^Creative Commons ((?:Attribution|ShareAlike|NonCommercial|NoDerivatives|NoDerivs)(?:-(?:Attribution|ShareAlike|NonCommercial|NoDerivatives|NoDerivs))*)(?: (\d\.\d))?(?: (?:International|Unported|Generic))?$/;
+
+  // "Creative Commons Attribution 4.0 International" -> "CC BY 4.0". Ported
+  // (jurisdiction) and other labels keep their full Wikidata name.
+  function shortLicenseName(label) {
+    const display = licenseDisplayName(label);
+    if (display === "Creative Commons CC0 License") return "CC0";
+    const match = CC_LABEL.exec(display);
+    if (!match) return display;
+    return ["CC", match[1].split("-").map(term => CC_TERMS[term]).join("-"), match[2]].filter(Boolean).join(" ");
+  }
+
+  function fillLicenseCell(cell, licenses) {
+    cell.textContent = licenses.length ? licenses.map(shortLicenseName).join(", ") : "—";
+    const full = licenses.map(licenseDisplayName).join(", ");
+    if (full !== cell.textContent && licenses.length) cell.title = full;
+  }
+
   function normalizeVocabularyOptions(rawEntries) {
     const options = [{ id: "all", label: "All" }];
     const seenIds = new Set(["all"]);
@@ -477,7 +496,7 @@
       item.latestVersion,
       item.releaseDate,
       ...(Array.isArray(item.types) ? item.types : []),
-      ...(Array.isArray(item.licenses) ? item.licenses : []),
+      ...(Array.isArray(item.licenses) ? item.licenses.flatMap(label => [label, shortLicenseName(label)]) : []),
       ...item.programmingLanguages,
       ...creatorValues,
       ...relatedValues,
@@ -895,7 +914,7 @@
     row.appendChild(typeCell);
 
     const licenseCell = document.createElement("td");
-    licenseCell.textContent = item.licenses.length ? item.licenses.map(licenseDisplayName).join(", ") : "—";
+    fillLicenseCell(licenseCell, item.licenses);
     row.appendChild(licenseCell);
 
     const partOfCell = document.createElement("td");
@@ -971,7 +990,7 @@
     row.appendChild(descriptionCell);
 
     const licenseCell = document.createElement("td");
-    licenseCell.textContent = item.licenses.length ? item.licenses.map(licenseDisplayName).join(", ") : "—";
+    fillLicenseCell(licenseCell, item.licenses);
     row.appendChild(licenseCell);
 
     const versionCell = document.createElement("td");

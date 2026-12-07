@@ -654,6 +654,32 @@ test("search covers every semantic, identifier, URL, version, and date field", a
   }
 });
 
+test("license cells show short Creative Commons names with the full name on hover", async () => {
+  const resource = {
+    title: "Licensed resource",
+    wikidataId: "https://www.wikidata.org/wiki/Q51515151",
+    types: ["Ontology"],
+    canonicalUrl: "https://example.test/licensed/",
+    licenses: [
+      "Creative Commons Attribution 4.0 International",
+      "Creative Commons Attribution-ShareAlike 3.0 Netherlands",
+      "Expat license",
+      "Creative Commons CC0 License",
+    ],
+  };
+  const app = await createApp({ payloads: defaultPayloads([resource], []) });
+  const cells = descendants(app.document.getElementById("ontologies-table-body"))
+    .filter((node) => String(node.textContent).startsWith("CC BY 4.0"));
+  const cell = cells[cells.length - 1];
+  assert.ok(cell, "short license cell rendered");
+  assert.equal(cell.textContent, "CC BY 4.0, Creative Commons Attribution-ShareAlike 3.0 Netherlands, MIT License, CC0");
+  assert.equal(cell.title, "Creative Commons Attribution 4.0 International, Creative Commons Attribution-ShareAlike 3.0 Netherlands, MIT License, Creative Commons CC0 License");
+  for (const query of ["CC BY 4.0", "Attribution 4.0 International"]) {
+    searchFor(app, query);
+    assert.equal(recordCount(app.document.getElementById("ontologies-table-body")), 1, query);
+  }
+});
+
 test("selected sort order remains authoritative while search is active", async () => {
   const items = [
     {
