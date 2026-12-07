@@ -11,9 +11,9 @@ The API never treats the long-lived `okg-catalog` Vectorize index as one mutable
 ## Prepare a generation
 
 The existing index uses `@cf/baai/bge-base-en-v1.5` (768 dimensions).
-This change only reuses unchanged embeddings; it does not change the model,
-create a new index, or resume semantic search. The model/index migration and
-storage-capacity checks are tracked separately in #587.
+Vector reuse and profile-scoped readiness are implemented. The model, index
+and embedding pause remain unchanged. Storage inventory, retrieval-quality
+evaluation and the actual model/index rollout remain tracked in #587.
 
 Apply the D1 readiness migration once:
 
@@ -66,7 +66,7 @@ A partial batch, visibility timeout, count mismatch, or representative-query fai
 
 Each vector stores `textHash`, a SHA-256 of the model name, vector size and
 projection text. When seeding a new generation, the seeder finds the most
-recently verified `ready` generation in D1, fetches the same items from it by
+recently verified `ready` generation for the same embedding profile in D1, fetches the same items from it by
 ID, and copies a vector only when its `textHash` and size match. Everything
 else (new or edited items, vectors written before `textHash` existed, missing
 vectors) is embedded. The copy is upserted under the new generation's ID,
@@ -120,3 +120,39 @@ npm test
 ```
 
 The suite is network-free and covers projections, identifiers, dataset/QID collisions, partial seeding, readiness gates, namespace isolation, mismatches, AI/Vectorize failures, static failure, and manifest-driven cache invalidation.
+
+## Readiness across embedding profiles
+
+An embedding profile identifies the exact model, dimension count and physical
+Vectorize index. `src/vector-readiness.js` supplies the same scoped SQL to the
+Worker, seeder, reuse lookup and pruning script.
+
+For backward compatibility, `vector_generations` remains authoritative only for
+`@cf/baai/bge-base-en-v1.5` / 768 / `okg-catalog`. These legacy identity constants
+must never change when the active model changes. Existing rows are neither copied
+nor reinterpreted, and an old Worker can still read its original readiness state.
+Every other profile uses `vector_profile_generations`, keyed by profile and
+catalog generation. Migration `0002_vector_profiles.sql` adds these tables without
+changing or deleting old records. A profile registry prevents different models or
+dimension counts from sharing one physical index; use a separate index for each.
+
+Apply migrations and run `vectors:provision` before first use of a new profile.
+Provisioning registers its identity before any Vectorize metadata writes. A ready
+row is verified read-only; failure does not provision, reseed or adopt a row from
+another profile. A missing schema makes verification fail closed and the Worker
+use text fallback. Pruning requires ready retained generations in the selected
+profile, accesses only that physical index, and updates only its readiness rows.
+
+For a future rollout, the Worker configuration, shared embedding constants and
+seeding index must agree. `VECTORIZE_INDEX_NAME` overrides the scripts' index only;
+it does not change the deployed Worker binding. Bootstrap and verify the previous,
+baseline and candidate catalog generations for the chosen profile before switching
+traffic. Rollback requires the matching Worker/index configuration and verified
+vectors for the target catalog; keeping old D1 rows alone is not enough. Do not
+remove the old index until the rollback and account-wide capacity plan permits it.
+
+This readiness work does not create a new index, invoke inference, apply remote
+migrations, change retention policy or remove `EMBEDDINGS_PAUSED`. Keep the pause
+until account inventory, capacity during overlap, model quality and rollout checks
+are complete. Do not run the migration/provisioning commands above merely because
+this code has merged.

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { readinessQueries } from "../src/vector-readiness.js";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -11,6 +12,7 @@ import {
 } from "../src/vector-generation.js";
 import {
   DEFAULT_VECTORIZE_INDEX,
+  embeddingProfile,
   EMBED_DIMENSIONS,
   EMBED_MODEL,
 } from "../src/embedding-config.js";
@@ -22,6 +24,8 @@ const API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
 const DATABASE_ID =
   process.env.CLOUDFLARE_D1_DATABASE_ID || "bd880501-9e56-4102-a810-975631aeb045";
 const INDEX_NAME = process.env.VECTORIZE_INDEX_NAME || DEFAULT_VECTORIZE_INDEX;
+export const ACTIVE_PROFILE = embeddingProfile({ index: INDEX_NAME });
+const readiness = readinessQueries(ACTIVE_PROFILE);
 const BATCH_SIZE = Number.parseInt(process.env.VECTOR_BATCH_SIZE || "100", 10);
 const GET_BY_IDS_BATCH_SIZE = 20;
 const LIST_PAGE_SIZE = Number.parseInt(process.env.VECTOR_LIST_PAGE_SIZE || "1000", 10);
@@ -109,25 +113,6 @@ export const REQUIRED_METADATA_INDEXES = Object.freeze([
 function canonicalMetadataIndexType(indexType) {
   return typeof indexType === "string" ? indexType.toLowerCase() : indexType;
 }
-
-const READINESS_SCHEMA = `
-CREATE TABLE IF NOT EXISTS vector_generations (
-  generation_id TEXT PRIMARY KEY,
-  namespace TEXT NOT NULL,
-  status TEXT NOT NULL CHECK (status IN ('seeding', 'ready', 'failed', 'retiring', 'retired')),
-  vector_count INTEGER NOT NULL DEFAULT 0,
-  ontology_count INTEGER NOT NULL DEFAULT 0,
-  software_count INTEGER NOT NULL DEFAULT 0,
-  mutation_ids TEXT NOT NULL DEFAULT '[]',
-  retirement_mutation_ids TEXT NOT NULL DEFAULT '[]',
-  started_at TEXT NOT NULL,
-  verified_at TEXT,
-  retired_at TEXT,
-  failure_reason TEXT
-);
-CREATE INDEX IF NOT EXISTS idx_vector_generations_ready
-  ON vector_generations (status, verified_at DESC);
-`;
 
 export function requireConfiguration() {
   if (!ACCOUNT_ID || !API_TOKEN) {
@@ -274,44 +259,18 @@ export async function ensureMetadataIndexes() {
 }
 
 export async function ensureReadinessTable() {
-  for (const statement of READINESS_SCHEMA.split(";").map((sql) => sql.trim()).filter(Boolean)) {
+  for (const statement of readiness.schema.split(";").map((sql) => sql.trim()).filter(Boolean)) {
     await d1Query(statement);
+  }
+  if (readiness.registration) {
+    await d1Query(readiness.registration.sql, readiness.registration.params);
   }
 }
 
 function readinessWriter(startedAt) {
-  return async ({ generationId, status, counts, mutationIds, failureReason }) => {
-    const verifiedAt = status === "ready" ? new Date().toISOString() : null;
-    await d1Query(
-      `INSERT INTO vector_generations (
-        generation_id, namespace, status, vector_count, ontology_count, software_count,
-        mutation_ids, started_at, verified_at, failure_reason
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      ON CONFLICT(generation_id) DO UPDATE SET
-        namespace = excluded.namespace,
-        status = excluded.status,
-        vector_count = excluded.vector_count,
-        ontology_count = excluded.ontology_count,
-        software_count = excluded.software_count,
-        mutation_ids = excluded.mutation_ids,
-        started_at = excluded.started_at,
-        verified_at = excluded.verified_at,
-        retirement_mutation_ids = '[]',
-        retired_at = NULL,
-        failure_reason = excluded.failure_reason`,
-      [
-        generationId,
-        generationId,
-        status,
-        counts.total,
-        counts.ontologies,
-        counts.software,
-        JSON.stringify(mutationIds),
-        startedAt,
-        verifiedAt,
-        failureReason,
-      ]
-    );
+  return async (state) => {
+    const { sql, params } = readiness.write(state, startedAt);
+    await d1Query(sql, params);
   };
 }
 
@@ -639,11 +598,8 @@ function d1Rows(result) {
 }
 
 export async function readinessFor(generationId) {
-  const result = await d1Query(
-    `SELECT generation_id, status, vector_count, ontology_count, software_count, verified_at
-     FROM vector_generations WHERE generation_id = ? LIMIT 1`,
-    [generationId]
-  );
+  const { sql, params } = readiness.current(generationId);
+  const result = await d1Query(sql, params);
   return d1Rows(result)[0] || null;
 }
 
@@ -692,12 +648,8 @@ export function embeddingKey(projection) {
 }
 
 export async function latestReadyGenerationOtherThan(generationId) {
-  const result = await d1Query(
-    `SELECT generation_id FROM vector_generations
-     WHERE status = 'ready' AND generation_id <> ?
-     ORDER BY verified_at DESC LIMIT 1`,
-    [generationId]
-  );
+  const { sql, params } = readiness.latest(generationId);
+  const result = await d1Query(sql, params);
   return d1Rows(result)[0]?.generation_id || null;
 }
 
@@ -739,7 +691,10 @@ export async function main() {
       await verifyMetadataIndexes();
       return verifyExistingGeneration(manifest.generationId, datasets);
     },
-    provision: ensureMetadataIndexes,
+    provision: async () => {
+      await ensureReadinessTable();
+      await ensureMetadataIndexes();
+    },
     seed: async () => {
       let source = null;
       try {

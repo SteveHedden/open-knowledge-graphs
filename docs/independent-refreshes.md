@@ -190,3 +190,14 @@ publication. Candidate validation runs before its new manifests are sealed.
 Regression, jobs, API, and MCP tests run in this consistent candidate, followed by
 catalog, classification, and manifest checks. Source checkout files and published
 snapshot files remain unchanged. UI/homepage-only validation keeps its own path.
+
+
+Readiness now distinguishes model, dimensions and physical index (see
+`api/README.md`, "Readiness across embedding profiles"). The original
+bge-base/768/okg-catalog profile retains its legacy readiness table for rollback;
+other profiles use separate, composite-keyed records. Worker readiness, seeding,
+reuse lookup and pruning share this selection. No old readiness is automatically
+adopted by a new index. A future model switch must provision and verify all retained
+catalog generations in that profile, budget old/new storage overlap, and preserve
+a verified rollback path before unpausing. This code change itself leaves both
+workflow pause settings and the deployed model/index unchanged.
