@@ -172,3 +172,18 @@ turn creator-only matches into qualifying software recommendations. All candidat
 must still have published pages, and the maximum remains five suggestions.
 Regenerating these links requires the full Publish Catalog Generation action;
 `ui_only` does not rebuild recommendations.
+
+## Pull-request validation
+
+Full CI treats the PR checkout as maintained inputs, not as a sealed publication.
+It pins `catalog-current` to a commit and verifies both published manifests before
+building anything. `scripts/ci_catalog.py` then creates a disposable worktree at
+the PR revision, checks the input RDF/JSON and classification evidence, and runs
+the existing assembly and page-generation pipeline over the checked-in datasets.
+No source refresh, classification API call, publication, or ref update occurs.
+Offline page generation retains only verified, unchanged page membership from the
+published baseline; new or changed homepages still need live verification during
+publication. Candidate validation runs before its new manifests are sealed.
+Regression, jobs, API, and MCP tests run in this consistent candidate, followed by
+catalog, classification, and manifest checks. Source checkout files and published
+snapshot files remain unchanged. UI/homepage-only validation keeps its own path.

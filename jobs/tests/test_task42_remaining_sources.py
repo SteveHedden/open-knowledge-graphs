@@ -834,11 +834,19 @@ def test_nightly_operational_contract_chains_into_catalog_generation_with_fallba
     assert plan["fullIngestion"]["batchRequestCap"] == 128
     assert plan["discoveryMonitor"]["pageCount"] == 68
     assert plan["uncoveredOrganizations"] == 22
-    assert plan["targetCron"] == task42_nightly.TARGET_CRON == "0 3 * * *"
-    assert 'cron: "0 3 * * *"' in jobs_workflow
-    assert plan["catalogGenerationCron"] == task42_nightly.CATALOG_CRON == "23 6 * * *"
-    assert 'cron: "23 6 * * *"' in catalog_workflow
-    assert 'workflows: ["Update KG Jobs Data", "Refresh Resource Data", "Refresh Software Data", "Refresh Resources and Software"]' in catalog_workflow
+    # The Task 42 plan records the original rollout. The current schedule is
+    # owned by the combined refresh workflow, not the individual jobs/publisher.
+    batch_workflow = (
+        REPO_ROOT / ".github" / "workflows" / "refresh-catalog-data.yml"
+    ).read_text(encoding="utf-8")
+    assert 'cron: "0 6 * * *"' in batch_workflow
+    assert 'uses: ./.github/workflows/update-jobs.yml' in batch_workflow
+    assert "secrets: inherit" in batch_workflow
+    assert "workflow_call:" in jobs_workflow
+    assert "schedule:" not in jobs_workflow
+    assert "schedule:" not in catalog_workflow
+    assert 'workflows: ["Refresh Resources Software and Jobs"]' in catalog_workflow
+    assert "github.event.workflow_run.conclusion == 'success'" in catalog_workflow
     assert "UPSTREAM_CONCLUSION:" in catalog_workflow
     assert "UPSTREAM_EVENT:" in catalog_workflow
     assert "catalog_publication_gate.py" in catalog_workflow

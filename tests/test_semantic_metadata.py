@@ -313,7 +313,16 @@ class CommittedPageTests(unittest.TestCase):
     def committed_redirects():
         registry = json.loads((ROOT / "data/uri_registry.json").read_text(encoding="utf-8"))
         pages = json.loads((ROOT / "data/page_qids.json").read_text(encoding="utf-8"))
-        rows = uri_migrations.active_redirects(uri_migrations.load_migrations(ROOT), registry, pages)
+        catalog_qids = {
+            dataset: {
+                item["wikidataId"].rsplit("/", 1)[-1]
+                for item in json.loads((ROOT / "data" / filename).read_text())["items"]
+            }
+            for dataset, filename in (("resource", "ontologies.json"), ("software", "software.json"))
+        }
+        rows = uri_migrations.active_redirects(
+            uri_migrations.load_migrations(ROOT), registry, pages, catalog_qids
+        )
         return {
             f"site/{row['dataset']}/{row['from']}/index.html": uri_migrations.redirect_document(
                 f"{generate_pages.BASE_URL}/{row['dataset']}/{row['to']}/")
