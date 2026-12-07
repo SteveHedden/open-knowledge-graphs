@@ -9,10 +9,12 @@ process.env.VECTOR_VERIFY_INTERVAL_MS = "0";
 const {
   anyVectorsByIds,
   embedBatch,
+  embeddingKey,
   ensureMetadataIndexes,
   fetchAndValidateAllVectors,
   getVectorsByIds,
   listAllVectorIds,
+  reusableVectorLoader,
   upsertBatch,
   validateExpectedVectors,
   verifyExistingGeneration,
@@ -718,4 +720,34 @@ test("full-vector verification rejects wrong generation, namespace, or dataset m
       ]),
     /provenance mismatch/
   );
+});
+
+test("embedding keys change with the text and are stable for equal text", () => {
+  assert.equal(embeddingKey("title: A"), embeddingKey("title: A"));
+  assert.notEqual(embeddingKey("title: A"), embeddingKey("title: B"));
+  assert.match(embeddingKey("title: A"), /^[0-9a-f]{64}$/);
+});
+
+test("reuse loader asks the earlier generation for the same items and drops foreign records", async () => {
+  const requested = [];
+  const loader = reusableVectorLoader("G1", {
+    getVectors: async (ids) => {
+      requested.push(...ids);
+      return [
+        { id: "G1:ontologies:Q1", namespace: "G1", values: [1], metadata: { generationId: "G1" } },
+        { id: "G1:software:Q2", namespace: "G0", values: [2], metadata: { generationId: "G0" } },
+      ];
+    },
+  });
+  const result = await loader([
+    { dataset: "ontologies", item: { wikidataId: "https://www.wikidata.org/wiki/Q1" } },
+    { dataset: "software", item: { wikidataId: "https://www.wikidata.org/wiki/Q2" } },
+    { dataset: "software", item: { wikidataId: "https://www.wikidata.org/wiki/Q3" } },
+  ]);
+  assert.deepEqual(requested, ["G1:ontologies:Q1", "G1:software:Q2", "G1:software:Q3"]);
+  assert.deepEqual(result.map((vector) => vector?.id ?? null), ["G1:ontologies:Q1", null, null]);
+});
+
+test("no earlier generation means no reuse loader", () => {
+  assert.equal(reusableVectorLoader(null), null);
 });

@@ -15,9 +15,10 @@ import {
   readinessFor,
   requireConfiguration,
 } from "./seed.js";
+import { DEFAULT_VECTORIZE_INDEX } from "../src/embedding-config.js";
 
 const ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
-const INDEX_NAME = process.env.VECTORIZE_INDEX_NAME || "okg-catalog";
+const INDEX_NAME = process.env.VECTORIZE_INDEX_NAME || DEFAULT_VECTORIZE_INDEX;
 const VERIFY_TIMEOUT_MS = Number.parseInt(process.env.VECTOR_VERIFY_TIMEOUT_MS || "300000", 10);
 const VERIFY_INTERVAL_MS = Number.parseInt(process.env.VECTOR_VERIFY_INTERVAL_MS || "5000", 10);
 const API_BASE = `https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}`;
