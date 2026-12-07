@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Decide whether jobs source failures should fail the nightly run.
 
-A failed source keeps its last-good postings (task42_nightly marks it
-``retained-last-good`` or ``isolated-failure``), and the snapshot with every
+A failed source keeps last-good postings when available (task42_nightly marks
+it ``retained-last-good`` or, without prior data, ``isolated-failure``), and the snapshot with every
 other source's changes has already been stored. Failing the job for that
 fails the whole "Refresh Resources Software and Jobs" batch, and the catalog
 publication gate then skips publishing. Partial failures therefore raise a
-warning; the run fails only when the refresh produced no result or when
-every selected source failed.
+warning; the gate fails when counts are missing or invalid, no sources were
+selected, or every selected source failed.
 """
 from dataclasses import dataclass
 import os
@@ -26,16 +26,20 @@ def decide(*, failures: str, sources: str) -> Decision:
         failed = int(failures)
         selected = int(sources)
     except (TypeError, ValueError):
-        return Decision(True, "error", "Jobs refresh produced no failure count; see the refresh step.")
-    if failed <= 0:
-        return Decision(False, "ok", "All jobs sources refreshed.")
-    if selected <= 0 or failed >= selected:
+        return Decision(True, "error", "Jobs refresh produced missing or invalid source/failure counts; see the refresh step.")
+    if selected <= 0 or failed < 0 or failed > selected:
+        return Decision(True, "error", f"Invalid jobs refresh counts: {failed} failures, {selected} selected sources.")
+    if failed == 0:
+        return Decision(False, "ok", "No jobs source failures reported; sources not due for refresh may have been retained.")
+    if failed == selected:
         return Decision(True, "error", f"All {failed} selected jobs sources failed to refresh.")
     return Decision(
         False,
         "warning",
-        f"{failed} of {selected} jobs sources failed to refresh and kept their last-good "
-        "postings. The catalog still publishes; fix the sources listed in the logs.",
+        f"{failed} of {selected} jobs sources failed to refresh. Last-good postings were "
+        "retained where available. Partial source failures do not block publication; "
+        "all other refresh and validation steps must still succeed. "
+        "Fix the sources listed in the logs.",
     )
 
 

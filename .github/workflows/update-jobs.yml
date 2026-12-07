@@ -169,11 +169,11 @@ jobs:
             echo "- sourcesWithHardFailures: ${{ steps.refresh.outputs.failures || 'unknown' }}"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # A failed source keeps its last-good postings, and the snapshot with every
+      # A failed source keeps last-good postings where available; the snapshot with every
       # other source's changes is already stored. Warn on partial failures so the
       # refresh batch still succeeds and the catalog publishes; fail only when the
-      # refresh produced no count or every selected source failed.
-      - name: Report source failures (fail only if every source failed)
+      # refresh counts are missing/invalid, no sources were selected, or all failed.
+      - name: Check source counts and report partial failures
         if: always()
         env:
           JOBS_SOURCE_FAILURES: ${{ steps.refresh.outputs.failures }}
