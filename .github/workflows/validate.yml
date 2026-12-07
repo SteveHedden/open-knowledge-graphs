@@ -77,33 +77,50 @@ jobs:
           pip install -r requirements.txt
           pip install -r jobs/requirements.txt
           pip install -e mcp-server
-          npm --prefix api ci
+
+      - name: Pin and verify published snapshot; build offline CI candidate
+        if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          published_sha=$(git rev-parse 'refs/tags/catalog-current^{commit}')
+          git worktree add --detach "$RUNNER_TEMP/ci-published" "$published_sha"
+          python scripts/ci_catalog.py prepare --destination "$RUNNER_TEMP/catalog-ci" --published "$RUNNER_TEMP/ci-published" --baseline-ref "$BASE_SHA"
+          npm --prefix "$RUNNER_TEMP/catalog-ci/api" ci
+          pip install -e "$RUNNER_TEMP/catalog-ci/mcp-server"
 
       - name: Run regression tests
+        working-directory: ${{ runner.temp }}/catalog-ci
         if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true'
         run: python -m unittest discover -s tests -v
 
       - name: Run KG Jobs tests
+        working-directory: ${{ runner.temp }}/catalog-ci
         if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true'
         run: python -m pytest jobs/tests -q --durations=10
 
       - name: Run generation-aware API and Vectorize tests
+        working-directory: ${{ runner.temp }}/catalog-ci
         if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true'
         run: npm --prefix api test
 
       - name: Run local MCP generation and fallback tests
+        working-directory: ${{ runner.temp }}/catalog-ci
         if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true'
         run: python -m unittest discover -s mcp-server/tests -v
 
       - name: Validate catalog against the base branch
+        working-directory: ${{ runner.temp }}/catalog-ci
         if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true'
         run: python scripts/validate_catalog.py --baseline-ref "${{ github.event.pull_request.base.sha }}"
 
       - name: Validate shared classification evidence and projections
+        working-directory: ${{ runner.temp }}/catalog-ci
         if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true'
         run: python scripts/validate_shared_tags.py
 
       - name: Verify transactional snapshot manifest
+        working-directory: ${{ runner.temp }}/catalog-ci
         if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true'
         run: python scripts/catalog_snapshot.py verify --root .
 
