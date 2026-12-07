@@ -6,6 +6,7 @@ import {
   retireObsoleteGenerations,
 } from "../src/retention.js";
 import {
+  ACTIVE_PROFILE,
   anyVectorsByIds,
   cloudflareJson,
   d1Query,
@@ -15,10 +16,10 @@ import {
   readinessFor,
   requireConfiguration,
 } from "./seed.js";
-import { DEFAULT_VECTORIZE_INDEX } from "../src/embedding-config.js";
+import { readinessQueries } from "../src/vector-readiness.js";
 
 const ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
-const INDEX_NAME = process.env.VECTORIZE_INDEX_NAME || DEFAULT_VECTORIZE_INDEX;
+const INDEX_NAME = ACTIVE_PROFILE.index;
 const VERIFY_TIMEOUT_MS = Number.parseInt(process.env.VECTOR_VERIFY_TIMEOUT_MS || "300000", 10);
 const VERIFY_INTERVAL_MS = Number.parseInt(process.env.VECTOR_VERIFY_INTERVAL_MS || "5000", 10);
 const API_BASE = `https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}`;
@@ -45,28 +46,9 @@ async function assertRetainedReady(generations) {
   }
 }
 
-async function markStatus({ generationId, status, mutationIds, failureReason }) {
-  const now = new Date().toISOString();
-  await d1Query(
-    `INSERT INTO vector_generations (
-       generation_id, namespace, status, vector_count, ontology_count, software_count,
-       mutation_ids, retirement_mutation_ids, started_at, verified_at, retired_at, failure_reason
-     ) VALUES (?, ?, ?, 0, 0, 0, '[]', ?, ?, NULL, ?, ?)
-     ON CONFLICT(generation_id) DO UPDATE SET
-       status = excluded.status,
-       retirement_mutation_ids = excluded.retirement_mutation_ids,
-       retired_at = excluded.retired_at,
-       failure_reason = excluded.failure_reason`,
-    [
-      generationId,
-      generationId,
-      status,
-      JSON.stringify(mutationIds),
-      now,
-      status === "retired" ? now : null,
-      failureReason,
-    ]
-  );
+async function markStatus(state) {
+  const { sql, params } = readinessQueries(ACTIVE_PROFILE).retire(state);
+  await d1Query(sql, params);
 }
 
 async function deleteBatch(ids) {

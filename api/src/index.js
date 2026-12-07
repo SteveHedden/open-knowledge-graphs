@@ -1,7 +1,8 @@
 import "../../site/shared-tags.js";
 import { formatVectorResult, matchesTextQuery } from "./semantic.js";
-import { EMBED_MODEL } from "./embedding-config.js";
+import { EMBED_MODEL, embeddingProfile } from "./embedding-config.js";
 import {hasSearchIndexes, loadSearchIndexes, queryMatcher, hydrateMatches, resetSearchIndexCache} from './compact-search.js';
+import { readinessQueries } from "./vector-readiness.js";
 
 const CACHE_TTL = 60 * 60;
 
@@ -273,17 +274,15 @@ async function embed(env, text) {
   return embedding;
 }
 
-export async function getVectorState(env, catalogGenerationId) {
+export async function getVectorState(env, catalogGenerationId, profile = embeddingProfile()) {
   if (!env.DB) {
     return { ready: false, vectorGenerationId: null, fallbackReason: "index-not-ready" };
   }
 
   try {
-    const current = await env.DB.prepare(
-      "SELECT generation_id, status, vector_count, verified_at FROM vector_generations WHERE generation_id = ? LIMIT 1"
-    )
-      .bind(catalogGenerationId)
-      .first();
+    const queries = readinessQueries(profile);
+    const currentQuery = queries.current(catalogGenerationId);
+    const current = await env.DB.prepare(currentQuery.sql).bind(...currentQuery.params).first();
 
     if (current?.status === "ready") {
       return {
@@ -295,9 +294,10 @@ export async function getVectorState(env, catalogGenerationId) {
       };
     }
 
-    const latestReady = await env.DB.prepare(
-      "SELECT generation_id, vector_count, verified_at FROM vector_generations WHERE status = 'ready' ORDER BY verified_at DESC LIMIT 1"
-    ).first();
+    const latestQuery = queries.latest();
+    const latestStatement = env.DB.prepare(latestQuery.sql);
+    const latestReady = await (latestQuery.params.length
+      ? latestStatement.bind(...latestQuery.params) : latestStatement).first();
 
     return {
       ready: false,

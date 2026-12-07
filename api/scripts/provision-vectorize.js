@@ -2,6 +2,7 @@
 
 import { fileURLToPath } from "node:url";
 import {
+  ensureReadinessTable,
   ensureMetadataIndexes,
   requireConfiguration,
   verifyMetadataIndexes,
@@ -13,6 +14,7 @@ export async function main() {
     return;
   }
   requireConfiguration();
+  await ensureReadinessTable();
   const mutations = await ensureMetadataIndexes();
   const indexes = await verifyMetadataIndexes();
   console.log(
