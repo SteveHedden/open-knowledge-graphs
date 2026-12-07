@@ -67,7 +67,7 @@ def test_combined_refresh_and_barrier_precede_publication():
     assert '"Refresh Resources Software and Jobs"' in publisher
     assert publisher.index('wait_for_catalog_refreshes.py') < publisher.index('Pin latest validated dataset snapshots')
     assert "needs: publication_gate" in publisher
-    assert 'EMBEDDINGS_PAUSED: "true"' in publisher
+    assert 'EMBEDDINGS_PAUSED: "false"' in publisher
 
 
 def test_midnight_batch_is_the_only_automatic_publication_trigger():

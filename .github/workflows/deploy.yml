@@ -13,9 +13,9 @@ on:
         default: false
         type: boolean
 
-# Temporary operational pause: preserve existing vectors and publish with text search.
+# Semantic search uses bounded usage and verified generation-specific vectors.
 env:
-  EMBEDDINGS_PAUSED: "true"
+  EMBEDDINGS_PAUSED: "false"
 
 permissions:
   contents: write

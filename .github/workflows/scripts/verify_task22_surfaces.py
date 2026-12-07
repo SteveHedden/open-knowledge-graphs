@@ -18,6 +18,11 @@ from typing import Any
 DEFAULT_PAGES_URL = "https://openknowledgegraphs.com"
 DEFAULT_API_URL = "https://api.openknowledgegraphs.com"
 
+ALLOWED_EMBEDDING_FALLBACKS = frozenset({
+    "embedding-error", "daily-search-limit", "client-search-limit",
+    "usage-budget-unavailable", "query-too-long",
+})
+
 MCP_ACCEPTANCE_CALLS: dict[str, dict[str, Any]] = {
     "okg_get_catalog_info": {},
     "okg_search": {"params": {"q": "knowledge graph", "limit": 3}},
@@ -51,7 +56,7 @@ def assert_generation_metadata(payload: dict[str, Any], generation_id: str, labe
               and payload.get("searchMode") == "text-fallback"
               and payload.get("fallbackReason") == "embeddings-paused")
     allowed_fallback = (allow_embedding_fallback and payload.get("searchMode") == "text-fallback"
-                        and payload.get("fallbackReason") == "embedding-error")
+                        and payload.get("fallbackReason") in ALLOWED_EMBEDDING_FALLBACKS)
     if payload.get("searchMode") != "semantic" and not allowed_fallback and not paused:
         raise AssertionError(
             f"{label} is not semantic: mode={payload.get('searchMode')!r} "
@@ -69,7 +74,7 @@ def assert_generation_metadata(payload: dict[str, Any], generation_id: str, labe
         )
 
     if allowed_fallback:
-        print(f"{label}: verified {generation_id} with embedding-error text fallback", file=sys.stderr)
+        print(f"{label}: verified {generation_id} with {payload.get('fallbackReason')} text fallback", file=sys.stderr)
 
 
 def verify_http_surfaces(pages_url: str, api_url: str, generation_id: str, allow_embedding_fallback: bool = False) -> None:
@@ -135,7 +140,8 @@ async def verify_registered_mcp_tools(mcp: Any, generation_id: str, allow_embedd
             raise AssertionError(f"{name} failed: {output}")
         semantic = "**Search mode**: `semantic`" in output
         fallback = (allow_embedding_fallback and "**Search mode**: `text-fallback`" in output
-                    and "**Fallback reason**: `embedding-error`" in output)
+                    and any(f"**Fallback reason**: `{reason}`" in output
+                            for reason in ALLOWED_EMBEDDING_FALLBACKS))
         paused = (os.environ.get("EMBEDDINGS_PAUSED") == "true"
                   and "**Search mode**: `text-fallback`" in output
                   and "**Fallback reason**: `embeddings-paused`" in output)
@@ -162,7 +168,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--generation-id", required=True)
     parser.add_argument("--allow-embedding-fallback", action="store_true",
-                        help="Accept embedding-error text fallback only; catalog and vector generations must still match.")
+                        help="Accept embedding-error or usage-guard text fallback; catalog and vector generations must still match.")
     parser.add_argument("--pages-base-url", default=DEFAULT_PAGES_URL)
     parser.add_argument("--api-base-url", default=DEFAULT_API_URL)
     parser.add_argument("--timeout-seconds", type=int, default=300)

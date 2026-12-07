@@ -765,7 +765,7 @@ test("reuse keeps the deployed model and Worker index configuration", async () =
   assert.equal(DEFAULT_VECTORIZE_INDEX, "okg-catalog");
   const config = readFileSync(new URL("../wrangler.toml", import.meta.url), "utf8");
   assert.ok(config.includes(`index_name = "${DEFAULT_VECTORIZE_INDEX}"`));
-  assert.ok(config.includes('EMBEDDINGS_PAUSED = "true"'));
+  assert.ok(config.includes('EMBEDDINGS_PAUSED = "false"'));
 });
 
 test('inference retries reserve each attempt and budget exhaustion stops retrying', async t => {

@@ -438,6 +438,12 @@ class Task22SurfaceVerifierTests(unittest.TestCase):
         asyncio.run(verifier.verify_registered_mcp_tools(mcp, generation, True))
         with self.assertRaises(AssertionError):
             asyncio.run(verifier.verify_registered_mcp_tools(mcp, generation))
+        for reason in verifier.ALLOWED_EMBEDDING_FALLBACKS:
+            mcp.reason = reason
+            verifier.assert_generation_metadata(payload | {"fallbackReason": reason}, generation, "fixture", True)
+            asyncio.run(verifier.verify_registered_mcp_tools(mcp, generation, True))
+            with self.assertRaises(AssertionError):
+                verifier.assert_generation_metadata(payload | {"fallbackReason": reason, "vectorGenerationId": "old"}, generation, "fixture", True)
         mcp.reason = "api-error"
         with self.assertRaises(AssertionError):
             asyncio.run(verifier.verify_registered_mcp_tools(mcp, generation, True))
@@ -504,3 +510,15 @@ class PausedEmbeddingVerifierTests(Task22SurfaceVerifierTests):
         with patch.dict("os.environ", {"EMBEDDINGS_PAUSED": "false"}):
             with self.assertRaises(AssertionError):
                 self.verifier.assert_generation_metadata(payload, "new", "paused")
+
+
+class ResumedUsageGuardContractTests(unittest.TestCase):
+    def test_all_publishers_resume_with_guarded_current_tooling(self):
+        for name in ("update-data.yml", "deploy.yml", "publish-homepage.yml"):
+            self.assertIn('EMBEDDINGS_PAUSED: "false"', (ROOT / ".github/workflows" / name).read_text())
+        self.assertIn('EMBEDDINGS_PAUSED = "false"', (ROOT / "api/wrangler.toml").read_text())
+        homepage = (ROOT / ".github/workflows/publish-homepage.yml").read_text()
+        prepare = step_block(homepage, "Prepare existing API for unchanged catalog generation")
+        self.assertNotIn('homepage-baseline/api', prepare)
+        self.assertIn('npm --prefix api run vectors:ensure', prepare)
+        self.assertIn('npm --prefix api run vectors:verify', prepare)

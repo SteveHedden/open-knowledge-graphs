@@ -20,7 +20,7 @@ concurrency:
   queue: max
 
 env:
-  EMBEDDINGS_PAUSED: "true"
+  EMBEDDINGS_PAUSED: "false"
 
 jobs:
   publish:
@@ -85,16 +85,16 @@ jobs:
           python scripts/catalog_snapshot.py verify --root .
 
       # The API code is not redeployed. Register the unchanged dataset under
-      # the new manifest generation using the verified baseline's vector tooling.
+      # the new manifest generation using current, usage-guarded vector tooling.
       - name: Prepare existing API for unchanged catalog generation
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           OKG_DATA_DIR: ${{ github.workspace }}/data
         run: |
-          npm --prefix "$RUNNER_TEMP/homepage-baseline/api" ci
-          npm --prefix "$RUNNER_TEMP/homepage-baseline/api" run vectors:ensure
-          npm --prefix "$RUNNER_TEMP/homepage-baseline/api" run vectors:verify
+          npm --prefix api ci
+          npm --prefix api run vectors:ensure
+          npm --prefix api run vectors:verify
 
       - uses: actions/configure-pages@v5
       - name: Build verified Pages artifacts
