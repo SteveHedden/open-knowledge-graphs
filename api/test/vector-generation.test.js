@@ -118,3 +118,133 @@ test("only a non-ready generation provisions before seeding", async () => {
   });
   assert.deepEqual(calls, ["provision", "seed"]);
 });
+
+const reuseDatasets = {
+  ontologies: [
+    { title: "Unchanged", wikidataId: "https://www.wikidata.org/wiki/Q1" },
+    { title: "Edited", wikidataId: "https://www.wikidata.org/wiki/Q2" },
+    { title: "Old vector without hash", wikidataId: "https://www.wikidata.org/wiki/Q3" },
+    { title: "Wrong size", wikidataId: "https://www.wikidata.org/wiki/Q4" },
+  ],
+  software: [{ title: "New item", wikidataId: "https://www.wikidata.org/wiki/Q5" }],
+};
+
+function seedWithReuse({ previous, loader, embedBatch }) {
+  const embeddedTexts = [];
+  const upserted = [];
+  const states = [];
+  const key = (text) => `key:${text}`;
+  const run = seedVerifiedGeneration({
+    generationId: "G2",
+    datasets: reuseDatasets,
+    batchSize: 10,
+    embeddingKey: key,
+    embeddingDimensions: 2,
+    loadReusableVectors:
+      loader ||
+      (async (batch) => batch.map(({ item }) => previous[item.title] ?? null)),
+    embedBatch:
+      embedBatch ||
+      (async (texts) => {
+        embeddedTexts.push(...texts);
+        return texts.map(() => [0.9, 0.9]);
+      }),
+    upsertBatch: async (vectors) => {
+      upserted.push(...vectors);
+      return "mutation";
+    },
+    waitForVectors: async () => {},
+    verifyRepresentatives: async () => {},
+    writeReadiness: async (state) => states.push(state),
+  });
+  return { run, embeddedTexts, upserted, states, key };
+}
+
+test("unchanged items reuse earlier vectors; changed, unhashed, wrong-size and new items are embedded", async () => {
+  const unchangedText = "title: Unchanged";
+  const previous = {
+    Unchanged: { values: [0.1, 0.2], metadata: { textHash: `key:${unchangedText}` } },
+    Edited: { values: [0.3, 0.4], metadata: { textHash: "key:title: Edited before" } },
+    "Old vector without hash": { values: [0.5, 0.6], metadata: {} },
+    "Wrong size": { values: [0.7], metadata: { textHash: "key:title: Wrong size" } },
+  };
+  const { run, embeddedTexts, upserted } = seedWithReuse({ previous });
+  const result = await run;
+
+  assert.equal(result.reusedVectorCount, 1);
+  assert.equal(result.reused, false);
+  assert.deepEqual(result.mutationIds, ["mutation"]);
+  assert.equal(result.embedded, 4);
+  assert.deepEqual(embeddedTexts, [
+    "title: Edited",
+    "title: Old vector without hash",
+    "title: Wrong size",
+    "title: New item",
+  ]);
+  const byTitle = Object.fromEntries(upserted.map((vector) => [vector.metadata.title, vector]));
+  assert.deepEqual(byTitle.Unchanged.values, [0.1, 0.2]);
+  assert.deepEqual(byTitle.Edited.values, [0.9, 0.9]);
+  assert.equal(byTitle.Unchanged.id, "G2:ontologies:Q1");
+  assert.equal(byTitle.Unchanged.namespace, "G2");
+  assert.equal(byTitle.Unchanged.metadata.generationId, "G2");
+  for (const vector of upserted) {
+    assert.equal(vector.metadata.textHash, `key:title: ${vector.metadata.title}`);
+  }
+});
+
+test("a fully unchanged catalog makes no embedding call", async () => {
+  const previous = Object.fromEntries(
+    [...reuseDatasets.ontologies, ...reuseDatasets.software].map(({ title }) => [
+      title,
+      { values: [0.1, 0.2], metadata: { textHash: `key:title: ${title}` } },
+    ])
+  );
+  let calls = 0;
+  const { run } = seedWithReuse({
+    previous,
+    embedBatch: async (texts) => {
+      calls += 1;
+      return texts.map(() => [0, 0]);
+    },
+  });
+  const result = await run;
+  assert.equal(calls, 0);
+  assert.equal(result.reusedVectorCount, 5);
+  assert.equal(result.reused, false);
+});
+
+test("a failed reuse lookup falls back to embedding the batch", async () => {
+  const { run, embeddedTexts } = seedWithReuse({
+    loader: async () => {
+      throw new Error("get_by_ids unavailable");
+    },
+  });
+  const result = await run;
+  assert.equal(result.embedded, 5);
+  assert.equal(embeddedTexts.length, 5);
+});
+
+test("a fresh embedding of the wrong size fails the generation", async () => {
+  const { run, states } = seedWithReuse({
+    previous: {},
+    embedBatch: async (texts) => texts.map(() => [0.1, 0.2, 0.3]),
+  });
+  await assert.rejects(run, /dimension mismatch/);
+  assert.deepEqual(states.map(({ status }) => status), ["seeding", "failed"]);
+});
+
+test("reuse cannot be switched on without a key and a vector size", async () => {
+  await assert.rejects(
+    seedVerifiedGeneration({
+      generationId: "G2",
+      datasets: reuseDatasets,
+      loadReusableVectors: async () => [],
+      embedBatch: async () => [],
+      upsertBatch: async () => "m",
+      waitForVectors: async () => {},
+      verifyRepresentatives: async () => {},
+      writeReadiness: async () => {},
+    }),
+    /needs embeddingKey and embeddingDimensions/
+  );
+});

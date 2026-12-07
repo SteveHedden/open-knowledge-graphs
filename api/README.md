@@ -10,6 +10,11 @@ The API never treats the long-lived `okg-catalog` Vectorize index as one mutable
 
 ## Prepare a generation
 
+The existing index uses `@cf/baai/bge-base-en-v1.5` (768 dimensions).
+This change only reuses unchanged embeddings; it does not change the model,
+create a new index, or resume semantic search. The model/index migration and
+storage-capacity checks are tracked separately in #587.
+
 Apply the D1 readiness migration once:
 
 ```sh
@@ -47,7 +52,8 @@ The seeder:
 
 1. verifies the `dataset` and `category` string metadata indexes;
 2. writes a `seeding` readiness row;
-3. embeds the deterministic labeled projection in `src/semantic.js`;
+3. embeds the deterministic labeled projection in `src/semantic.js`, reusing
+   unchanged vectors (see below);
 4. upserts generation-qualified vectors into an isolated namespace;
 5. polls every generation-qualified expected ID until its vector and provenance are visible;
 6. after visibility stabilizes, verifies the generation's complete, exact ID inventory;
@@ -55,6 +61,22 @@ The seeder:
 8. only then marks the D1 row `ready`.
 
 A partial batch, visibility timeout, count mismatch, or representative-query failure records `failed`; it never marks the namespace ready.
+
+### Reusing unchanged vectors
+
+Each vector stores `textHash`, a SHA-256 of the model name, vector size and
+projection text. When seeding a new generation, the seeder finds the most
+recently verified `ready` generation in D1, fetches the same items from it by
+ID, and copies a vector only when its `textHash` and size match. Everything
+else (new or edited items, vectors written before `textHash` existed, missing
+vectors) is embedded. The copy is upserted under the new generation's ID,
+namespace and metadata, so each generation stays isolated and is verified as
+before. If the lookup fails, the batch is embedded in full.
+
+Between consecutive December 2026 catalog generations, 0 to 24 of about 3,870
+items changed, so a publish embeds tens of items instead of all of them. The
+model, vector size and default index name live in `src/embedding-config.js`,
+shared by the Worker and the scripts.
 
 `vectors:ensure` is idempotent: if the exact D1 readiness row, metadata indexes,
 ID inventory, counts, every vector's provenance, and representative namespace

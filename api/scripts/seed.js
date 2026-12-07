@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,14 +9,19 @@ import {
   expectedVectorIds,
   seedVerifiedGeneration,
 } from "../src/vector-generation.js";
+import {
+  DEFAULT_VECTORIZE_INDEX,
+  EMBED_DIMENSIONS,
+  EMBED_MODEL,
+} from "../src/embedding-config.js";
+import { vectorId } from "../src/semantic.js";
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
 const API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
 const DATABASE_ID =
   process.env.CLOUDFLARE_D1_DATABASE_ID || "bd880501-9e56-4102-a810-975631aeb045";
-const INDEX_NAME = process.env.VECTORIZE_INDEX_NAME || "okg-catalog";
-const EMBED_MODEL = "@cf/baai/bge-base-en-v1.5";
+const INDEX_NAME = process.env.VECTORIZE_INDEX_NAME || DEFAULT_VECTORIZE_INDEX;
 const BATCH_SIZE = Number.parseInt(process.env.VECTOR_BATCH_SIZE || "100", 10);
 const GET_BY_IDS_BATCH_SIZE = 20;
 const LIST_PAGE_SIZE = Number.parseInt(process.env.VECTOR_LIST_PAGE_SIZE || "1000", 10);
@@ -675,6 +681,49 @@ export async function verifyExistingGeneration(generationId, datasets) {
   return { generationId, counts, expectedIds, readiness };
 }
 
+/**
+ * Identifies the text a vector was made from, for this model and size. Equal
+ * keys mean an earlier vector can be copied instead of calling Workers AI.
+ */
+export function embeddingKey(projection) {
+  return createHash("sha256")
+    .update(`${EMBED_MODEL}\n${EMBED_DIMENSIONS}\n${projection}`)
+    .digest("hex");
+}
+
+export async function latestReadyGenerationOtherThan(generationId) {
+  const result = await d1Query(
+    `SELECT generation_id FROM vector_generations
+     WHERE status = 'ready' AND generation_id <> ?
+     ORDER BY verified_at DESC LIMIT 1`,
+    [generationId]
+  );
+  return d1Rows(result)[0]?.generation_id || null;
+}
+
+/**
+ * Looks up the same catalog items in an earlier ready generation. Returns one
+ * entry per batch item: the earlier vector, or null when it is absent or not
+ * from that generation. seedVerifiedGeneration decides whether to reuse it.
+ */
+export function reusableVectorLoader(sourceGenerationId, { getVectors = getVectorsByIds } = {}) {
+  if (!sourceGenerationId) return null;
+  return async (batch) => {
+    const ids = batch.map(({ dataset, item }) => vectorId(sourceGenerationId, dataset, item));
+    const vectors = await getVectors(ids);
+    const byId = new Map(
+      (Array.isArray(vectors) ? vectors : [])
+        .filter(
+          (vector) =>
+            vector?.namespace === sourceGenerationId &&
+            vector.metadata?.generationId === sourceGenerationId
+        )
+        .map((vector) => [vector.id, vector])
+    );
+    return ids.map((id) => byId.get(id) || null);
+  };
+}
+
 export async function main() {
   if (process.env.EMBEDDINGS_PAUSED === "true") {
     console.log("Embeddings paused: no vector generation, verification, or deletion performed.");
@@ -691,19 +740,31 @@ export async function main() {
       return verifyExistingGeneration(manifest.generationId, datasets);
     },
     provision: ensureMetadataIndexes,
-    seed: () =>
-      seedVerifiedGeneration({
+    seed: async () => {
+      let source = null;
+      try {
+        source = await latestReadyGenerationOtherThan(manifest.generationId);
+      } catch (error) {
+        console.warn(`No vector reuse: could not read earlier generations (${error.message})`);
+      }
+      if (source) console.log(`Reusing unchanged vectors from ready generation ${source}`);
+      return seedVerifiedGeneration({
         generationId: manifest.generationId,
         datasets,
         batchSize: BATCH_SIZE,
         embedBatch,
+        embeddingKey,
+        embeddingDimensions: EMBED_DIMENSIONS,
+        loadReusableVectors: reusableVectorLoader(source),
+        logFn: (message) => console.log(message),
         upsertBatch,
         waitForVectors: (expectedIds) =>
           waitForExpectedVectors(manifest.generationId, expectedIds),
         verifyRepresentatives: (representatives) =>
           verifyRepresentatives(manifest.generationId, representatives),
         writeReadiness: readinessWriter(new Date().toISOString()),
-      }),
+      });
+    },
   });
 
   if (result.reused) {

@@ -1,9 +1,9 @@
 import "../../site/shared-tags.js";
 import { formatVectorResult, matchesTextQuery } from "./semantic.js";
+import { EMBED_MODEL } from "./embedding-config.js";
 import {hasSearchIndexes, loadSearchIndexes, queryMatcher, hydrateMatches, resetSearchIndexCache} from './compact-search.js';
 
 const CACHE_TTL = 60 * 60;
-const EMBED_MODEL = "@cf/baai/bge-base-en-v1.5";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",

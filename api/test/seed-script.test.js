@@ -9,10 +9,12 @@ process.env.VECTOR_VERIFY_INTERVAL_MS = "0";
 const {
   anyVectorsByIds,
   embedBatch,
+  embeddingKey,
   ensureMetadataIndexes,
   fetchAndValidateAllVectors,
   getVectorsByIds,
   listAllVectorIds,
+  reusableVectorLoader,
   upsertBatch,
   validateExpectedVectors,
   verifyExistingGeneration,
@@ -718,4 +720,47 @@ test("full-vector verification rejects wrong generation, namespace, or dataset m
       ]),
     /provenance mismatch/
   );
+});
+
+test("embedding keys change with the text and are stable for equal text", () => {
+  assert.equal(embeddingKey("title: A"), embeddingKey("title: A"));
+  assert.notEqual(embeddingKey("title: A"), embeddingKey("title: B"));
+  assert.match(embeddingKey("title: A"), /^[0-9a-f]{64}$/);
+});
+
+test("reuse loader asks the earlier generation for the same items and drops foreign records", async () => {
+  const requested = [];
+  const loader = reusableVectorLoader("G1", {
+    getVectors: async (ids) => {
+      requested.push(...ids);
+      return [
+        { id: "G1:ontologies:Q1", namespace: "G1", values: [1], metadata: { generationId: "G1" } },
+        { id: "G1:software:Q2", namespace: "G0", values: [2], metadata: { generationId: "G0" } },
+      ];
+    },
+  });
+  const result = await loader([
+    { dataset: "ontologies", item: { wikidataId: "https://www.wikidata.org/wiki/Q1" } },
+    { dataset: "software", item: { wikidataId: "https://www.wikidata.org/wiki/Q2" } },
+    { dataset: "software", item: { wikidataId: "https://www.wikidata.org/wiki/Q3" } },
+  ]);
+  assert.deepEqual(requested, ["G1:ontologies:Q1", "G1:software:Q2", "G1:software:Q3"]);
+  assert.deepEqual(result.map((vector) => vector?.id ?? null), ["G1:ontologies:Q1", null, null]);
+});
+
+test("no earlier generation means no reuse loader", () => {
+  assert.equal(reusableVectorLoader(null), null);
+});
+
+// This PR must not silently perform the deferred model/index migration.
+test("reuse keeps the deployed model and Worker index configuration", async () => {
+  const { EMBED_MODEL, EMBED_DIMENSIONS, DEFAULT_VECTORIZE_INDEX } =
+    await import("../src/embedding-config.js");
+  const { readFileSync } = await import("node:fs");
+  assert.equal(EMBED_MODEL, "@cf/baai/bge-base-en-v1.5");
+  assert.equal(EMBED_DIMENSIONS, 768);
+  assert.equal(DEFAULT_VECTORIZE_INDEX, "okg-catalog");
+  const config = readFileSync(new URL("../wrangler.toml", import.meta.url), "utf8");
+  assert.ok(config.includes(`index_name = "${DEFAULT_VECTORIZE_INDEX}"`));
+  assert.ok(config.includes('EMBEDDINGS_PAUSED = "true"'));
 });
