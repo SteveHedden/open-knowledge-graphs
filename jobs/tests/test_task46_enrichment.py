@@ -293,9 +293,18 @@ def test_review_rebuild_discards_unsupported_existing_tags():
     assert [tag["label"] for tag in enriched["jobTags"]] == ["SPARQL"]
 
 
-def test_pinned_capital_one_record_adds_tq_data_world_and_sparql_only():
-    records = json.loads((REPO_ROOT / "data/jobs/jobs.json").read_text())
-    pinned = next(row for row in records if row["id"] == "firstparty:first-party-capital-one:R999238")
+def test_multi_tool_fixture_adds_tq_data_world_and_sparql_only():
+    # Frozen synthetic evidence: a regression test must survive removal of the
+    # original vacancy from the rolling production jobs dataset.
+    pinned = {
+        "id": "fixture:multi-tool-enrichment",
+        "title": "Ontology Engineer",
+        "description": (
+            "Experience with ontology tools: RDF, RDFS, OWL, SKOS, SHACL, "
+            "Protégé, TopQuadrant, PoolParty, Stardog, Amazon Neptune, "
+            "data.world, and SPARQL."
+        ),
+    }
     enriched = add_job_tags(add_catalog_mentions([pinned], index()))[0]
     qids = [row["qid"] for row in enriched["catalogMentions"]]
     expected = [
@@ -304,7 +313,7 @@ def test_pinned_capital_one_record_adds_tq_data_world_and_sparql_only():
         "Q54871",  # SPARQL now has an admitted resource page as well as a job tag.
     ]
     # Admission is intentionally page-backed. Scheduled catalog refreshes may
-    # remove a page without changing the pinned JD or its supported mentions.
+    # remove a page without changing the fixture or its supported mentions.
     pages = json.loads((REPO_ROOT / "data/page_qids.json").read_text())
     page_backed = {
         qid for kind in ("resource", "software")
