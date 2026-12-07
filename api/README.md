@@ -11,9 +11,10 @@ The API never treats the long-lived `okg-catalog` Vectorize index as one mutable
 ## Prepare a generation
 
 The existing index uses `@cf/baai/bge-base-en-v1.5` (768 dimensions).
-Vector reuse and profile-scoped readiness are implemented. The model, index
-and embedding pause remain unchanged. Storage inventory, retrieval-quality
-evaluation and the actual model/index rollout remain tracked in #587.
+Semantic search resumes on this existing model and index after verifying the
+current and rollback catalog generations. Vector reuse, profile-scoped readiness
+and fail-closed usage budgets are enabled; the smaller model was not adopted
+after the targeted retrieval comparison (#587).
 
 Apply the D1 readiness migration once:
 
@@ -151,11 +152,10 @@ traffic. Rollback requires the matching Worker/index configuration and verified
 vectors for the target catalog; keeping old D1 rows alone is not enough. Do not
 remove the old index until the rollback and account-wide capacity plan permits it.
 
-This readiness work does not create a new index, invoke inference, apply remote
-migrations, change retention policy or remove `EMBEDDINGS_PAUSED`. Keep the pause
-until account inventory, capacity during overlap, model quality and rollout checks
-are complete. Do not run the migration/provisioning commands above merely because
-this code has merged.
+Profile support alone does not authorize a model migration. Future switches still
+require inventory, capacity, model-quality and rollout checks. The current resume
+keeps the original model and index, verifies both retained generations, and uses
+the usage safeguards below.
 
 ## Semantic usage safeguards
 

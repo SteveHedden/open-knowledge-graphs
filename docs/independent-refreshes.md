@@ -155,13 +155,15 @@ Actions records each acquisition/classification/build/deploy phase duration.
 Snapshot CLI phases additionally emit elapsed seconds; classification reports
 processed/uncached/reused records; page generation reports generated/reused counts.
 
-## Temporary embedding pause (2026-09-25)
+## Guarded semantic search resume (2026-12-07)
 
-`EMBEDDINGS_PAUSED=true` is set in both publication workflows and the API Worker configuration. Publication continues with verified catalog files and API/MCP text search against the current catalog. Query embeddings, vector provisioning/seeding, vector readiness checks and pruning are paused. Existing vectors and readiness records are retained; an older vector generation is reported truthfully and is not used to answer searches for the newer catalog.
+`EMBEDDINGS_PAUSED=false` is set in the publication workflows and API Worker configuration. Semantic search uses the existing bge-base model (768 dimensions) on `okg-catalog`, with verified current and rollback generations. The smaller model performed worse in the targeted retrieval comparison and was not adopted.
 
-To resume, remove the pause from both workflows and `api/wrangler.toml`, then prepare and verify vectors before enabling semantic publication again. The pause does not claim that the new catalog has matching vectors.
+The earlier pause followed Workers AI quota exhaustion from embedding every record for every generation. Seeding now copies vectors with unchanged text and embeds only new or edited records. D1 usage budgets bound searches, seed attempts (including retries), and representative verification queries; unavailable or exhausted search budgets return current-catalog text search. These operation limits are not a whole-account dollar cap.
 
-The pause followed Workers AI quota exhaustion: every new catalog generation re-embedded all items (about 300,000 input tokens, est.). Seeding now copies vectors whose text is unchanged from the latest ready generation and embeds only new or edited items (see `api/README.md`, "Reusing unchanged vectors"). The first newly seeded generation without a reusable hashed source still embeds everything once. Existing ready generations retain their read-only verification path. The model remains bge-base (768 dimensions) on `okg-catalog`; storage limits, migration and search-quality evaluation remain prerequisites to resuming semantic search (#587).
+Homepage publication uses current, usage-guarded vector tooling with its staged catalog data. The publication verifier permits explicit usage-guard fallback only when catalog and vector generations still match. It continues to reject stale or missing vector generations.
+
+For an emergency pause, set `EMBEDDINGS_PAUSED=true` in `api/wrangler.toml` and all three publication workflows, then deploy the Worker. Text search continues against the current catalog. Verify retained generations before resuming.
 
 ## Related-resource discovery fallback
 
@@ -199,8 +201,8 @@ other profiles use separate, composite-keyed records. Worker readiness, seeding,
 reuse lookup and pruning share this selection. No old readiness is automatically
 adopted by a new index. A future model switch must provision and verify all retained
 catalog generations in that profile, budget old/new storage overlap, and preserve
-a verified rollback path before unpausing. This code change itself leaves both
-workflow pause settings and the deployed model/index unchanged.
+a verified rollback path before switching traffic. The guarded resume keeps
+the existing model and index.
 
 
 Semantic search and seeding now have separate atomic daily usage allowances
