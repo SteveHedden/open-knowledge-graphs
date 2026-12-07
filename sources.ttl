@@ -2957,3 +2957,15 @@ src:include-Q28454585 a okg:SourceInclusion ;
     okg:sourceDataset src:WikidataDataset ;
     okg:sourceEntity wd:Q28454585 ;
     okg:targetTerm okg:Taxonomy .
+
+# Reviewed ontology-querying prototype; do not misclassify it to fit discovery.
+src:include-Q138493827 a okg:SourceInclusion ;
+    dcterms:description "HPO Explorer is a standalone Java prototype that reads Human Phenotype Ontology terms, follows is_a ancestors and answers file-based queries. Include this ontology-querying software through individual review; it is not the HPO ontology, a knowledge graph, an ontology editor or a graph database. No open-source license or current release is inferred. Remove this exception if an appropriate supported class later covers it."@en ;
+    dcterms:source <https://github.com/EduardVar/HPO-Explorer/blob/1bc067b0078a981a399896d1d7de5ef70bc69ce0/README.md>,
+        <https://github.com/EduardVar/HPO-Explorer/blob/1bc067b0078a981a399896d1d7de5ef70bc69ce0/src/HPOExplorer.java>,
+        <https://github.com/openknowledgegraphs/open-knowledge-graphs/issues/555> ;
+    okg:catalogDataset <https://openknowledgegraphs.com/datasets/software> ;
+    okg:projectionValue "Software" ;
+    okg:sourceDataset src:WikidataDataset ;
+    okg:sourceEntity wd:Q138493827 ;
+    okg:targetTerm okg:Software .
