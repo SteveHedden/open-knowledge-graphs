@@ -32,7 +32,7 @@ npm run vectors:provision
 
 `vectors:ensure` performs this provisioning automatically for a missing or
 non-ready generation before its first upsert. A generation already marked
-`ready` is immutable: ensure uses a strictly read-only verification path, and
+`ready` is immutable: ensure uses a verification path that does not rewrite vectors or generation readiness, and
 any missing metadata index or vector mismatch aborts instead of reseeding it.
 
 From the exact catalog commit/worktree that will be published, ensure its `data/manifest.json` generation:
@@ -80,9 +80,9 @@ shared by the Worker and the scripts.
 
 `vectors:ensure` is idempotent: if the exact D1 readiness row, metadata indexes,
 ID inventory, counts, every vector's provenance, and representative namespace
-queries already verify, it performs zero embeddings and zero Vectorize writes.
+queries already verify, it performs zero embeddings and zero Vectorize writes; paid verification queries still reserve usage counters.
 If that read-only check fails for a ready row, the command fails closed. Use
-`npm run vectors:verify` for the same strict read-only acceptance check. Both
+`npm run vectors:verify` for the same acceptance check without vector/readiness mutations. Both
 commands accept `OKG_DATA_DIR` so rollback workflows can operate on an exact
 target worktree.
 
@@ -138,7 +138,7 @@ dimension counts from sharing one physical index; use a separate index for each.
 
 Apply migrations and run `vectors:provision` before first use of a new profile.
 Provisioning registers its identity before any Vectorize metadata writes. A ready
-row is verified read-only; failure does not provision, reseed or adopt a row from
+row is verified without rewriting its vectors or readiness; failure does not provision, reseed or adopt a row from
 another profile. A missing schema makes verification fail closed and the Worker
 use text fallback. Pruning requires ready retained generations in the selected
 profile, accesses only that physical index, and updates only its readiness rows.
@@ -156,3 +156,30 @@ migrations, change retention policy or remove `EMBEDDINGS_PAUSED`. Keep the paus
 until account inventory, capacity during overlap, model quality and rollout checks
 are complete. Do not run the migration/provisioning commands above merely because
 this code has merged.
+
+## Semantic usage safeguards
+
+The Worker reserves an atomic D1 allowance before calling AI or Vectorize:
+1,000 semantic search attempts per UTC day across profiles and endpoints, with
+20 attempts per client per minute. Queries longer than 512 characters use text
+fallback. Missing counters, D1 failures and exhausted allowances also fall back
+to the current text catalog without calling either paid search service. Client
+identifiers are daily SHA-256 hashes of Cloudflare's connecting IP, not raw IPs.
+Repeated embeddings are cached per Worker isolate for five minutes (128 entries);
+the daily reservation still applies to every Vectorize search. Failed requests
+and client-throttled requests are not refunded, so limits fail conservatively.
+
+Seeding reserves at most 5,000 input texts per UTC day, including every retry.
+Representative verification queries have a separate 200/day allowance. Seed
+budget exhaustion fails the candidate before it can be marked ready. Generation
+and vector verification remain immutable, but usage counters advance for paid
+verification queries. Migration `0003_semantic_usage.sql` creates these counters;
+provisioning also creates them and removes counter rows older than seven days.
+The public Worker never creates a missing table on demand.
+
+These are operation ceilings for these code paths, not a hard cap on the entire
+Cloudflare bill. They do not cover unrelated Workers, other scripts or other
+Cloudflare products. Keep account spending controls enabled. Do not bypass a
+budget failure by resetting counters or changing the date; use text fallback
+and retry after the next UTC day. The limits are code-reviewed constants rather
+than URL or environment overrides.

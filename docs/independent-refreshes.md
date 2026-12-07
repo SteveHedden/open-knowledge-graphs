@@ -201,3 +201,12 @@ adopted by a new index. A future model switch must provision and verify all reta
 catalog generations in that profile, budget old/new storage overlap, and preserve
 a verified rollback path before unpausing. This code change itself leaves both
 workflow pause settings and the deployed model/index unchanged.
+
+
+Semantic search and seeding now have separate atomic daily usage allowances
+(`api/src/semantic-budget.js`). Exhausted public-search allowances use current
+text fallback. Exhausted seeding allowances fail candidate preparation, preserving
+existing ready generations and publication rollback; retries cannot bypass the
+allowance. Usage counters are separate from immutable generation readiness.
+These controls supplement product spending limits, not an account-wide invoice
+cap. See the API README for concrete limits and failure behavior.

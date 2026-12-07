@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import {reservation, USAGE_SCHEMA, MAX_SEED_TEXTS_PER_DAY, MAX_VERIFY_QUERIES_PER_DAY} from "../src/semantic-budget.js";
 import { readinessQueries } from "../src/vector-readiness.js";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -262,6 +263,10 @@ export async function ensureReadinessTable() {
   for (const statement of readiness.schema.split(";").map((sql) => sql.trim()).filter(Boolean)) {
     await d1Query(statement);
   }
+  for (const statement of USAGE_SCHEMA.split(";").map(sql => sql.trim()).filter(Boolean)) {
+    await d1Query(statement);
+  }
+  await d1Query("DELETE FROM semantic_usage WHERE period < ?", [new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10)]);
   if (readiness.registration) {
     await d1Query(readiness.registration.sql, readiness.registration.params);
   }
@@ -274,6 +279,12 @@ function readinessWriter(startedAt) {
   };
 }
 
+export async function reserveScriptUsage(scope, amount, limit) {
+  const q = reservation(scope, new Date().toISOString().slice(0, 10), amount, limit);
+  const result = await d1Query(q.sql, q.params);
+  if (!d1Rows(result).length) throw new Error(`Semantic usage budget exhausted: ${scope}`);
+}
+
 export async function embedBatch(
   projections,
   {
@@ -281,10 +292,13 @@ export async function embedBatch(
     deadline = nowFn() + VERIFY_TIMEOUT_MS,
     sleepFn = sleep,
     logFn = console.warn,
+    reserveFn = reserveScriptUsage,
   } = {}
 ) {
   let retryInterval = EMBED_RETRY_INITIAL_INTERVAL_MS;
   for (let attempt = 1; ; attempt += 1) {
+    // Every attempt, including retries, spends from the daily text allowance.
+    await reserveFn('seed-texts', projections.length, MAX_SEED_TEXTS_PER_DAY);
     try {
       const result = await cloudflareJson(`${API_BASE}/ai/run/${EMBED_MODEL}`, {
         method: "POST",
@@ -568,6 +582,7 @@ export async function waitForExpectedVectors(generationId, expectedIds) {
 
 async function verifyRepresentatives(generationId, representatives) {
   for (const representative of representatives) {
+    await reserveScriptUsage('verification-queries', 1, MAX_VERIFY_QUERIES_PER_DAY);
     const result = await cloudflareJson(`${API_BASE}/vectorize/v2/indexes/${INDEX_NAME}/query`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
