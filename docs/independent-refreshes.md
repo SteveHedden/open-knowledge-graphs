@@ -26,6 +26,13 @@ existing per-request Wikidata retry limits and a 90-minute overall cap. Jobs ret
 source-specific budgets, bounded parallel fetches, last-good source evidence,
 manual single-source/force/dry-run controls and a 180-minute cap. A failed source
 can coexist with successfully refreshed sources in one complete jobs snapshot.
+When some selected sources fail, the final jobs step records a warning and a step
+summary naming the count, and the refresh still succeeds so publication proceeds
+with the validated snapshot, provided all other required steps succeed. Failed
+sources keep last-good postings where available; sources without prior data remain
+isolated failures. Sources not yet due for refresh may retain their existing data
+without being counted as failures. The gate fails for missing or invalid counts,
+zero selected sources, or failure of every selected source (`.github/workflows/scripts/jobs_source_failure_gate.py`).
 Refreshes have separate non-cancelling concurrency groups. They acquire no deployment
 lock and never push generated data to main.
 
