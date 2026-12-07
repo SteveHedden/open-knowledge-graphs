@@ -169,10 +169,13 @@ jobs:
             echo "- sourcesWithHardFailures: ${{ steps.refresh.outputs.failures || 'unknown' }}"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Fail the run if any source hard-failed
+      # A failed source keeps last-good postings where available; the snapshot with every
+      # other source's changes is already stored. Warn on partial failures so the
+      # refresh batch still succeeds and the catalog publishes; fail only when the
+      # refresh counts are missing/invalid, no sources were selected, or all failed.
+      - name: Check source counts and report partial failures
         if: always()
-        run: |
-          if [ "${{ steps.refresh.outputs.failures }}" != "0" ]; then
-            echo "One or more sources failed to refresh (not a refresh-interval skip); see logs above." >&2
-            exit 1
-          fi
+        env:
+          JOBS_SOURCE_FAILURES: ${{ steps.refresh.outputs.failures }}
+          JOBS_SOURCE_COUNT: ${{ steps.refresh.outputs.sources }}
+        run: python ../.github/workflows/scripts/jobs_source_failure_gate.py

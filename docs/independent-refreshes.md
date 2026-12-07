@@ -26,6 +26,13 @@ existing per-request Wikidata retry limits and a 90-minute overall cap. Jobs ret
 source-specific budgets, bounded parallel fetches, last-good source evidence,
 manual single-source/force/dry-run controls and a 180-minute cap. A failed source
 can coexist with successfully refreshed sources in one complete jobs snapshot.
+When some selected sources fail, the final jobs step records a warning and a step
+summary naming the count, and the refresh still succeeds so publication proceeds
+with the validated snapshot, provided all other required steps succeed. Failed
+sources keep last-good postings where available; sources without prior data remain
+isolated failures. Sources not yet due for refresh may retain their existing data
+without being counted as failures. The gate fails for missing or invalid counts,
+zero selected sources, or failure of every selected source (`.github/workflows/scripts/jobs_source_failure_gate.py`).
 Refreshes have separate non-cancelling concurrency groups. They acquire no deployment
 lock and never push generated data to main.
 
@@ -165,3 +172,18 @@ turn creator-only matches into qualifying software recommendations. All candidat
 must still have published pages, and the maximum remains five suggestions.
 Regenerating these links requires the full Publish Catalog Generation action;
 `ui_only` does not rebuild recommendations.
+
+## Pull-request validation
+
+Full CI treats the PR checkout as maintained inputs, not as a sealed publication.
+It pins `catalog-current` to a commit and verifies both published manifests before
+building anything. `scripts/ci_catalog.py` then creates a disposable worktree at
+the PR revision, checks the input RDF/JSON and classification evidence, and runs
+the existing assembly and page-generation pipeline over the checked-in datasets.
+No source refresh, classification API call, publication, or ref update occurs.
+Offline page generation retains only verified, unchanged page membership from the
+published baseline; new or changed homepages still need live verification during
+publication. Candidate validation runs before its new manifests are sealed.
+Regression, jobs, API, and MCP tests run in this consistent candidate, followed by
+catalog, classification, and manifest checks. Source checkout files and published
+snapshot files remain unchanged. UI/homepage-only validation keeps its own path.
