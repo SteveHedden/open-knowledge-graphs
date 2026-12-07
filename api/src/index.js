@@ -4,6 +4,8 @@ import { EMBED_MODEL, embeddingProfile } from "./embedding-config.js";
 import {hasSearchIndexes, loadSearchIndexes, queryMatcher, hydrateMatches, resetSearchIndexCache} from './compact-search.js';
 import { readinessQueries } from "./vector-readiness.js";
 
+import {searchAllowance, cachedEmbedding, resetEmbeddingCache} from "./semantic-budget.js";
+
 const CACHE_TTL = 60 * 60;
 
 const CORS_HEADERS = {
@@ -18,6 +20,7 @@ export class CatalogUnavailableError extends Error {}
 
 export function resetCatalogCache() {
   resetSearchIndexCache();
+  resetEmbeddingCache();
   catalogCache = { generationId: null, manifestFingerprint: null, datasets: new Map() };
 }
 
@@ -33,7 +36,7 @@ export default {
       if (path === "/" || path === "" || path === "/health") return await handleRoot(env);
       if (path === "/tags") return await handleTags(url, env);
       if (path === "/search" || path === "/ontologies" || path === "/software") {
-        return await handleSearch(url, env, path);
+        return await handleSearch(url, env, path, request);
       }
       return json({ error: "Not found" }, 404);
     } catch (error) {
@@ -86,7 +89,7 @@ export async function handleRoot(env) {
   });
 }
 
-export async function handleSearch(url, env, path) {
+export async function handleSearch(url, env, path, request) {
   const q = (url.searchParams.get("q") || "").trim();
   const category = url.searchParams.get("category") || "";
   const type = url.searchParams.get("type") || "";
@@ -113,6 +116,9 @@ export async function handleSearch(url, env, path) {
   }
 
   if (mode.searchMode === "semantic") {
+    const denied = await searchAllowance(env, request, q);
+    if (denied) return fallbackSearch(env, params, manifest, vectorState.vectorGenerationId, denied);
+
     let embedding;
     try {
       embedding = await embed(env, q);
@@ -268,10 +274,12 @@ function selectedDatasets(path, type) {
 
 async function embed(env, text) {
   if (!env.AI) throw new Error("Workers AI binding is unavailable");
-  const result = await env.AI.run(EMBED_MODEL, { text: [text] });
-  const embedding = result?.data?.[0];
-  if (!Array.isArray(embedding)) throw new Error("Workers AI returned no embedding");
-  return embedding;
+  return cachedEmbedding(EMBED_MODEL, text, async () => {
+    const result = await env.AI.run(EMBED_MODEL, { text: [text] });
+    const embedding = result?.data?.[0];
+    if (!Array.isArray(embedding)) throw new Error("Workers AI returned no embedding");
+    return embedding;
+  });
 }
 
 export async function getVectorState(env, catalogGenerationId, profile = embeddingProfile()) {

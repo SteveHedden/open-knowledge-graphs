@@ -366,6 +366,7 @@ test("embedding retries transient Cloudflare failures with bounded backoff", asy
   });
 
   const embeddings = await embedBatch(["first", "second"], {
+    reserveFn: async () => {},
     deadline: 10000,
     nowFn: () => now,
     sleepFn: async (milliseconds) => {
@@ -403,6 +404,7 @@ test("embedding stops retrying transient failures at its deadline", async (t) =>
 
   await assert.rejects(
     embedBatch(["text"], {
+    reserveFn: async () => {},
       deadline: 2500,
       nowFn: () => now,
       sleepFn: async (milliseconds) => {
@@ -438,6 +440,7 @@ test("embedding does not retry permanent Cloudflare client errors", async (t) =>
 
   await assert.rejects(
     embedBatch(["text"], {
+    reserveFn: async () => {},
       sleepFn: async (milliseconds) => delays.push(milliseconds),
     }),
     /Cloudflare API error \(403\): Forbidden/
@@ -763,4 +766,15 @@ test("reuse keeps the deployed model and Worker index configuration", async () =
   const config = readFileSync(new URL("../wrangler.toml", import.meta.url), "utf8");
   assert.ok(config.includes(`index_name = "${DEFAULT_VECTORIZE_INDEX}"`));
   assert.ok(config.includes('EMBEDDINGS_PAUSED = "true"'));
+});
+
+test('inference retries reserve each attempt and budget exhaustion stops retrying', async t => {
+ const original=globalThis.fetch;t.after(()=>{globalThis.fetch=original;});
+ let calls=0,reservations=0;
+ globalThis.fetch=async()=>{calls++;return Response.json({success:false,errors:[{message:'retry'}]},{status:503});};
+ await assert.rejects(embedBatch(['one','two'],{
+  reserveFn:async(scope,amount,limit)=>{assert.equal(scope,'seed-texts');assert.equal(amount,2);assert.equal(limit,5000);if(++reservations===2)throw Error('budget exhausted');},
+  sleepFn:async()=>{},logFn:()=>{},
+ }),/budget exhausted/);
+ assert.equal(calls,1);assert.equal(reservations,2);
 });

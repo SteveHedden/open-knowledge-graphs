@@ -13,6 +13,7 @@ function makeDb({ rows = {}, latest = null } = {}) {
           return this;
         },
         async first() {
+          if (sql.includes("INSERT INTO semantic_usage")) return {used: 1};
           if (sql.includes("WHERE generation_id = ?")) return rows[this.args[0]] || null;
           if (sql.includes("WHERE status = 'ready'")) return latest;
           return null;
@@ -392,4 +393,20 @@ test("embedding pause serves current text results without invoking AI or old vec
   assert.equal(body.vectorGenerationId, "G1");
   assert.equal(body.results[0].title, "New RDF tool");
   assert.equal(calls, 0);
+});
+
+test('exhausted or unavailable usage budget falls back without AI or Vectorize calls', async t => {
+ const origin=originFixture({software:[{title:'Graph tool',wikidataId:'https://www.wikidata.org/wiki/Q2'}]});
+ withFetch(t,origin.fetchImpl);
+ for(const fail of [false,true]) {
+  const db=makeDb({rows:{G1:{generation_id:'G1',status:'ready',vector_count:1}}});
+  const prepare=db.prepare.bind(db);
+  db.prepare=sql=>sql.includes('INSERT INTO semantic_usage')?{bind(){return{first:async()=>{if(fail)throw Error('D1 unavailable');return null;}};}}:prepare(sql);
+  const env={ORIGIN:'https://origin.test',DB:db,
+   AI:{run:()=>assert.fail('budget denied AI')},VECTORIZE:{query:()=>assert.fail('budget denied Vectorize')}};
+  const {response,body}=await requestJson(env,'/software?q=graph');
+  assert.equal(response.status,200);assert.equal(body.searchMode,'text-fallback');
+  assert.equal(body.fallbackReason,fail?'usage-budget-unavailable':'daily-search-limit');
+  assert.equal(body.results[0].title,'Graph tool');
+ }
 });
