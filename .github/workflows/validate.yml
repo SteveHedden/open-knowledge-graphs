@@ -76,12 +76,12 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install -r jobs/requirements.txt
-          pip install -e mcp-server
 
       - name: Pin and verify published snapshot; build offline CI candidate
         if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PYTHONUNBUFFERED: "1"
         run: |
           published_sha=$(git rev-parse 'refs/tags/catalog-current^{commit}')
           git worktree add --detach "$RUNNER_TEMP/ci-published" "$published_sha"
