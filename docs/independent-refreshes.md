@@ -6,7 +6,7 @@ Task 50 retains contextual classification APIs; the API-free review queue is Tas
 
 ```mermaid
 flowchart LR
-  B[Combined resource/software refresh 05:23 UTC] --> R[Resource refresh]
+  B[Combined resource/software refresh 06:17 UTC] --> R[Resource refresh]
   B --> S[Software refresh]
   R --> RS[Immutable resource snapshot]
   S --> SS[Immutable software snapshot]
@@ -21,7 +21,7 @@ flowchart LR
   D --> L[Live checks then advance generation pointers]
 ```
 
-Use **Refresh Resources and Software** (`refresh-catalog-data.yml`) to update both catalogs. It starts the two refresh jobs in parallel, and its completion requests publication after both jobs finish. The nightly 05:23 UTC schedule uses this combined action. Individual resource and software actions remain available for a single-dataset retry; they no longer have separate staggered schedules. All three dataset refreshes also support manual dispatch. Resource/software workflows use
+Use **Refresh Resources and Software** (`refresh-catalog-data.yml`) to update both catalogs. It starts the two refresh jobs in parallel, and its completion requests publication after both jobs finish. The nightly 06:17 UTC schedule (00:17 Costa Rica) uses this combined action. Individual resource and software actions remain available for a single-dataset retry; they no longer have separate staggered schedules. All three dataset refreshes also support manual dispatch. Resource/software workflows use
 existing per-request Wikidata retry limits and a 90-minute overall cap. Jobs retain
 source-specific budgets, bounded parallel fetches, last-good source evidence,
 manual single-source/force/dry-run controls and a 180-minute cap. A failed source

@@ -72,7 +72,7 @@ def test_combined_refresh_and_barrier_precede_publication():
 
 def test_midnight_batch_is_the_only_automatic_publication_trigger():
     combined = (ROOT / '.github/workflows/refresh-catalog-data.yml').read_text()
-    assert 'cron: "0 6 * * *"' in combined
+    assert 'cron: "17 6 * * *"' in combined
     assert 'uses: ./.github/workflows/update-jobs.yml' in combined
     assert 'secrets: inherit' in combined
     publisher = (ROOT / '.github/workflows/update-data.yml').read_text()
