@@ -6,22 +6,23 @@ Task 50 retains contextual classification APIs; the API-free review queue is Tas
 
 ```mermaid
 flowchart LR
-  B[Combined resource/software refresh 06:17 UTC] --> R[Resource refresh]
+  B[Combined resources/software/jobs refresh 06:17 UTC] --> R[Resource refresh]
   B --> S[Software refresh]
   R --> RS[Immutable resource snapshot]
   S --> SS[Immutable software snapshot]
-  J[Jobs refresh 03:00 UTC] --> JS[Immutable jobs snapshot]
+  B --> J[Jobs refresh]
+  J --> JS[Immutable jobs snapshot]
   RS --> P[Pin snapshots and code]
   SS --> P
   JS --> P
-  M[Manual or daily 06:23 recovery] --> P
+  M[Manual publication] --> P
   P --> A[Reconcile registries and stored tag projections]
   A --> V[Validate data and page membership]
   V --> D[One serialized site/API/vector publication]
   D --> L[Live checks then advance generation pointers]
 ```
 
-Use **Refresh Resources and Software** (`refresh-catalog-data.yml`) to update both catalogs. It starts the two refresh jobs in parallel, and its completion requests publication after both jobs finish. The nightly 06:17 UTC schedule (00:17 Costa Rica) uses this combined action. Individual resource and software actions remain available for a single-dataset retry; they no longer have separate staggered schedules. All three dataset refreshes also support manual dispatch. Resource/software workflows use
+Use **Refresh Resources Software and Jobs** (`refresh-catalog-data.yml`) to update all three datasets. It starts the three refresh jobs in parallel, and successful completion requests publication after they finish. The nightly 06:17 UTC schedule (00:17 Costa Rica) uses this combined action. Scheduled starts may be delayed by GitHub; there is no separate publication recovery cron. Individual resource and software actions remain available for a single-dataset retry; they no longer have separate staggered schedules. All three dataset refreshes also support manual dispatch. Resource/software workflows use
 existing per-request Wikidata retry limits and a 90-minute overall cap. Jobs retain
 source-specific budgets, bounded parallel fetches, last-good source evidence,
 manual single-source/force/dry-run controls and a 180-minute cap. A failed source
