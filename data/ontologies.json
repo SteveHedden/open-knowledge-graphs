@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T12:11:57Z",
+  "generatedAt": "2026-12-07T23:28:55Z",
   "items": [
     {
       "aliases": [
@@ -111667,7 +111667,10 @@
     {
       "aliases": [],
       "canonicalUrl": "https://openknowledgegraphs.com/resource/en-q138495034/",
-      "categories": [],
+      "categories": [
+        "Life sciences"
+      ],
+      "category": "Life sciences",
       "description": "ontology for describing glycan-binding interactions",
       "detailStatements": [
         {
@@ -111692,7 +111695,24 @@
           "status": "pending",
           "vocabularyVersion": "1.0.0"
         },
-        "domains": [],
+        "domains": [
+          {
+            "broader": [
+              "https://openknowledgegraphs.com/ontology#LifeSciencesHealthcare"
+            ],
+            "catalogPages": [],
+            "evidence": {
+              "field": "description",
+              "method": "human-review",
+              "phrase": "glycan-binding interactions",
+              "reviewState": "reviewed",
+              "source": "https://github.com/SteveHedden/open-knowledge-graphs/issues/554",
+              "vocabularyVersion": "1.0.0"
+            },
+            "id": "https://openknowledgegraphs.com/ontology#LifeSciences",
+            "label": "Life sciences"
+          }
+        ],
         "tools": []
       },
       "title": "GlycanBind",
@@ -112438,6 +112458,7 @@
         "Environment & Agriculture"
       ],
       "category": "Environment & Agriculture",
+      "description": "OWL ontology representing the GOLD ecosystem classification",
       "detailStatements": [
         {
           "label": "https://bioportal.bioontology.org/ontologies/GOLDTERMS",
@@ -112449,6 +112470,18 @@
           "value": {
             "type": "uri",
             "value": "https://bioportal.bioontology.org/ontologies/GOLDTERMS"
+          }
+        },
+        {
+          "label": "https://github.com/cmungall/gold-ontology",
+          "property": "http://www.wikidata.org/entity/P1324",
+          "propertyLabel": "source code repository URL",
+          "qualifiers": [],
+          "rank": "http://wikiba.se/ontology#NormalRank",
+          "statement": "http://www.wikidata.org/entity/statement/Q138494941-BAF1169F-6BDF-4B64-8D8F-CCAA65D50AF7",
+          "value": {
+            "type": "uri",
+            "value": "https://github.com/cmungall/gold-ontology"
           }
         }
       ],
@@ -112479,9 +112512,11 @@
         ],
         "tools": []
       },
+      "sourceRepo": "https://github.com/cmungall/gold-ontology",
       "title": "GOLD Ecosystem Classification",
       "types": [
-        "KnowledgeGraph"
+        "KnowledgeGraph",
+        "Ontology"
       ],
       "uses": [],
       "wikidataId": "https://www.wikidata.org/wiki/Q138494941"
@@ -112551,6 +112586,7 @@
       "aliases": [],
       "canonicalUrl": "https://openknowledgegraphs.com/resource/en-q138494594/",
       "categories": [],
+      "description": "plant gene functional annotation ontology published by GoMapMan",
       "detailStatements": [
         {
           "label": "https://bioportal.bioontology.org/ontologies/GMM",
@@ -112579,7 +112615,8 @@
       },
       "title": "GoMapMan",
       "types": [
-        "KnowledgeGraph"
+        "KnowledgeGraph",
+        "Ontology"
       ],
       "uses": [],
       "wikidataId": "https://www.wikidata.org/wiki/Q138494594"
@@ -113284,7 +113321,20 @@
         "Life Sciences & Healthcare"
       ],
       "category": "Life Sciences & Healthcare",
+      "description": "ontology extension for describing anatomical graphics",
       "detailStatements": [
+        {
+          "label": "https://github.com/endlessforms-info/GDO-GDOA",
+          "property": "http://www.wikidata.org/entity/P1324",
+          "propertyLabel": "source code repository URL",
+          "qualifiers": [],
+          "rank": "http://wikiba.se/ontology#NormalRank",
+          "statement": "http://www.wikidata.org/entity/statement/Q138494233-9EDFD83E-2CBA-4226-A828-C776FA320F49",
+          "value": {
+            "type": "uri",
+            "value": "https://github.com/endlessforms-info/GDO-GDOA"
+          }
+        },
         {
           "label": "https://bioportal.bioontology.org/ontologies/GDOA",
           "property": "http://www.wikidata.org/entity/P856",
@@ -113325,9 +113375,11 @@
         ],
         "tools": []
       },
+      "sourceRepo": "https://github.com/endlessforms-info/GDO-GDOA",
       "title": "Graphic Descriptor Ontology Anatomy Extension",
       "types": [
-        "KnowledgeGraph"
+        "KnowledgeGraph",
+        "Ontology"
       ],
       "uses": [],
       "wikidataId": "https://www.wikidata.org/wiki/Q138494233"
@@ -113555,6 +113607,7 @@
         "Life sciences"
       ],
       "category": "Life sciences",
+      "description": "ontology of ingredients used in microbial growth media",
       "detailStatements": [
         {
           "label": "https://bioportal.bioontology.org/ontologies/GMO",
@@ -113600,7 +113653,8 @@
       },
       "title": "Growth Medium Ontology",
       "types": [
-        "KnowledgeGraph"
+        "KnowledgeGraph",
+        "Ontology"
       ],
       "uses": [],
       "wikidataId": "https://www.wikidata.org/wiki/Q138494911"
@@ -115288,6 +115342,7 @@
         "Life Sciences & Healthcare"
       ],
       "category": "Life Sciences & Healthcare",
+      "description": "ontology for clinical and genomic information about head and neck cancer",
       "detailStatements": [
         {
           "label": "https://bioportal.bioontology.org/ontologies/HENEGEO",
@@ -115331,7 +115386,8 @@
       },
       "title": "Head and Neck Cancer - Clinical and Gene Ontology",
       "types": [
-        "KnowledgeGraph"
+        "KnowledgeGraph",
+        "Ontology"
       ],
       "uses": [],
       "wikidataId": "https://www.wikidata.org/wiki/Q138494923"
@@ -115343,6 +115399,7 @@
         "Healthcare"
       ],
       "category": "Healthcare",
+      "description": "ontology for clinical information about head and neck cancer",
       "detailStatements": [
         {
           "label": "https://bioportal.bioontology.org/ontologies/HENECON",
@@ -115388,67 +115445,91 @@
       },
       "title": "Head and Neck Cancer Ontology",
       "types": [
-        "KnowledgeGraph"
+        "KnowledgeGraph",
+        "Ontology"
       ],
       "uses": [],
       "wikidataId": "https://www.wikidata.org/wiki/Q138494256"
     },
     {
-      "aliases": [],
-      "canonicalUrl": "https://openknowledgegraphs.com/resource/en-q138494796/",
-      "categories": [
-        "Healthcare"
+      "aliases": [
+        "HSO‑Ontology",
+        "HSPO"
       ],
-      "category": "Healthcare",
+      "canonicalUrl": "https://openknowledgegraphs.com/resource/en-q138493739/",
+      "categories": [],
+      "description": "ontology for person-centric health and social information",
       "detailStatements": [
+        {
+          "label": "https://github.com/IBM/hspo-ontology",
+          "property": "http://www.wikidata.org/entity/P856",
+          "propertyLabel": "official website",
+          "qualifiers": [],
+          "rank": "http://wikiba.se/ontology#NormalRank",
+          "statement": "http://www.wikidata.org/entity/statement/Q138493739-0CC904D3-4376-45B6-AE76-A29D95EF701A",
+          "value": {
+            "type": "uri",
+            "value": "https://github.com/IBM/hspo-ontology"
+          }
+        },
         {
           "label": "https://bioportal.bioontology.org/ontologies/HSPO",
           "property": "http://www.wikidata.org/entity/P856",
           "propertyLabel": "official website",
           "qualifiers": [],
           "rank": "http://wikiba.se/ontology#NormalRank",
-          "statement": "http://www.wikidata.org/entity/statement/Q138494796-57BF158F-0E51-47A1-AEDB-701C30D76ED5",
+          "statement": "http://www.wikidata.org/entity/statement/Q138493739-4818A5B3-7C6F-4DFA-A4F2-9692C01C54DA",
           "value": {
             "type": "uri",
             "value": "https://bioportal.bioontology.org/ontologies/HSPO"
           }
+        },
+        {
+          "label": "https://github.com/IBM/hspo-ontology",
+          "property": "http://www.wikidata.org/entity/P1324",
+          "propertyLabel": "source code repository URL",
+          "qualifiers": [],
+          "rank": "http://wikiba.se/ontology#NormalRank",
+          "statement": "http://www.wikidata.org/entity/statement/Q138493739-AAF147E4-992E-49A5-95D7-9019697AF8FB",
+          "value": {
+            "type": "uri",
+            "value": "https://github.com/IBM/hspo-ontology"
+          }
+        },
+        {
+          "label": "http://research.ibm.com/ontologies/hspo/",
+          "property": "http://www.wikidata.org/entity/P7510",
+          "propertyLabel": "XML namespace URL",
+          "qualifiers": [],
+          "rank": "http://wikiba.se/ontology#NormalRank",
+          "statement": "http://www.wikidata.org/entity/statement/Q138493739-B911D32D-555C-4F49-BF2C-5F0D0926788C",
+          "value": {
+            "type": "uri",
+            "value": "http://research.ibm.com/ontologies/hspo/"
+          }
         }
       ],
       "homepage": "https://bioportal.bioontology.org/ontologies/HSPO",
+      "namespaceURI": "http://research.ibm.com/ontologies/hspo/",
       "partOf": "BLOD: Biomedical Linked Open Datasets",
       "sharedTags": {
         "activities": [],
         "assessment": {
           "limitedText": true,
-          "status": "complete",
+          "status": "pending",
           "vocabularyVersion": "1.0.0"
         },
-        "domains": [
-          {
-            "broader": [
-              "https://openknowledgegraphs.com/ontology#LifeSciencesHealthcare"
-            ],
-            "catalogPages": [],
-            "evidence": {
-              "field": "title",
-              "method": "entity-match+contextual-v2:gpt-5.4-2026-03-05:source-boundaries-4",
-              "phrase": "Health and Social Person-centric Ontology",
-              "reviewState": "automated",
-              "source": "https://openknowledgegraphs.com/resource/en-q138494796/",
-              "vocabularyVersion": "1.0.0"
-            },
-            "id": "https://openknowledgegraphs.com/ontology#Healthcare",
-            "label": "Healthcare"
-          }
-        ],
+        "domains": [],
         "tools": []
       },
+      "sourceRepo": "https://github.com/IBM/hspo-ontology",
       "title": "Health and Social Person-centric Ontology",
       "types": [
-        "KnowledgeGraph"
+        "KnowledgeGraph",
+        "Ontology"
       ],
       "uses": [],
-      "wikidataId": "https://www.wikidata.org/wiki/Q138494796"
+      "wikidataId": "https://www.wikidata.org/wiki/Q138493739"
     },
     {
       "aliases": [
@@ -115575,6 +115656,7 @@
         "Healthcare"
       ],
       "category": "Healthcare",
+      "description": "ontology of health effects of unequal treatment of minority populations",
       "detailStatements": [
         {
           "label": "https://bioportal.bioontology.org/ontologies/HOME",
@@ -115620,7 +115702,8 @@
       },
       "title": "Health Ontology for Minority Equity",
       "types": [
-        "KnowledgeGraph"
+        "KnowledgeGraph",
+        "Ontology"
       ],
       "uses": [],
       "wikidataId": "https://www.wikidata.org/wiki/Q138494887"
@@ -115929,6 +116012,7 @@
         "Healthcare"
       ],
       "category": "Healthcare",
+      "description": "ontology integrating disease, symptom, drug and side-effect information",
       "detailStatements": [
         {
           "label": "https://bioportal.bioontology.org/ontologies/DDSS",
@@ -115974,7 +116058,8 @@
       },
       "title": "Health_ontology",
       "types": [
-        "KnowledgeGraph"
+        "KnowledgeGraph",
+        "Ontology"
       ],
       "uses": [],
       "wikidataId": "https://www.wikidata.org/wiki/Q138494498"
@@ -116181,6 +116266,7 @@
         "Healthcare"
       ],
       "category": "Healthcare",
+      "description": "ontology for patient monitoring and healthcare emergency response",
       "detailStatements": [
         {
           "label": "https://bioportal.bioontology.org/ontologies/HERO",
@@ -116226,7 +116312,8 @@
       },
       "title": "Healthcare Monitoring and Emergency Response Ontology",
       "types": [
-        "KnowledgeGraph"
+        "KnowledgeGraph",
+        "Ontology"
       ],
       "uses": [],
       "wikidataId": "https://www.wikidata.org/wiki/Q138494886"
@@ -117191,7 +117278,20 @@
       "aliases": [],
       "canonicalUrl": "https://openknowledgegraphs.com/resource/en-q138493768/",
       "categories": [],
+      "description": "upper ontology for communication, collaboration and safety in healthcare robotics",
       "detailStatements": [
+        {
+          "label": "https://github.com/ioannidou135/HERON-Ontology",
+          "property": "http://www.wikidata.org/entity/P1324",
+          "propertyLabel": "source code repository URL",
+          "qualifiers": [],
+          "rank": "http://wikiba.se/ontology#NormalRank",
+          "statement": "http://www.wikidata.org/entity/statement/Q138493768-004B4734-FE48-4CF8-B570-F95DC2D78401",
+          "value": {
+            "type": "uri",
+            "value": "https://github.com/ioannidou135/HERON-Ontology"
+          }
+        },
         {
           "label": "https://github.com/ioannidou135/HERON-Ontology",
           "property": "http://www.wikidata.org/entity/P856",
@@ -117210,16 +117310,18 @@
       "sharedTags": {
         "activities": [],
         "assessment": {
-          "limitedText": true,
+          "limitedText": false,
           "status": "pending",
           "vocabularyVersion": "1.0.0"
         },
         "domains": [],
         "tools": []
       },
+      "sourceRepo": "https://github.com/ioannidou135/HERON-Ontology",
       "title": "HERON-Ontology",
       "types": [
-        "KnowledgeGraph"
+        "KnowledgeGraph",
+        "Ontology"
       ],
       "uses": [],
       "wikidataId": "https://www.wikidata.org/wiki/Q138493768"
@@ -117307,6 +117409,7 @@
         "Life sciences"
       ],
       "category": "Life sciences",
+      "description": "ontology containing HIV-related drug inhibitor classes",
       "detailStatements": [
         {
           "label": "https://bioportal.bioontology.org/ontologies/HCODONONT",
@@ -117352,7 +117455,8 @@
       },
       "title": "HGeneCodonOntology",
       "types": [
-        "KnowledgeGraph"
+        "KnowledgeGraph",
+        "Ontology"
       ],
       "uses": [],
       "wikidataId": "https://www.wikidata.org/wiki/Q138494639"
@@ -117361,6 +117465,7 @@
       "aliases": [],
       "canonicalUrl": "https://openknowledgegraphs.com/resource/en-q138495050/",
       "categories": [],
+      "description": "OWL representation of HGNC gene nomenclature with recurring releases",
       "detailStatements": [
         {
           "label": "https://bioportal.bioontology.org/ontologies/HGNC-NR",
@@ -117389,7 +117494,8 @@
       },
       "title": "HGNC New Releases Ontology",
       "types": [
-        "KnowledgeGraph"
+        "KnowledgeGraph",
+        "Ontology"
       ],
       "uses": [],
       "wikidataId": "https://www.wikidata.org/wiki/Q138495050"
@@ -117398,6 +117504,7 @@
       "aliases": [],
       "canonicalUrl": "https://openknowledgegraphs.com/resource/en-q138494526/",
       "categories": [],
+      "description": "ontology of study metadata properties for human health exposure research",
       "detailStatements": [
         {
           "label": "https://bioportal.bioontology.org/ontologies/HHEARP",
@@ -117426,7 +117533,8 @@
       },
       "title": "HHEAR Properties",
       "types": [
-        "KnowledgeGraph"
+        "KnowledgeGraph",
+        "Ontology"
       ],
       "uses": [],
       "wikidataId": "https://www.wikidata.org/wiki/Q138494526"
@@ -119950,9 +120058,12 @@
       "wikidataId": "https://www.wikidata.org/wiki/Q2976536"
     },
     {
-      "aliases": [],
+      "aliases": [
+        "HOOM"
+      ],
       "canonicalUrl": "https://openknowledgegraphs.com/resource/en-q138495122/",
       "categories": [],
+      "description": "ontology linking rare diseases to phenotypes, frequencies and diagnostic annotations",
       "detailStatements": [
         {
           "label": "https://bioportal.bioontology.org/ontologies/HOOM",
@@ -119965,14 +120076,32 @@
             "type": "uri",
             "value": "https://bioportal.bioontology.org/ontologies/HOOM"
           }
+        },
+        {
+          "label": "Creative Commons Attribution 4.0 International",
+          "property": "http://www.wikidata.org/entity/P275",
+          "propertyLabel": "copyright license",
+          "qualifiers": [],
+          "rank": "http://wikiba.se/ontology#NormalRank",
+          "statement": "http://www.wikidata.org/entity/statement/Q138495122-3F1E93DC-D6C3-4B32-A31C-0B3E543B3855",
+          "value": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q20007257"
+          }
         }
       ],
+      "documentation": [
+        "https://sciences.orphadata.com/hoom/"
+      ],
       "homepage": "https://bioportal.bioontology.org/ontologies/HOOM",
+      "licenses": [
+        "Creative Commons Attribution 4.0 International"
+      ],
       "partOf": "BLOD: Biomedical Linked Open Datasets",
       "sharedTags": {
         "activities": [],
         "assessment": {
-          "limitedText": true,
+          "limitedText": false,
           "status": "pending",
           "vocabularyVersion": "1.0.0"
         },
@@ -119981,7 +120110,8 @@
       },
       "title": "HPO - ORDO Ontological Module",
       "types": [
-        "KnowledgeGraph"
+        "KnowledgeGraph",
+        "Ontology"
       ],
       "uses": [],
       "wikidataId": "https://www.wikidata.org/wiki/Q138495122"
@@ -120022,43 +120152,6 @@
       ],
       "uses": [],
       "wikidataId": "https://www.wikidata.org/wiki/Q138493827"
-    },
-    {
-      "aliases": [],
-      "canonicalUrl": "https://openknowledgegraphs.com/resource/en-q138493739/",
-      "categories": [],
-      "detailStatements": [
-        {
-          "label": "https://github.com/IBM/hspo-ontology",
-          "property": "http://www.wikidata.org/entity/P856",
-          "propertyLabel": "official website",
-          "qualifiers": [],
-          "rank": "http://wikiba.se/ontology#NormalRank",
-          "statement": "http://www.wikidata.org/entity/statement/Q138493739-0CC904D3-4376-45B6-AE76-A29D95EF701A",
-          "value": {
-            "type": "uri",
-            "value": "https://github.com/IBM/hspo-ontology"
-          }
-        }
-      ],
-      "homepage": "https://github.com/IBM/hspo-ontology",
-      "partOf": "BLOD: Biomedical Linked Open Datasets",
-      "sharedTags": {
-        "activities": [],
-        "assessment": {
-          "limitedText": true,
-          "status": "pending",
-          "vocabularyVersion": "1.0.0"
-        },
-        "domains": [],
-        "tools": []
-      },
-      "title": "HSO‑Ontology",
-      "types": [
-        "KnowledgeGraph"
-      ],
-      "uses": [],
-      "wikidataId": "https://www.wikidata.org/wiki/Q138493739"
     },
     {
       "aliases": [],
@@ -120441,7 +120534,7 @@
         "activities": [],
         "assessment": {
           "limitedText": true,
-          "status": "complete",
+          "status": "pending",
           "vocabularyVersion": "1.0.0"
         },
         "domains": [
