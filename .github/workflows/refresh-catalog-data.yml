@@ -2,8 +2,9 @@ name: Refresh Resources Software and Jobs
 
 on:
   schedule:
-    # Costa Rica stays on UTC-6: 06:00 UTC is midnight local time.
-    - cron: "0 6 * * *"
+    # Costa Rica stays on UTC-6: 06:17 UTC is 00:17 local time. Off the hour on
+    # purpose: GitHub delays or drops scheduled runs most often at :00.
+    - cron: "17 6 * * *"
   workflow_dispatch:
 
 permissions:

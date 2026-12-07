@@ -6,26 +6,34 @@ Task 50 retains contextual classification APIs; the API-free review queue is Tas
 
 ```mermaid
 flowchart LR
-  B[Combined resource/software refresh 05:23 UTC] --> R[Resource refresh]
+  B[Combined resources/software/jobs refresh 06:17 UTC] --> R[Resource refresh]
   B --> S[Software refresh]
   R --> RS[Immutable resource snapshot]
   S --> SS[Immutable software snapshot]
-  J[Jobs refresh 03:00 UTC] --> JS[Immutable jobs snapshot]
+  B --> J[Jobs refresh]
+  J --> JS[Immutable jobs snapshot]
   RS --> P[Pin snapshots and code]
   SS --> P
   JS --> P
-  M[Manual or daily 06:23 recovery] --> P
+  M[Manual publication] --> P
   P --> A[Reconcile registries and stored tag projections]
   A --> V[Validate data and page membership]
   V --> D[One serialized site/API/vector publication]
   D --> L[Live checks then advance generation pointers]
 ```
 
-Use **Refresh Resources and Software** (`refresh-catalog-data.yml`) to update both catalogs. It starts the two refresh jobs in parallel, and its completion requests publication after both jobs finish. The nightly 05:23 UTC schedule uses this combined action. Individual resource and software actions remain available for a single-dataset retry; they no longer have separate staggered schedules. All three dataset refreshes also support manual dispatch. Resource/software workflows use
+Use **Refresh Resources Software and Jobs** (`refresh-catalog-data.yml`) to update all three datasets. It starts the three refresh jobs in parallel, and successful completion requests publication after they finish. The nightly 06:17 UTC schedule (00:17 Costa Rica) uses this combined action. Scheduled starts may be delayed by GitHub; there is no separate publication recovery cron. Individual resource and software actions remain available for a single-dataset retry; they no longer have separate staggered schedules. All three dataset refreshes also support manual dispatch. Resource/software workflows use
 existing per-request Wikidata retry limits and a 90-minute overall cap. Jobs retain
 source-specific budgets, bounded parallel fetches, last-good source evidence,
 manual single-source/force/dry-run controls and a 180-minute cap. A failed source
 can coexist with successfully refreshed sources in one complete jobs snapshot.
+When some selected sources fail, the final jobs step records a warning and a step
+summary naming the count, and the refresh still succeeds so publication proceeds
+with the validated snapshot, provided all other required steps succeed. Failed
+sources keep last-good postings where available; sources without prior data remain
+isolated failures. Sources not yet due for refresh may retain their existing data
+without being counted as failures. The gate fails for missing or invalid counts,
+zero selected sources, or failure of every selected source (`.github/workflows/scripts/jobs_source_failure_gate.py`).
 Refreshes have separate non-cancelling concurrency groups. They acquire no deployment
 lock and never push generated data to main.
 
@@ -167,3 +175,18 @@ turn creator-only matches into qualifying software recommendations. All candidat
 must still have published pages, and the maximum remains five suggestions.
 Regenerating these links requires the full Publish Catalog Generation action;
 `ui_only` does not rebuild recommendations.
+
+## Pull-request validation
+
+Full CI treats the PR checkout as maintained inputs, not as a sealed publication.
+It pins `catalog-current` to a commit and verifies both published manifests before
+building anything. `scripts/ci_catalog.py` then creates a disposable worktree at
+the PR revision, checks the input RDF/JSON and classification evidence, and runs
+the existing assembly and page-generation pipeline over the checked-in datasets.
+No source refresh, classification API call, publication, or ref update occurs.
+Offline page generation retains only verified, unchanged page membership from the
+published baseline; new or changed homepages still need live verification during
+publication. Candidate validation runs before its new manifests are sealed.
+Regression, jobs, API, and MCP tests run in this consistent candidate, followed by
+catalog, classification, and manifest checks. Source checkout files and published
+snapshot files remain unchanged. UI/homepage-only validation keeps its own path.
