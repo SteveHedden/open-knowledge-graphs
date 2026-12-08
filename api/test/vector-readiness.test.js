@@ -135,3 +135,13 @@ test('a missing new-profile schema fails closed without adopting legacy readines
   assert.equal(state.fallbackReason, 'index-not-ready');
   assert.equal(state.vectorGenerationId, null);
 });
+
+test('retiring inventory is isolated by embedding profile', t => {
+  const {db, run, prepare} = fixture(t);
+  const old = prepare(legacy), next = prepare(small);
+  run(old.retire({generationId: 'old', status: 'retiring', mutationIds: ['delete'], failureReason: 'pending'}));
+  run(next.retire({generationId: 'new', status: 'retiring', mutationIds: [], failureReason: null}));
+  const rows = q => db.prepare(q.sql).all(...q.params);
+  assert.deepEqual(rows(old.retiring()).map(x => x.generation_id), ['old']);
+  assert.deepEqual(rows(next.retiring()).map(x => x.generation_id), ['new']);
+});

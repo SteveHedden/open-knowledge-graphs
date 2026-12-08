@@ -481,8 +481,16 @@ jobs:
           --generation-id "${{ steps.manifest.outputs.generation_id }}"
           --commit "${{ steps.commit.outputs.sha }}"
 
+      - name: Set up Node for retained-generation cleanup
+        if: steps.changes.outputs.changed == 'false'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - name: Prune vector generations older than catalog-current and catalog-previous
-        if: steps.successful_tags.outcome == 'success'
+        if: steps.successful_tags.outcome == 'success' || steps.changes.outputs.changed == 'false'
+        id: vector_cleanup
+        continue-on-error: true
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -497,6 +505,12 @@ jobs:
           done
           RETAIN_GENERATIONS="$(IFS=,; echo "${retain_args[*]}")" \
             npm --prefix api run vectors:prune
+
+      - name: Report cleanup failure separately
+        if: always() && steps.vector_cleanup.outcome == 'failure'
+        run: |
+          echo "::error::Vector cleanup failed; publication status is unchanged. Inspect the cleanup step before the next run."
+          echo "- Vector cleanup failed (publication status unchanged); inspect the cleanup logs." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Restore pre-publication API Worker deployment automatically
         if: always() && steps.changes.outputs.changed == 'true' && (steps.candidate_api.outcome == 'failure' || steps.baseline_semantic.outcome == 'failure' || steps.candidate_vectors.outcome == 'failure' || steps.candidate_pages_config.outcome == 'failure' || steps.candidate_pages_build.outcome == 'failure' || steps.candidate_pages_upload.outcome == 'failure' || steps.candidate_deploy.outcome == 'failure' || steps.candidate_smoke.outcome == 'failure' || steps.candidate_semantic.outcome == 'failure' || steps.successful_tags.outcome == 'failure')
@@ -615,6 +629,7 @@ jobs:
           fi
           {
             echo "## Catalog publication"
+            echo "- vectorCleanup: ${{ steps.vector_cleanup.outputs.cleanup_status || steps.vector_cleanup.outcome }}"
             echo
             echo "- repositoryChanged: $repository_changed"
             echo "- repositoryCommit: ${{ steps.commit.outputs.sha || 'none' }}"

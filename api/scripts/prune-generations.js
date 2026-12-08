@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 
+import { appendFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import {
+  CleanupPendingError,
   MAX_DELETE_BATCH_SIZE,
   retireObsoleteGenerations,
 } from "../src/retention.js";
 import {
   ACTIVE_PROFILE,
-  anyVectorsByIds,
+  getVectorsByIds,
   cloudflareJson,
   d1Query,
   ensureReadinessTable,
@@ -75,9 +77,11 @@ async function waitUntilAbsent(ids) {
   // cannot invalidate a full-index listing cursor during the absence check.
   const deadline = Date.now() + VERIFY_TIMEOUT_MS;
   let lastError = null;
+  let remaining = ids;
   while (Date.now() <= deadline) {
     try {
-      if (!(await anyVectorsByIds(ids))) return;
+      remaining = (await getVectorsByIds(remaining, { deadline })).map(vector => vector.id);
+      if (!remaining.length) return;
       lastError = null;
     } catch (error) {
       if (!isRetryableCloudflareError(error)) throw error;
@@ -85,8 +89,8 @@ async function waitUntilAbsent(ids) {
     }
     await new Promise((resolve) => setTimeout(resolve, VERIFY_INTERVAL_MS));
   }
-  throw new Error(
-    `Timed out waiting for ${ids.length} retired vector IDs to disappear${
+  throw new CleanupPendingError(
+    `Deletion pending: ${remaining.length} of ${ids.length} vector IDs remained at last check${
       lastError ? `: ${lastError.message}` : ""
     }`
   );
@@ -101,19 +105,27 @@ export async function main() {
   const retained = retainedGenerations();
   await ensureReadinessTable();
   await assertRetainedReady(retained);
+  const query = readinessQueries(ACTIVE_PROFILE).retiring();
+  const result = await d1Query(query.sql, query.params);
+  const pendingGenerations = Array.isArray(result) ? result[0]?.results || [] : result?.results || [];
   const vectorIds = await listAllVectorIds();
+  let pending = 0;
   const retired = await retireObsoleteGenerations({
     vectorIds,
     retainedGenerations: retained,
+    pendingGenerations,
+    onPending: async ({ generationId, repeated, message }) => {
+      pending += 1;
+      const text = `${repeated ? "Persistent cleanup backlog" : "Cleanup pending"}: ${generationId}: ${message}. Will retry on the next publication run.`;
+      console.warn(`${process.env.GITHUB_ACTIONS ? (repeated ? "::error::" : "::warning::") : ""}${text.replace(/[\r\n]/g, " ")}`);
+      if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `- ${text}\n`);
+    },
     markStatus,
     deleteBatch,
     waitUntilAbsent,
   });
-  console.log(
-    retired.length
-      ? `Retired ${retired.length} old generations; retained ${retained.join(", ")}`
-      : `No obsolete generation-qualified vectors; retained ${retained.join(", ")}`
-  );
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `cleanup_status=${pending ? "pending" : "complete"}\n`);
+  console.log(`Cleanup: ${retired.length} retired, ${pending} pending; retained ${retained.join(", ")}`);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

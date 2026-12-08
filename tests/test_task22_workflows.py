@@ -328,6 +328,13 @@ class Task22WorkflowContractTests(unittest.TestCase):
         self.assertIn("catalog-current catalog-previous", prune)
         self.assertIn("RETAIN_GENERATIONS", prune)
         self.assertIn("vectors:prune", prune)
+        self.assertIn("continue-on-error: true", prune)
+        self.assertIn("steps.changes.outputs.changed == 'false'", prune)
+        report = step_block(self.publish, "Report publication outcome")
+        self.assertIn("vector_cleanup.outputs.cleanup_status", report)
+        alert = step_block(self.publish, "Report cleanup failure separately")
+        self.assertIn("steps.vector_cleanup.outcome == 'failure'", alert)
+        self.assertIn("::error::", alert)
 
     def test_pull_request_ci_runs_api_mcp_and_workflow_contracts(self) -> None:
         validate = VALIDATE_PATH.read_text(encoding="utf-8")

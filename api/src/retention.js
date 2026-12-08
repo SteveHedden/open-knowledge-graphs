@@ -2,6 +2,8 @@ function compareStrings(a, b) {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
+export class CleanupPendingError extends Error {}
+
 export const MAX_DELETE_BATCH_SIZE = 100;
 
 export function generationFromVectorId(id) {
@@ -26,6 +28,8 @@ export function obsoleteGenerationGroups(vectorIds, retainedGenerations) {
 export async function retireObsoleteGenerations({
   vectorIds,
   retainedGenerations,
+  pendingGenerations = [],
+  onPending = null,
   batchSize = MAX_DELETE_BATCH_SIZE,
   markStatus,
   deleteBatch,
@@ -37,10 +41,20 @@ export async function retireObsoleteGenerations({
     );
   }
   const groups = obsoleteGenerationGroups(vectorIds, retainedGenerations);
+  const prior = new Map(pendingGenerations.map(row => [row.generation_id, row]));
+  // A completed full inventory can reconcile deletes which finished after a
+  // previous run timed out. Never retire either protected generation.
+  for (const row of pendingGenerations) {
+    if (!retainedGenerations.includes(row.generation_id) &&
+        !groups.some(group => group.generationId === row.generation_id)) {
+      groups.push({ generationId: row.generation_id, ids: [] });
+    }
+  }
   const retired = [];
 
   for (const group of groups) {
-    const mutationIds = [];
+    const previous = prior.get(group.generationId);
+    const mutationIds = JSON.parse(previous?.retirement_mutation_ids || "[]");
     await markStatus({
       generationId: group.generationId,
       status: "retiring",
@@ -73,6 +87,11 @@ export async function retireObsoleteGenerations({
         mutationIds,
         failureReason: error instanceof Error ? error.message : String(error),
       });
+      if (error instanceof CleanupPendingError && onPending) {
+        await onPending({ generationId: group.generationId,
+          repeated: Boolean(previous?.failure_reason), message: error.message });
+        continue;
+      }
       throw error;
     }
   }
