@@ -49,6 +49,7 @@ kgjv:role-ontologist a skos:Concept ;
     kgjobs:matchStrength "strong" ;
     kgjobs:hasMatchTerm
         [ a kgjobs:MatchTerm ; kgjobs:termText "Ontologist" ; kgjobs:caseSensitive false ] ,
+        [ a kgjobs:MatchTerm ; kgjobs:termText "Ontologists" ; kgjobs:caseSensitive false ] ,
         [ a kgjobs:MatchTerm ; kgjobs:termText "Ontology Specialist" ; kgjobs:caseSensitive false ] .
 
 kgjv:role-ontology-engineer a skos:Concept ;
@@ -99,6 +100,7 @@ kgjv:role-taxonomist a skos:Concept ;
     kgjobs:matchStrength "contextual" ;
     kgjobs:hasMatchTerm
         [ a kgjobs:MatchTerm ; kgjobs:termText "Taxonomist" ; kgjobs:caseSensitive false ] ,
+        [ a kgjobs:MatchTerm ; kgjobs:termText "Taxonomists" ; kgjobs:caseSensitive false ] ,
         [ a kgjobs:MatchTerm ; kgjobs:termText "Taxonomy Specialist" ; kgjobs:caseSensitive false ] .
 
 kgjv:role-metadata-specialist a skos:Concept ;
@@ -121,7 +123,8 @@ kgjv:skill-knowledge-graph a skos:Concept ;
     skos:definition "A graph-structured knowledge base that models entities and their relationships, typically using RDF."@en ;
     kgjobs:matchStrength "strong" ;
     kgjobs:hasMatchTerm
-        [ a kgjobs:MatchTerm ; kgjobs:termText "Knowledge Graph" ; kgjobs:caseSensitive false ] .
+        [ a kgjobs:MatchTerm ; kgjobs:termText "Knowledge Graph" ; kgjobs:caseSensitive false ] ,
+        [ a kgjobs:MatchTerm ; kgjobs:termText "Knowledge Graphs" ; kgjobs:caseSensitive false ] .
 
 kgjv:skill-semantic-web a skos:Concept ;
     skos:inScheme kgjv:SkillsScheme ;
@@ -173,7 +176,7 @@ kgjv:skill-owl a skos:Concept ;
     skos:exactMatch <http://www.w3.org/2002/07/owl#> ;
     kgjobs:matchStrength "strong" ;
     kgjobs:hasMatchTerm
-        [ a kgjobs:MatchTerm ; kgjobs:termText "OWL" ; kgjobs:caseSensitive true ] ,
+        [ a kgjobs:MatchTerm ; kgjobs:termText "OWL" ; kgjobs:caseSensitive true ; kgjobs:requiresCorroboration true ] ,
         [ a kgjobs:MatchTerm ; kgjobs:termText "Web Ontology Language" ; kgjobs:caseSensitive false ] .
 
 kgjv:skill-sparql a skos:Concept ;
@@ -225,7 +228,8 @@ kgjv:skill-graph-database a skos:Concept, kgjobs:PolicyConcept ;
     skos:definition "A database that stores data as nodes and edges and is optimized for traversing relationships."@en ;
     kgjobs:matchStrength "contextual" ;
     kgjobs:hasMatchTerm
-        [ a kgjobs:MatchTerm ; kgjobs:termText "Graph Database" ; kgjobs:caseSensitive false ] .
+        [ a kgjobs:MatchTerm ; kgjobs:termText "Graph Database" ; kgjobs:caseSensitive false ] ,
+        [ a kgjobs:MatchTerm ; kgjobs:termText "Graph Databases" ; kgjobs:caseSensitive false ] .
 
 kgjv:skill-neo4j a skos:Concept ;
     skos:inScheme kgjv:SkillsScheme ;

@@ -183,6 +183,12 @@ kgjobs:caseSensitive a rdf:Property ;
     rdfs:domain kgjobs:MatchTerm ;
     rdfs:range xsd:boolean .
 
+kgjobs:requiresCorroboration a rdf:Property ;
+    rdfs:label "requires corroboration"@en ;
+    rdfs:comment "True if a match on this term counts at its concept's strength only when the record also has unnegated evidence for another vocabulary concept. Used for short acronyms that are also common organization or product names. Optional; absent means false."@en ;
+    rdfs:domain kgjobs:MatchTerm ;
+    rdfs:range xsd:boolean .
+
 #################################################################
 # Properties on the source registry (sources.ttl)
 #################################################################
@@ -620,6 +626,11 @@ kgjobs:MatchTermShape a sh:NodeShape ;
     sh:property [
         sh:path kgjobs:caseSensitive ;
         sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:boolean ;
+    ] ;
+    sh:property [
+        sh:path kgjobs:requiresCorroboration ;
         sh:maxCount 1 ;
         sh:datatype xsd:boolean ;
     ] .
