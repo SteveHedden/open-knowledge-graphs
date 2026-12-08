@@ -575,6 +575,11 @@ a:hover {
 
 .job-provenance { display: block; font-size: 0.8rem; color: var(--muted, #526568); margin-top: 0.25rem; }
 
+/* JOB-01: postings the source has not re-listed in 14 days are hidden by default. */
+.job-freshness-toggle { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.86rem; color: var(--text-main); cursor: pointer; }
+.job-freshness-note { font-size: 0.82rem; color: var(--text-muted); }
+.job-unconfirmed { color: #8a5a00; }
+
 /* Reviewed homepage highlights: one visible signal per selected card. */
 .activity-signals { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
 .activity-signal { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 5px; font-size: 10px; font-weight: 500; line-height: 1.35; white-space: nowrap; }
