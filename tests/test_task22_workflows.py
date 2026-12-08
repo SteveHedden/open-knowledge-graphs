@@ -513,12 +513,11 @@ class PausedEmbeddingVerifierTests(Task22SurfaceVerifierTests):
 
 
 class ResumedUsageGuardContractTests(unittest.TestCase):
-    def test_all_publishers_resume_with_guarded_current_tooling(self):
-        for name in ("update-data.yml", "deploy.yml", "publish-homepage.yml"):
+    def test_catalog_publishers_resume_while_homepage_leaves_search_untouched(self):
+        for name in ("update-data.yml", "deploy.yml"):
             self.assertIn('EMBEDDINGS_PAUSED: "false"', (ROOT / ".github/workflows" / name).read_text())
         self.assertIn('EMBEDDINGS_PAUSED = "false"', (ROOT / "api/wrangler.toml").read_text())
         homepage = (ROOT / ".github/workflows/publish-homepage.yml").read_text()
-        prepare = step_block(homepage, "Prepare existing API for unchanged catalog generation")
-        self.assertNotIn('homepage-baseline/api', prepare)
-        self.assertIn('npm --prefix api run vectors:ensure', prepare)
-        self.assertIn('npm --prefix api run vectors:verify', prepare)
+        self.assertNotIn('vectors:ensure', homepage)
+        self.assertNotIn('vectors:verify', homepage)
+        self.assertNotIn('CLOUDFLARE_API_TOKEN', homepage)

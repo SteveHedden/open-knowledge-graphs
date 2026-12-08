@@ -44,12 +44,13 @@ jobs:
           import os, subprocess
           allowed = {'site/index.html', 'site/app.js', 'site/style.css', 'site/featured.json', 'site/contribute.js',
                      'scripts/homepage_release.py', 'tests/test_homepage_release.py',
+                     'scripts/catalog_snapshot.py', 'tests/test_catalog_snapshot.py', 'tests/test_task22_workflows.py',
                      'tests/catalog_browser.test.js', 'docs/homepage-publishing.md',
                      '.github/workflows/publish-homepage.yml', '.github/workflows/validate.yml',
                      '.github/actions/deploy-pages-with-retry/action.yml',
                      '.github/actions/deploy-pages-with-retry/retry-status.cjs'}
           paths = set(subprocess.check_output(['git', 'diff', '--name-only', os.environ['BASE_SHA'], 'HEAD'], text=True).splitlines())
-          homepage_only = bool(paths) and paths <= allowed and any(p.startswith('site/') for p in paths)
+          homepage_only = bool(paths) and paths <= allowed and (any(p.startswith('site/') for p in paths) or 'scripts/homepage_release.py' in paths)
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
               f.write('homepage_only=' + str(homepage_only).lower() + '\n')
           PYTHON
@@ -146,6 +147,8 @@ jobs:
         if: steps.homepage_scope.outputs.homepage_only == 'true'
         run: |
           python -m unittest discover -s tests -p test_homepage_release.py -v
+          python -m unittest discover -s tests -p test_catalog_snapshot.py -v
+          python -m unittest discover -s tests -p test_task22_workflows.py -v
           python scripts/homepage_release.py validate --source .
 
       - name: Rehearse homepage overlay against verified live snapshot

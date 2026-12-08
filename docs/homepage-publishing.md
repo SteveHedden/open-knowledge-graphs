@@ -1,29 +1,38 @@
 # Updating homepage highlights
 
-Edit `site/featured.json`. The array order is the display order. Select exactly
-five resource QIDs and five software QIDs already present in the live catalog.
-Optional badges are `release`, `metadata`, and `popular`. Update `reviewedOn`.
-Jobs continue to show the five most recent eligible postings automatically.
+Edit `site/featured.json`. Array order is display order. Select five resource and
+five software QIDs from the live catalog and update `reviewedOn`. Optional badges
+are `release`, `metadata`, and `popular`. Jobs update automatically.
 
-Commit/merge the file, then run **Actions → Publish Homepage → Run workflow**
-on `main` (CLI: `gh workflow run publish-homepage.yml --ref main`).
-No catalog refresh is needed. Regular catalog publication also includes this
-file, so data refreshes do not reset the editorial selection.
+Merge the edit, then run **Publish Homepage** on `main`:
 
-The publisher uses a shallow checkout and the last live-verified catalog tag.
-It overlays only index.html, app.js, style.css, featured.json, and contribute.js, validates the
-selected IDs, updates cache keys, and checks every other public file's checksum.
-Previously archived private working files are excluded under the current
-publication privacy policy. It does not generate detail pages, recompute
-recommendations, scrape sources, redeploy the API, or push to main.
+```sh
+gh workflow run publish-homepage.yml --ref main
+```
 
-The existing generation contract includes UI hashes. A homepage release therefore
-still produces a new manifest and registers that generation with the existing
-API/vector tooling; the catalog payloads remain byte-identical. A shared lock
-serializes it with catalog publication. Live asset checks, catalog/API smoke
-checks, immutable release tags, and automatic Pages rollback are retained.
+Homepage publication does not refresh data, generate search indexes, copy vectors,
+call Workers AI, deploy the API, or change the catalog generation. It preserves
+`data/manifest.json` byte-for-byte. No Cloudflare credentials are needed.
 
-The verified release commit lives under `catalog-generation/<generation>` and
-`catalog-current`; it need not be on main. Changes to main during the build
-cannot reject a publication commit. A subsequent full catalog build includes
-the latest main homepage configuration normally.
+The publisher pins `catalog-current`, or `homepage-current` when its catalog and jobs
+manifests are byte-identical to that catalog. It overlays only `index.html`,
+`app.js`, `style.css`, `featured.json`, and `contribute.js`, validates the selected
+IDs, updates asset cache keys, and checks every other deployed file's checksum.
+
+`homepage-manifest.json` identifies the immutable base catalog by manifest hash
+and generation ID and records the current hashes of the five homepage assets.
+The core manifest continues to describe the original catalog snapshot; the
+homepage manifest explicitly supersedes only those five asset hashes. Verification
+checks both contracts and rejects changes to catalog data, detail pages, jobs,
+or any other file. A full catalog build seals current assets normally and removes
+the independent homepage manifest.
+
+GitHub Pages requires uploading the complete site artifact, so the publisher still
+packages the verified baseline, but performs no catalog rebuild. It retains the
+previous complete artifact for rollback. After live asset and catalog checks pass,
+it atomically records `homepage-release/<run>-<attempt>` and `homepage-current`.
+Catalog tags remain untouched. Full catalog publication includes merged homepage
+edits normally; an older homepage ref cannot override a newer catalog generation.
+
+The shared `repository-publication` lock serializes homepage and catalog releases.
+API deployments belong to the API/full-catalog workflow, not this publisher.

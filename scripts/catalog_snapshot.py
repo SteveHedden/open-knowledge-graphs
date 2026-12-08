@@ -30,6 +30,8 @@ from rdflib.namespace import OWL
 ROOT_DIR = Path(__file__).resolve().parent.parent
 MANIFEST_PATH = "data/manifest.json"
 MANIFEST_SCHEMA_VERSION = "1.0.0"
+HOMEPAGE_MANIFEST_PATH = "site/homepage-manifest.json"
+HOMEPAGE_ASSETS = {"site/" + name for name in ("index.html", "app.js", "style.css", "featured.json", "contribute.js")}
 JOBS_MANIFEST_PATH = "data/jobs/manifest.json"
 JOBS_MANIFEST_SCHEMA_VERSION = "1.0.0"
 # data/jobs/ is deployed (see DEPLOYED_DIRECTORIES) but refreshes hourly on
@@ -212,6 +214,7 @@ def deployed_files(root: Path, include_manifest: bool = True) -> list[str]:
             for relative in unique
             if relative in tracked
             or relative == MANIFEST_PATH
+            or relative == HOMEPAGE_MANIFEST_PATH
             or relative == "data/organizations.json"
             or relative == "organizations.ttl"
             or relative.startswith("data/api-search/")
@@ -253,6 +256,7 @@ def core_deployed_files(root: Path) -> list[str]:
         relative
         for relative in deployed_files(root, include_manifest=False)
         if not relative.startswith(CORE_MANIFEST_EXCLUDED_PREFIX)
+        and relative != HOMEPAGE_MANIFEST_PATH
     ]
 
 
@@ -380,6 +384,8 @@ def write_manifest(
     completed_at: str | None = None,
 ) -> dict[str, Any]:
     destination = root / MANIFEST_PATH
+    # A full catalog seals current UI bytes and supersedes any independent overlay.
+    (root / HOMEPAGE_MANIFEST_PATH).unlink(missing_ok=True)
     # Derived search data is built before checksums/generation identity, using
     # exactly the canonical data in this candidate (including homepage overlays).
     subprocess.run(["node", str(Path(__file__).with_name("build-api-search.mjs")), str(root)], check=True)
@@ -430,6 +436,42 @@ def validate_manifest_schema(root: Path, manifest: dict[str, Any]) -> None:
         )
 
 
+def verify_homepage_manifest(root: Path, manifest: dict[str, Any]) -> dict[str, str] | None:
+    """Verify an explicit UI overlay without changing the immutable catalog contract."""
+    path = root / HOMEPAGE_MANIFEST_PATH
+    if not path.exists():
+        return None
+    if path.is_symlink():
+        raise SnapshotError('Homepage manifest may not be a symlink')
+    overlay = _json_payload(root, HOMEPAGE_MANIFEST_PATH)
+    if set(overlay) != {'schemaVersion', 'catalogGenerationId', 'catalogManifestSha256', 'releaseId', 'artifacts'}:
+        raise SnapshotError('Invalid homepage manifest fields')
+    if (overlay['schemaVersion'] != '1.0.0' or
+        overlay['catalogGenerationId'] != manifest['generationId'] or
+        overlay['catalogManifestSha256'] != sha256_file(root / MANIFEST_PATH)):
+        raise SnapshotError('Homepage release does not match its catalog baseline')
+    entries = overlay['artifacts']
+    if not isinstance(entries, list) or len(entries) != len(HOMEPAGE_ASSETS):
+        raise SnapshotError('Homepage manifest must cover exactly the homepage assets')
+    hashes = {}
+    for entry in entries:
+        if not isinstance(entry, dict) or set(entry) != {'path', 'sha256'}:
+            raise SnapshotError('Invalid homepage artifact')
+        name = entry['path']
+        if name not in HOMEPAGE_ASSETS or name in hashes:
+            raise SnapshotError('Homepage overlay cannot cover catalog data or duplicate assets')
+        target = root / name
+        if target.is_symlink() or not target.is_file() or sha256_file(target) != entry['sha256']:
+            raise SnapshotError(f'Homepage checksum mismatch: {name}')
+        hashes[name] = entry['sha256']
+    if overlay['releaseId'] != canonical_artifact_digest(sorted(hashes.items())):
+        raise SnapshotError('Invalid homepage release identity')
+    baseline = {a['path']: a['sha256'] for a in manifest['artifacts']}
+    if not HOMEPAGE_ASSETS <= baseline.keys():
+        raise SnapshotError('Catalog baseline must cover every overlaid homepage asset')
+    return {name: baseline[name] for name in HOMEPAGE_ASSETS}
+
+
 def verify_manifest(root: Path) -> dict[str, Any]:
     manifest = read_manifest(root)
     validate_manifest_schema(root, manifest)
@@ -459,6 +501,15 @@ def verify_manifest(root: Path) -> dict[str, Any]:
         source_retrieved_at=str(manifest["sourceRetrievedAt"]),
         completed_at=str(manifest["completedAt"]),
     )
+    homepage_base = verify_homepage_manifest(root, manifest)
+    if homepage_base is not None:
+        # The core manifest describes the immutable base; the separate manifest
+        # verifies the five current UI assets. All other core bytes remain exact.
+        for artifact in expected['artifacts']:
+            if artifact['path'] in homepage_base:
+                artifact['sha256'] = homepage_base[artifact['path']]
+        timestamp = parse_timestamp(manifest['completedAt'], 'completedAt').strftime('%Y%m%dT%H%M%SZ')
+        expected['generationId'] = timestamp + '-' + generation_digest(expected['artifacts'], expected['directoryTrees'])[:12]
     if manifest != expected:
         changed = [key for key in required_keys if manifest.get(key) != expected.get(key)]
         raise SnapshotError(f"Manifest verification failed for: {', '.join(sorted(changed))}.")
@@ -578,7 +629,7 @@ def verify_manifest_partition(root: Path) -> None:
     if overlap:
         raise SnapshotError(f"Files claimed by both manifests: {sorted(overlap)}")
     all_deployed = set(deployed_files(root, include_manifest=False)) - {JOBS_MANIFEST_PATH}
-    uncovered = all_deployed - core - jobs
+    uncovered = all_deployed - core - jobs - {HOMEPAGE_MANIFEST_PATH}
     if uncovered:
         raise SnapshotError(f"Deployed files not covered by any manifest: {sorted(uncovered)}")
 

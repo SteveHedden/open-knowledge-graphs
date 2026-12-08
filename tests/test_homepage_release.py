@@ -53,6 +53,9 @@ class IsolationTests(unittest.TestCase):
             target = self.baseline / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / name, target)
+        for name in release.ASSETS:
+            if not (self.baseline / 'site' / name).exists():
+                write(self.baseline / 'site' / name, '{}')
         finalize(self.baseline)
         subprocess.run(['git', 'init', '-q', str(self.baseline)], check=True)
         subprocess.run(['git', 'add', '.'], cwd=self.baseline, check=True)
@@ -77,10 +80,49 @@ class IsolationTests(unittest.TestCase):
         before = release.protected(self.baseline)
         result = release.stage(self.source, self.baseline, self.dest)
         self.assertEqual(release.protected(self.dest), before)
-        self.assertNotEqual(result['generationId'], catalog.read_manifest(self.baseline)['generationId'])
+        self.assertEqual(result['generationId'], catalog.read_manifest(self.baseline)['generationId'])
+        self.assertEqual((self.dest / catalog.MANIFEST_PATH).read_bytes(), (self.baseline / catalog.MANIFEST_PATH).read_bytes())
+        catalog.verify_all_manifests(self.dest)
         self.assertIn('?v=', (self.dest / 'site/index.html').read_text())
         self.assertEqual((self.dest / 'site/app.js').read_text(), '// homepage')
         self.assertEqual((self.dest / 'site/contribute.js').read_text(), '// contribution form')
+
+    def test_overlay_cannot_hide_catalog_or_homepage_corruption(self):
+        release.stage(self.source, self.baseline, self.dest)
+        for name in ('data/software.json', 'site/app.js'):
+            target = self.dest / name
+            original = target.read_bytes()
+            target.write_text('corrupt')
+            with self.assertRaises((catalog.SnapshotError, ValueError)):
+                catalog.verify_all_manifests(self.dest)
+            target.write_bytes(original)
+        overlay_path = self.dest / catalog.HOMEPAGE_MANIFEST_PATH
+        overlay = json.loads(overlay_path.read_text())
+        overlay['artifacts'][0]['path'] = 'data/software.json'
+        overlay_path.write_text(json.dumps(overlay))
+        with self.assertRaises(catalog.SnapshotError):
+            catalog.verify_all_manifests(self.dest)
+
+    def test_repeated_homepage_release_keeps_catalog_and_full_reseal_removes_overlay(self):
+        release.stage(self.source, self.baseline, self.dest)
+        subprocess.run(['git', 'init', '-q', str(self.dest)], check=True)
+        subprocess.run(['git', 'add', '.'], cwd=self.dest, check=True)
+        next_dest = self.root / 'next'
+        write(self.source / 'site/app.js', '// next homepage')
+        release.stage(self.source, self.dest, next_dest)
+        self.assertEqual((next_dest / catalog.MANIFEST_PATH).read_bytes(), (self.baseline / catalog.MANIFEST_PATH).read_bytes())
+        catalog.verify_all_manifests(next_dest)
+        catalog.write_manifest(next_dest, catalog.utc_now(), catalog.read_manifest(next_dest)['sourceRetrievedAt'])
+        self.assertFalse((next_dest / catalog.HOMEPAGE_MANIFEST_PATH).exists())
+        catalog.verify_all_manifests(next_dest)
+
+    def test_workflow_has_no_api_or_catalog_generation_mutations(self):
+        workflow = (ROOT / '.github/workflows/publish-homepage.yml').read_text()
+        for forbidden in ('vectors:ensure', 'vectors:verify', 'CLOUDFLARE_API_TOKEN', 'advance-success', 'run deploy', 'deploy_api'):
+            self.assertNotIn(forbidden, workflow)
+        self.assertIn('homepage-current', workflow)
+        self.assertIn('git push --atomic', workflow)
+        self.assertIn('homepage-rollback', workflow)
 
     def test_corrupt_live_baseline_is_rejected_before_staging(self):
         write(self.baseline / 'data/software.json', '{}')
