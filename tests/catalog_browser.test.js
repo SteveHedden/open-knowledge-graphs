@@ -1387,6 +1387,11 @@ test("featured configuration changes order without changing application code", a
 });
 
 test("jobs not confirmed by their source for 14 days are hidden by default and shown on request", async () => {
+  // The fake DOM is hand-built, so check the real homepage carries the same controls.
+  for (const id of ["job-freshness-filters", "include-unconfirmed-jobs", "unconfirmed-jobs-note"]) {
+    assert.match(SITE_SOURCE, new RegExp(`id="${id}"`));
+  }
+  assert.match(SITE_SOURCE, /<input id="include-unconfirmed-jobs" type="checkbox">/);
   const daysAgo = (days) => new Date(Date.now() - days * 86400000).toISOString().replace(/\.\d+Z$/, "Z");
   const today = new Date().toISOString().slice(0, 10);
   const job = (id, extra) => ({
