@@ -296,8 +296,10 @@ def test_workflow_derives_production_sources_and_keeps_first_party_diagnostics_o
     assert "--batch-request-cap" not in workflow  # runner owns the reviewed default
     assert "sources=(" not in workflow
     assert "actions/upload-artifact@v4" in workflow
-    assert "runtime/raw/first-party-*.json" in workflow
-    assert "runtime/sources/first-party-*.json" in workflow
+    assert "jobs/runtime/raw/*.json" in workflow
+    assert "jobs/runtime/sources/*.json" in workflow
+    # Raw responses are private state: cached, never restored from data/jobs.
+    assert "data/jobs/raw" not in workflow
     assert "first-party-diagnostics-${{ github.run_id }}" in workflow
     assert "actions/cache/restore@v4" in workflow
     assert "actions/cache/save@v4" in workflow
