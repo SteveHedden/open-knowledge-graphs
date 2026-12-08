@@ -51,12 +51,15 @@ def protected(root):
     return {p: catalog.sha256_file(root / p)
             for p in catalog.deployed_files(root, include_manifest=True)
             if p not in {'site/' + name for name in ASSETS}
-            and p != catalog.MANIFEST_PATH and not is_private_path(p)}
+            and p != catalog.HOMEPAGE_MANIFEST_PATH and not is_private_path(p)}
 
 
 def verify_baseline(baseline):
     # A historical snapshot must be verified with its own manifest policy:
     # newer privacy exclusions must not invalidate the original checksums.
+    if (baseline / catalog.HOMEPAGE_MANIFEST_PATH).exists():
+        catalog.verify_all_manifests(baseline)
+        return
     subprocess.run([sys.executable, str(baseline / 'scripts/catalog_snapshot.py'),
                     'verify', '--root', str(baseline)], check=True, stdout=subprocess.DEVNULL)
 
@@ -89,7 +92,16 @@ def stage(source, baseline, destination):
     if protected(destination) != before:
         raise ValueError('Homepage release changed protected catalog data or detail pages')
     previous = catalog.read_manifest(baseline)
-    manifest = catalog.write_manifest(destination, catalog.utc_now(), previous['sourceRetrievedAt'])
+    hashes = {f'site/{name}': catalog.sha256_file(destination / 'site' / name) for name in ASSETS}
+    overlay = {
+        'schemaVersion': '1.0.0',
+        'catalogGenerationId': previous['generationId'],
+        'catalogManifestSha256': catalog.sha256_file(destination / catalog.MANIFEST_PATH),
+        'releaseId': catalog.canonical_artifact_digest(sorted(hashes.items())),
+        'artifacts': [{'path': name, 'sha256': digest} for name, digest in sorted(hashes.items())],
+    }
+    (destination / catalog.HOMEPAGE_MANIFEST_PATH).write_text(json.dumps(overlay, indent=2) + '\n')
+    manifest = previous
     catalog.verify_all_manifests(destination)
     return manifest
 
@@ -100,12 +112,16 @@ def verify_live(root, base_url):
     import requests
     for attempt in range(12):
         try:
-            for name in ASSETS:
+            for name in (*ASSETS, 'homepage-manifest.json'):
                 url = base_url.rstrip('/') + '/' + ('' if name == 'index.html' else name)
                 response = requests.get(url, params={'homepage_check': str(time.time_ns())}, timeout=20)
                 response.raise_for_status()
                 if hashlib.sha256(response.content).hexdigest() != catalog.sha256_file(root / 'site' / name):
                     raise ValueError(f'Live homepage asset does not match: {name}')
+            response = requests.get(base_url.rstrip('/') + '/data/manifest.json', params={'homepage_check': str(time.time_ns())}, timeout=20)
+            response.raise_for_status()
+            if hashlib.sha256(response.content).hexdigest() != catalog.sha256_file(root / catalog.MANIFEST_PATH):
+                raise ValueError('Live catalog manifest changed during homepage publication')
             return
         except (requests.RequestException, ValueError):
             if attempt == 11:
