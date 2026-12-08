@@ -196,6 +196,41 @@ def _organization_alias_index(path: Path) -> dict[str, str | None]:
     return index
 
 
+def _organization_display_names(path: Path) -> dict[str, str]:
+    """Reviewed organization IRI -> the name its organization record gives."""
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise LivePipelineError("reviewed organization projection is missing or invalid") from exc
+    return {
+        organization["iri"]: organization["name"]
+        for organization in payload.get("organizations", [])
+        if organization.get("reviewStatus") == "evidence-reviewed"
+        and organization.get("iri")
+        and organization.get("name")
+    }
+
+
+def apply_organization_display_names(
+    records: list[dict], display_names: dict[str, str]
+) -> list[dict]:
+    """Show a linked employer under its organization record's name.
+
+    Runs on the published snapshot only, after identity and enrichment. The
+    source's own employer string is kept in sourceHiringOrganization and
+    restored before reconciliation, so identity never sees the display name.
+    """
+    output = []
+    for record in records:
+        name = display_names.get(record.get("organizationIri") or "")
+        if name and record.get("hiringOrganization") != name:
+            record = dict(record)
+            record.setdefault("sourceHiringOrganization", record.get("hiringOrganization"))
+            record["hiringOrganization"] = name
+        output.append(record)
+    return output
+
+
 def _location_keys(value) -> list[str]:
     return sorted({
         _normalized_identity(part)
@@ -248,7 +283,11 @@ def _prepare_for_reconciliation(
 ) -> list[dict]:
     output = []
     for source_record in records:
-        record = corrected_employer(reviewed_requisition(adzuna_provenance(normalize_workplace(source_record))))
+        record = dict(source_record)
+        # Undo the display name: identity uses the employer the source gave.
+        if record.get("sourceHiringOrganization"):
+            record["hiringOrganization"] = record.pop("sourceHiringOrganization")
+        record = corrected_employer(reviewed_requisition(adzuna_provenance(normalize_workplace(record))))
         # Migrate retained last-good rows from the former Jooble adapter too.
         if str(record.get("sourceDataset", "")).endswith("/jooble") and record.get("datePosted"):
             record.setdefault("sourceUpdatedDate", record.pop("datePosted"))
@@ -546,7 +585,10 @@ def run_pipeline(
         classification_counts[record["classification"]] += 1
     records = [record for record in candidates if record["classification"] in PUBLISHED_CLASSIFICATIONS]
     if not defer_materialization:
-        records = _enrich_records(records, root, catalog_root, source.key)
+        records = apply_organization_display_names(
+            _enrich_records(records, root, catalog_root, source.key),
+            _organization_display_names(repo_root / "data" / "organizations.json"),
+        )
     run_id = _run_id(retrieved_at, [record["id"] for record in records])
     source_refreshes[source.key] = retrieved_at
     run = {
@@ -662,8 +704,11 @@ def materialize_snapshot(runtime_dir: Path, source, *, root: Path = ROOT,
     run = json.loads((runtime_dir / "run.json").read_text(encoding="utf-8"))
     if run["sourceKey"] != source.key:
         raise LivePipelineError("final snapshot source does not match replay metadata")
-    records = _enrich_records(load_previous_records(runtime_dir), root,
-                              catalog_root or root.parent, source.key)
+    records = apply_organization_display_names(
+        _enrich_records(load_previous_records(runtime_dir), root,
+                        catalog_root or root.parent, source.key),
+        _organization_display_names(root.parent / "data" / "organizations.json"),
+    )
     with source_progress.phase("rdf-generation", sourceKey=source.key, records=len(records)):
         graph = build_graph(records, run, source)
     raw_payload = json.loads((runtime_dir / "raw" / f"{source.key}.json").read_text(encoding="utf-8"))
