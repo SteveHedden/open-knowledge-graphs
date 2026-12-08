@@ -296,7 +296,9 @@ def test_workflow_derives_production_sources_and_keeps_first_party_diagnostics_o
     assert "--batch-request-cap" not in workflow  # runner owns the reviewed default
     assert "sources=(" not in workflow
     assert "actions/upload-artifact@v4" in workflow
-    assert "jobs/runtime/raw/*.json" in workflow
+    assert "jobs/runtime/raw/first-party-*" in workflow
+    # Aggregator raw responses are cached privately, never uploaded as an artifact.
+    assert "jobs/runtime/raw/*.json" not in workflow
     assert "jobs/runtime/sources/*.json" in workflow
     # Raw responses are private state: cached, never restored from data/jobs.
     assert "data/jobs/raw" not in workflow

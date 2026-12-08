@@ -112,15 +112,15 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: first-party-diagnostics-${{ github.run_id }}
+          # Aggregator raw responses stay in the private cache only.
           path: |
-            jobs/runtime/raw/*.json
+            jobs/runtime/raw/first-party-*
             jobs/runtime/sources/*.json
             jobs/runtime/careers-discovery/run.json
             jobs/runtime/nightly-run.json
             jobs/runtime/jobs.json
             jobs/runtime/jobs.ttl
             jobs/runtime/run.json
-            jobs/runtime/raw/*.json
           if-no-files-found: ignore
           retention-days: 30
 
