@@ -32,8 +32,22 @@
     q: "",
     category: "all",
     softwareType: "all",
+    includeUnconfirmed: false,
     page: 1,
   };
+
+  // A posting is unconfirmed when its source has not re-listed it for longer
+  // than this. lastSeenAt is the last successful source run that included the
+  // posting, so a source that stops refreshing ages its postings out of the
+  // default view. Hiding is separate from retiring: the records stay in
+  // jobs.json and appear when "Include unconfirmed postings" is on.
+  const JOB_UNCONFIRMED_AFTER_DAYS = 14;
+
+  function isUnconfirmedJob(record, now = new Date()) {
+    const lastSeen = Date.parse(record.lastSeenAt || "");
+    if (!Number.isFinite(lastSeen)) return false;
+    return now.getTime() - lastSeen > JOB_UNCONFIRMED_AFTER_DAYS * 86400000;
+  }
 
   let CATEGORY_OPTIONS = [{ id: "all", label: "All" }];
   let CATEGORY_IDS = new Set(["all"]);
@@ -112,6 +126,9 @@
     softwareTypeButtons: Array.from(
       document.querySelectorAll("#software-type-filters .category-pill")
     ),
+    jobFreshnessFilters: document.getElementById("job-freshness-filters"),
+    includeUnconfirmedJobs: document.getElementById("include-unconfirmed-jobs"),
+    unconfirmedJobsNote: document.getElementById("unconfirmed-jobs-note"),
     ontologiesTtlLink: document.querySelector('a[href$="ontologies.ttl"]'),
     softwareTtlLink: document.querySelector('a[href$="software.ttl"]'),
   };
@@ -356,6 +373,7 @@
       q: params.get("q"),
       category: params.get("category"),
       softwareType: params.get("softwareType"),
+      unconfirmed: params.get("unconfirmed"),
       sort: params.get("sort"),
       order: params.get("order"),
       page: params.get("page"),
@@ -378,6 +396,7 @@
       softwareType: isValidSoftwareTypeId(rawState.softwareType)
         ? rawState.softwareType
         : DEFAULT_STATE.softwareType,
+      includeUnconfirmed: rawState.includeUnconfirmed === true || rawState.unconfirmed === "include",
       sort: requestedSort,
       order: requestedOrder,
       page: Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1,
@@ -400,6 +419,7 @@
     params.set("q", state.q);
     params.set("category", state.category);
     params.set("softwareType", state.softwareType);
+    if (state.includeUnconfirmed) params.set("unconfirmed", "include");
     params.set("sort", state.sort);
     params.set("order", state.order);
     params.set("page", String(state.page));
@@ -590,6 +610,7 @@
     safeItem.jobTags = Array.isArray(record.jobTags)
       ? record.jobTags.filter((tag) => tag && typeof tag.label === "string" && typeof tag.matchedPhrase === "string")
       : [];
+    safeItem.unconfirmed = isUnconfirmedJob(record);
     safeItem._searchText = buildJobSearchText(safeItem);
     return safeItem;
   }
@@ -784,7 +805,10 @@
     return sorted;
   }
 
-  function filterItems(items) {
+  function filterItems(allItems) {
+    const items = state.tab === "jobs" && !state.includeUnconfirmed
+      ? allItems.filter((item) => !item.unconfirmed)
+      : allItems;
     const categoryFiltered =
       state.tab === "ontologies" && state.category !== DEFAULT_STATE.category
         ? items.filter((item) => {
@@ -1056,6 +1080,12 @@
         ? "May repeat another ad; distinct opening unverified"
         : `One employer requisition · ${item.sourceOccurrenceCount || 1} source ads retained`;
       titleCell.appendChild(provenance);
+    }
+    if (item.unconfirmed) {
+      const unconfirmed = document.createElement("small");
+      unconfirmed.className = "job-provenance job-unconfirmed";
+      unconfirmed.textContent = unconfirmedJobText(item);
+      titleCell.appendChild(unconfirmed);
     }
     appendJobCatalogMentions(titleCell, item);
     appendJobTags(titleCell, item);
@@ -1340,6 +1370,10 @@
     return card;
   }
 
+  function unconfirmedJobText(item) {
+    return `Not confirmed by its source since ${formatDate(item.lastSeenAt)}; it may have closed`;
+  }
+
   function renderJobCard(item) {
     const card = document.createElement("article");
     card.className = "card";
@@ -1355,6 +1389,9 @@
     }
     if (!item.datePosted && item.sourceListedDate) {
       appendCardMetaLine(card, "Aggregator listed", formatDate(item.sourceListedDate));
+    }
+    if (item.unconfirmed) {
+      appendCardMetaLine(card, "Unconfirmed", unconfirmedJobText(item));
     }
     appendJobCatalogMentions(card, item);
     appendJobTags(card, item);
@@ -1571,6 +1608,24 @@
     });
   }
 
+  function updateJobFreshnessUi() {
+    const isJobsTab = state.tab === "jobs";
+    if (dom.jobFreshnessFilters) {
+      dom.jobFreshnessFilters.hidden = !isJobsTab;
+    }
+    if (dom.includeUnconfirmedJobs) {
+      dom.includeUnconfirmedJobs.checked = state.includeUnconfirmed;
+    }
+    if (dom.unconfirmedJobsNote) {
+      const count = store.jobs.filter((item) => item.unconfirmed).length;
+      const one = count === 1;
+      const hidden = state.includeUnconfirmed ? "" : one ? " and is hidden" : " and are hidden";
+      dom.unconfirmedJobsNote.textContent = count
+        ? `${count.toLocaleString()} ${one ? "posting has" : "postings have"} not been confirmed by ${one ? "its" : "their"} source in the last ${JOB_UNCONFIRMED_AFTER_DAYS} days${hidden}.`
+        : "";
+    }
+  }
+
   function updateSortUi() {
     dom.sortButtons.forEach((button) => {
       const panel = button.closest("[data-panel]");
@@ -1609,6 +1664,7 @@
     updateTabUi();
     updateCategoryUi();
     updateSoftwareTypeUi();
+    updateJobFreshnessUi();
     updateSortUi();
 
     const allItems = store[state.tab] || [];
@@ -1815,6 +1871,17 @@
         });
       });
     });
+
+    if (dom.includeUnconfirmedJobs) {
+      dom.includeUnconfirmedJobs.addEventListener("change", (event) => {
+        const includeUnconfirmed = Boolean(event.target.checked);
+        if (includeUnconfirmed === state.includeUnconfirmed) {
+          return;
+        }
+        applyState({ ...state, includeUnconfirmed, page: 1 });
+        trackAnalyticsEvent("job_freshness_filter", { tab: state.tab, includeUnconfirmed });
+      });
+    }
 
     const searchForm = document.getElementById("catalog-search-form");
     if (searchForm) {
@@ -2043,7 +2110,7 @@
         url: job.canonicalUrl,
         date: job.datePosted,
         type: "job",
-        eligible: job.classification === "qualified" && job.active !== false,
+        eligible: job.classification === "qualified" && job.active !== false && !job.unconfirmed,
         context: [job.hiringOrganization, job.location].filter(Boolean).join(" · "),
       })) : releaseEvents.filter((event) => event.kind === kind &&
         event.type === "release" && records.has((event.wikidataId || "").split("/").pop()))
