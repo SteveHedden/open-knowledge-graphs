@@ -24,6 +24,12 @@ def terms():
 @pytest.fixture(scope="module")
 def mention_index():
     fixture = json.loads((ROOT / "tests/fixtures/catalog-mentions.json").read_text())
+    fixture["ontologies"]["items"].append({
+        "title": "Web Ontology Language",
+        "wikidataId": "https://www.wikidata.org/wiki/Q826165",
+        "aliases": ["OWL"],
+    })
+    fixture["pageQids"]["resource"]["Q826165"] = "web-ontology-language"
     return build_match_index(fixture["ontologies"], fixture["software"], fixture["pageQids"],
                              load_policy(ROOT / "catalog-mention-policy.json"))
 
@@ -74,6 +80,36 @@ def test_negated_corroboration_does_not_count(terms):
     evidence = find_evidence({"description": "Coordinate OWL volunteers. No entity resolution work involved."}, terms)
     assert all(e.strength == "contextual" for e in evidence if e.concept_label == "OWL")
     assert classify(evidence) == "not_match"
+
+
+@pytest.mark.parametrize("description, linked", [
+    ("Wohnort in der Region Büren/OWL ist erwünscht.", False),
+    ("The OWL team coordinates volunteer placements.", False),
+    ("Coordinate OWL volunteers. No entity resolution work involved.", False),
+    ("OWL plant operations: oversee refuse-derived fuel (RDF) quality checks.", False),
+    ("Model the domain in OWL and run entity resolution.", True),
+    ("Experience with OWL and SPARQL.", True),
+    ("Experience with OWL (Web Ontology Language).", True),
+    ("Experience with Web Ontology Language.", True),
+])
+def test_owl_catalog_link_requires_corroboration(description, linked, mention_index):
+    record = {"description": description}
+    original = dict(record)
+    mentions = catalog_mentions(record, mention_index)
+    assert any(m["qid"] == "Q826165" for m in mentions) == linked
+    assert record == original
+
+
+def test_owl_catalog_corroboration_uses_projected_text(mention_index):
+    record = {"title": "OWL coordinator", "description": "Company boilerplate: knowledge graphs."}
+    assert any(m["qid"] == "Q826165" for m in catalog_mentions(record, mention_index))
+    projected = {**record, "description": ""}
+    assert not any(m["qid"] == "Q826165" for m in catalog_mentions(record, mention_index, projected))
+
+
+def test_owl_catalog_corroboration_can_come_from_another_field(mention_index):
+    record = {"title": "OWL engineer", "qualifications": "Experience with SPARQL."}
+    assert any(m["qid"] == "Q826165" for m in catalog_mentions(record, mention_index))
 
 
 # --- RDF as refuse-derived fuel ----------------------------------------------
