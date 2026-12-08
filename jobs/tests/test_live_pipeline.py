@@ -191,16 +191,20 @@ def test_default_himalayas_pipeline_runs_four_query_families_and_deduplicates(
         }
         for result in run["queryResults"]
     }
-    assert len(list(graph.triples((None, schema.validThrough, None)))) == 2
-    assert len(list(graph.triples((None, schema.experienceRequirements, None)))) == 2
-    assert len(list(graph.triples((None, schema.jobLocation, None)))) == 2
+    # Only the qualified posting is published; the not_match one stays in
+    # the private per-source snapshot.
+    assert len(set(graph.subjects(RDF.type, schema.JobPosting))) == 1
+    assert run["publishedCount"] == 1
+    assert len(list(graph.triples((None, schema.validThrough, None)))) == 1
+    assert len(list(graph.triples((None, schema.experienceRequirements, None)))) == 1
+    assert len(list(graph.triples((None, schema.jobLocation, None)))) == 1
     applicant_areas = list(
         graph.objects(None, schema.applicantLocationRequirements)
     )
-    assert len(applicant_areas) == 3
+    assert len(applicant_areas) == 2
     assert all((area, RDF.type, schema.AdministrativeArea) in graph for area in applicant_areas)
     assert {str(graph.value(area, schema.name)) for area in applicant_areas} == {
-        "Americas", "Europe", "Worldwide",
+        "Americas", "Europe",
     }
 
     ontology_job = next(graph.subjects(schema.title, Literal("Ontology Engineer")))
@@ -239,9 +243,16 @@ def test_arbeitnow_pipeline_is_bounded_and_publishes_runtime(tmp_path):
         "not_match": 1,
     }
 
+    assert run["publishedCount"] == 4
     records = json.loads((runtime / "jobs.json").read_text(encoding="utf-8"))
-    assert len(records) == 5
+    assert len(records) == 4
     assert all(record["active"] for record in records)
+    # not_match outcomes are kept only in the private per-source snapshot.
+    assert {record["classification"] for record in records} == {"qualified", "review"}
+    private = json.loads((runtime / "sources" / "arbeitnow.json").read_text(encoding="utf-8"))
+    assert sum(record["classification"] == "not_match" for record in private) == 1
+    graph = Graph().parse(runtime / "jobs.ttl")
+    assert len(set(graph.subjects(RDF.type, Namespace("https://schema.org/").JobPosting))) == 4
     raw = json.loads((runtime / "raw" / "arbeitnow.json").read_text())
     assert raw == {
         "sourceKey": "arbeitnow",
