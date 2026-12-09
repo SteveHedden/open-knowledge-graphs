@@ -931,6 +931,12 @@ def validate_page_contracts(
         if visible_reasons != [e['reason']['text'] for e in final_related if 'reason' in e]:
             report.error('page-json-ld', f'{relative_page} visible recommendation reasons differ from JSON.')
 
+        visible_support = [html_module.unescape(t) for t in re.findall(
+            r'<span class="detail-related-support">([^<]*)</span>', page_text)]
+        expected_support = [reason['text'] for entry in final_related for reason in entry.get('supportingReasons', [])]
+        if visible_support != expected_support:
+            report.error('page-json-ld', f'{relative_page} visible organization support differs from JSON.')
+
         related_urls = {entry["canonicalUrl"] for entry in final_related}
         for property_name in ("sameAs", "isPartOf", "citation", "subjectOf", "relatedLink"):
             rendered_value = json.dumps(embedded.get(property_name), ensure_ascii=False)

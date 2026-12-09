@@ -16,6 +16,7 @@ from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import DCTERMS, RDF, RDFS, SKOS, XSD
 
 from semantic_config import OKG
+import organization_recommendations as organizations
 
 
 QID_RE = re.compile(r"(Q\d+)$")
@@ -86,6 +87,8 @@ class SimilarityConfig:
     same_repository: int = 90
     same_namespace_family: int = 70
     shared_creator: int = 4
+    shared_organization: int = 60
+    supporting_organization: int = 6
     shared_category: int = 60
     shared_software_type: int = 60
     shared_resource_type: int = 60
@@ -100,6 +103,8 @@ class SimilarityConfig:
     max_shared_source_type_degree: int = MAX_SHARED_SOURCE_TYPE_DEGREE
 
     def __post_init__(self) -> None:
+        if not 0 <= self.supporting_organization <= 6:
+            raise ValueError("supporting_organization must be between zero and six")
         if self.score_threshold <= 0:
             raise ValueError("score_threshold must be positive")
         if not 1 <= self.max_related <= 5:
@@ -131,6 +136,8 @@ class ResourceFeatures:
     programming_languages: frozenset[str]
     licenses: frozenset[str]
     text_tokens: frozenset[str]
+    organizations: frozenset[str] = frozenset()
+    organization_creators: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -326,6 +333,12 @@ def features_for_resource(graph: Graph, subject: URIRef) -> ResourceFeatures:
         uses=_iri_values(graph, subject, OKG.uses),
         source_types=_iri_values(graph, subject, OKG.sourceType),
         creators=_iri_values(graph, subject, OKG.creator),
+        organizations=frozenset(organizations.relationships(graph, subject)),
+        organization_creators=frozenset(
+            str(agent) for agent in graph.objects(subject, OKG.creator)
+            if any(organizations.identity(value) in organizations.relationships(graph, subject)
+                   for value in graph.objects(agent, OKG.wikidataId))
+        ),
         repositories=repositories,
         namespace_families=namespace_families,
         categories=_iri_values(graph, subject, OKG.category),
@@ -523,9 +536,18 @@ def score_pair(
             components.append(ScoreComponent(feature, 4 if has_closer_path else weight, evidence))
             qualifying_reasons.append(feature)
 
+    shared_organizations = _intersection(left.organizations, right.organizations)
+    organization_support = bool(shared_organizations and config.shared_organization)
+    if organization_support:
+        weight = config.supporting_organization if qualifying_reasons else config.shared_organization
+        components.append(ScoreComponent('shared_organization', weight, shared_organizations))
+        qualifying_reasons.append('shared_organization')
+
     # Authorship corroborates an independently qualified path; it never admits a pair.
     weak_specs = (
-        ("shared_creator", config.shared_creator, left.creators, right.creators),
+        ("shared_creator", config.shared_creator,
+         left.creators - left.organization_creators if organization_support else left.creators,
+         right.creators - right.organization_creators if organization_support else right.creators),
         ("shared_rdf_type", config.shared_rdf_type, left.rdf_types, right.rdf_types),
         (
             "shared_programming_language",
@@ -600,6 +622,7 @@ def add_related_resources(
             "software_types",
             "rdf_types",
             "repositories",
+            "organizations",
             "namespace_families",
         )
     }
@@ -643,7 +666,7 @@ def add_related_resources(
     for subject in subjects:
         features = feature_map[subject]
         candidates: set[URIRef] = set()
-        for attribute in ("repositories", "namespace_families"):
+        for attribute in ("repositories", "namespace_families", "organizations"):
             for value in getattr(features, attribute):
                 candidates.update(indexes[attribute].get(value, set()))
         for feature, attribute in (('shared_category', 'categories'), ('shared_software_type', 'software_types'), ('shared_resource_type', 'rdf_types')):
@@ -750,8 +773,8 @@ def write_diagnostics_atomic(payload: dict[str, object], destination: Path) -> N
 def ranking_key(result: PairScore):
     # Direct source relationships outrank every indirect combination.
     direct = bool({'direct_uses', 'direct_relationship'} & set(result.qualifying_reasons))
-    close = bool(set(result.qualifying_reasons) - {'shared_category', 'shared_software_type', 'shared_resource_type'})
-    classified = bool({'shared_category', 'shared_software_type'} & set(result.qualifying_reasons))
+    close = bool(set(result.qualifying_reasons) - {'shared_category', 'shared_software_type', 'shared_resource_type', 'shared_organization'})
+    classified = bool({'shared_category', 'shared_software_type', 'shared_organization'} & set(result.qualifying_reasons))
     tier = 0 if direct else 1 if close else 2 if classified else 3
     return (tier, -result.score, result.candidate)
 
@@ -817,6 +840,8 @@ def primary_reason(graph: Graph, result: PairScore):
         ('shared_category', OKG.category, 'Same domain: '),
         ('shared_resource_type', RDF.type, 'Same resource type: '),
     ):
+        if feature in {'shared_software_type', 'shared_category', 'shared_resource_type'} and 'shared_organization' in result.qualifying_reasons:
+            break  # Prefer the explicit organization relationship over broad classification.
         if feature not in result.qualifying_reasons:
             continue
         evidence = components[feature].evidence[0]
@@ -835,6 +860,10 @@ def primary_reason(graph: Graph, result: PairScore):
             label = _label(graph,evidence)
             text = prefix + label if label != evidence else 'Shared parent'
         return dict(code=feature,direction='shared',text=text,path=path)
+    supporting = organizations.support(graph, result)
+    if supporting:
+        reason = supporting[0]
+        return dict(code=reason['code'], direction='shared', text=reason['text'], path=reason['path'])
     raise ValueError('Qualified recommendation has no explainable graph path')
 
 
@@ -858,6 +887,9 @@ def write_recommendation(graph, corpus, result, rank):
     graph.add((node,OKG.targetTitle,Literal(str(title))))
     for key,predicate in RECOMMENDATION_FIELDS.items():graph.add((node,predicate,Literal(reason[key])))
     graph.add((node,OKG.evidencePath,Literal(json.dumps(reason['path'],sort_keys=True,separators=(',',':')))))
+    supporting = organizations.support(corpus, result) if reason['code'] != 'shared_organization' else []
+    if supporting:
+        graph.add((node, OKG.supportingReasons, Literal(json.dumps(supporting, sort_keys=True, separators=(',', ':')))))
     if reason.get('sources'):graph.add((node,OKG.evidenceSources,Literal(json.dumps(reason['sources'],sort_keys=True,separators=(',',':')))))
 
 
@@ -873,6 +905,9 @@ def project_recommendations(graph, subject):
         if sources:reason['sources']=json.loads(str(sources))
         entries.append({'title':str(graph.value(node,OKG.targetTitle)), 'canonicalUrl':str(target),
                         'recommendationId':str(node),'rank':int(graph.value(node,OKG.recommendationRank)), 'reason':reason})
+        supporting = graph.value(node, OKG.supportingReasons)
+        if supporting:
+            entries[-1]['supportingReasons'] = json.loads(str(supporting))
         seen.add(target)
     entries.sort(key=lambda e:(e['rank'],e['canonicalUrl']))
     legacy=[]
@@ -893,6 +928,8 @@ def recommendation_jsonld(entry):
         str(OKG.evidencePath):json.dumps(reason['path'],sort_keys=True,separators=(',',':'))}
     for key,predicate in RECOMMENDATION_FIELDS.items():node[str(predicate)]=reason[key]
     if reason.get('sources'):node[str(OKG.evidenceSources)]=json.dumps(reason['sources'],sort_keys=True,separators=(',',':'))
+    if entry.get('supportingReasons'):
+        node[str(OKG.supportingReasons)] = json.dumps(entry['supportingReasons'], sort_keys=True, separators=(',', ':'))
     return node
 
 
@@ -944,7 +981,8 @@ def validate_recommendations(graph: Graph, corpus: Graph | None = None, *, compl
             # Validate all locally owned evidence now; assembly validates the
             # complete path and re-ranks against both authoritative graphs.
             partial_target = not complete and (target,OKG.wikidataId,None) not in corpus
-            for edge in entry['reason']['path']:
+            supporting = entry.get('supportingReasons', [])
+            for edge in entry['reason']['path'] + [e for reason in supporting for e in reason['path']]:
                 triple = tuple(URIRef(edge[k]) for k in ('subject','predicate','object'))
                 if not partial_target or (triple[0],None,None) in corpus:
                     assert triple in corpus, (subject,'unsupported evidence')
@@ -954,3 +992,4 @@ def validate_recommendations(graph: Graph, corpus: Graph | None = None, *, compl
             pair=score_pair(features_for_resource(corpus,subject),features_for_resource(corpus,target),context=context)
             assert pair.qualifies, (subject,'unqualified pair')
             assert entry['reason']==primary_reason(corpus,pair), (subject,'misleading reason')
+            assert supporting == (organizations.support(corpus, pair) if entry['reason']['code'] != 'shared_organization' else []), (subject, 'misleading organization support')
