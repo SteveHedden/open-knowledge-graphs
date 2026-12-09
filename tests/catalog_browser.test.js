@@ -1119,6 +1119,11 @@ test("activity resolves QID variants and registered pages, labels dates, and exc
   software[0].latestVersion = "1.2";
   software[0].releaseDate = new Date().toISOString().slice(0, 10);
   const payloads = defaultPayloads(resources, software);
+  // This fixture tests identity resolution, independent of today's editorial picks.
+  payloads.featured = {
+    resources: [{ qid: "Q142336047" }, { qid: "Q25917172" }],
+    software: [{ qid: "Q142219047" }, { qid: "Q124653386" }],
+  };
   const today = new Date().toISOString().slice(0, 10);
   delete payloads.page_qids.resource[resources[1].wikidataId.split("/").pop()];
   payloads["catalog-events"] = {events: [...resources, ...software].map((item, i) => ({
