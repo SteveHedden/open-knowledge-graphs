@@ -123,3 +123,38 @@ Relevance judgments are recorded separately; they are not inferred by this scrip
 ## Canonical technology uses
 
 Both P2283 imports and supported current classifications feed `okg:uses` through [catalog use normalization](catalog-uses.md). Mixed-source edges retain both provenance records without duplicate scoring. Catalog technology pills have been consolidated into Related resources; the existing five-result ranking remains unchanged.
+
+## Shared organizations (#617)
+
+Verified shared organizations independently qualify recommendations. This follows
+an explicit product decision: common authorship or stewardship is itself a useful
+relationship, even across topics. Candidates must still be cataloged, have eligible
+pages, represent distinct entities, and fit the five-result limit.
+
+The importer retains P170 as `okg:creditedCreator`, P178 as `okg:developer`, P123
+as `okg:publisher`, P126 as `okg:maintainer`, and P1462 as `okg:standardsBody`.
+The legacy combined `okg:creator` projection remains compatible but is not used
+to guess an exact role. Organization identities must match an explicit Wikidata
+`owl:sameAs` identity of an `okg:Organization` in the curated `organizations.ttl`
+registry. Unknown identities remain imported but do not qualify until registered.
+Names, domains, and committee-to-parent relationships do not establish identity.
+No registry edits or job activation are part of this change.
+
+A shared organization contributes 60 points when it is the only qualifying rule,
+or six supporting points when another rule already qualifies. The score applies
+once regardless of how many organizations or roles overlap. The same organization
+is not counted again through the legacy creator signal. Organization matches
+share the domain/functional-discovery tier; direct use/containment and other
+specific graph paths retain priority. Within each tier, scores and canonical URLs
+determine deterministic ordering. This admits new recommendations without letting
+a large organization's portfolio displace direct source relationships.
+
+The primary label prefers direct/structural relationships, then explicit shared
+organization, then broad classifications. Examples include “Also developed by
+Apache Software Foundation” and “Also created by British Museum”. Different roles
+are stated separately for the source and recommended resource. Where a stronger
+primary reason exists, organization evidence appears as `supportingReasons` in
+JSON, `okg:supportingReasons` in RDF/JSON-LD, and supplementary text in the card.
+Every explanation includes the actual role triples; validation checks the triples,
+identity registry, role wording, projections, and rendered text. Existing snapshots
+without role-specific predicates retain their behavior until the next import.

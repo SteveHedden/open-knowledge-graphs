@@ -168,12 +168,18 @@ def build_type_base_query(type_qid: str, mappings: SourceMappings) -> str:
         optional_direct_clause(mappings, "license", "license", ONTOLOGIES_DATASET, "iri"),
         optional_direct_clause(mappings, "partOfEntity", "partOfEntity", ONTOLOGIES_DATASET, "iri"),
         optional_union_clause(mappings, "creator", "creator", ONTOLOGIES_DATASET, "iri"),
+        optional_direct_clause(mappings, "creditedCreator", "creditedCreator", ONTOLOGIES_DATASET, "iri"),
+        optional_direct_clause(mappings, "developer", "developer", ONTOLOGIES_DATASET, "iri"),
+        optional_direct_clause(mappings, "publisher", "publisher", ONTOLOGIES_DATASET, "iri"),
+        optional_direct_clause(mappings, "maintainer", "maintainer", ONTOLOGIES_DATASET, "iri"),
+        optional_direct_clause(mappings, "standardsBody", "standardsBody", ONTOLOGIES_DATASET, "iri"),
+
     ]
     return f"""
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 
-SELECT DISTINCT ?item ?directType ?officialWebsite ?sourceCodeRepo ?documentation ?downloads ?namespaceURI ?license ?partOfEntity ?creator
+SELECT DISTINCT ?item ?directType ?officialWebsite ?sourceCodeRepo ?documentation ?downloads ?namespaceURI ?license ?partOfEntity ?creator ?creditedCreator ?developer ?publisher ?maintainer ?standardsBody
 WHERE {{
   ?item {path} wd:{type_qid} .
   OPTIONAL {{ ?item wdt:{direct_type_property} ?directType . }}
@@ -197,13 +203,19 @@ def build_inclusion_base_query(qids: tuple[str, ...], mappings: SourceMappings) 
         optional_direct_clause(mappings, "license", "license", ONTOLOGIES_DATASET, "iri"),
         optional_direct_clause(mappings, "partOfEntity", "partOfEntity", ONTOLOGIES_DATASET, "iri"),
         optional_union_clause(mappings, "creator", "creator", ONTOLOGIES_DATASET, "iri"),
+        optional_direct_clause(mappings, "creditedCreator", "creditedCreator", ONTOLOGIES_DATASET, "iri"),
+        optional_direct_clause(mappings, "developer", "developer", ONTOLOGIES_DATASET, "iri"),
+        optional_direct_clause(mappings, "publisher", "publisher", ONTOLOGIES_DATASET, "iri"),
+        optional_direct_clause(mappings, "maintainer", "maintainer", ONTOLOGIES_DATASET, "iri"),
+        optional_direct_clause(mappings, "standardsBody", "standardsBody", ONTOLOGIES_DATASET, "iri"),
+
     ]
     values = " ".join(f"wd:{qid}" for qid in sorted(qids))
     return f"""
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 
-SELECT DISTINCT ?item ?directType ?officialWebsite ?sourceCodeRepo ?documentation ?downloads ?namespaceURI ?license ?partOfEntity ?creator
+SELECT DISTINCT ?item ?directType ?officialWebsite ?sourceCodeRepo ?documentation ?downloads ?namespaceURI ?license ?partOfEntity ?creator ?creditedCreator ?developer ?publisher ?maintainer ?standardsBody
 WHERE {{
   VALUES ?item {{ {values} }}
   OPTIONAL {{ ?item wdt:{direct_type_property} ?directType . }}
@@ -244,13 +256,19 @@ def build_software_base_query(qids: tuple[str, ...], mappings: SourceMappings) -
         optional_direct_clause(mappings, "license", "license", SOFTWARE_DATASET, "iri"),
         optional_direct_clause(mappings, "partOfEntity", "partOfEntity", SOFTWARE_DATASET, "iri"),
         optional_union_clause(mappings, "creator", "creator", SOFTWARE_DATASET, "iri"),
+        optional_direct_clause(mappings, "creditedCreator", "creditedCreator", SOFTWARE_DATASET, "iri"),
+        optional_direct_clause(mappings, "developer", "developer", SOFTWARE_DATASET, "iri"),
+        optional_direct_clause(mappings, "publisher", "publisher", SOFTWARE_DATASET, "iri"),
+        optional_direct_clause(mappings, "maintainer", "maintainer", SOFTWARE_DATASET, "iri"),
+        optional_direct_clause(mappings, "standardsBody", "standardsBody", SOFTWARE_DATASET, "iri"),
+
         optional_direct_clause(mappings, "programmingLanguage", "programmingLanguage", SOFTWARE_DATASET, "iri"),
     ]
     return f"""
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 
-SELECT DISTINCT ?item ?officialWebsite ?sourceCodeRepo ?documentation ?downloads ?license ?partOfEntity ?creator ?programmingLanguage
+SELECT DISTINCT ?item ?officialWebsite ?sourceCodeRepo ?documentation ?downloads ?license ?partOfEntity ?creator ?creditedCreator ?developer ?publisher ?maintainer ?standardsBody ?programmingLanguage
 WHERE {{
   {software_item_scope(qids)}
   ?item wdt:{instance_of} ?directType .
@@ -390,6 +408,7 @@ class ResourceRecord:
     source_types: set[str] = field(default_factory=set)
     uses_entities: set[str] = field(default_factory=set)
     creators: set[str] = field(default_factory=set)
+    organization_roles: dict[str, set[str]] = field(default_factory=dict)
     programming_languages: set[str] = field(default_factory=set)
     detail_statements: list[dict] = field(default_factory=list)
     release: dict | None = None
@@ -1062,6 +1081,11 @@ def parse_ontology_rows(
             part_of_label = label_for_entity(part_of_iri_raw, labels)
             record.part_of_labels.add(part_of_label)
 
+        for role in ('creditedCreator', 'developer', 'publisher', 'maintainer', 'standardsBody'):
+            value = entity_binding_value(row, role)
+            if value:
+                record.organization_roles.setdefault(role, set()).add(canonical_entity_iri(value))
+
         creator_iri_raw = entity_binding_value(row, "creator")
         if creator_iri_raw:
             creator_iri = canonical_entity_iri(creator_iri_raw)
@@ -1117,6 +1141,11 @@ def parse_software_rows(
             record.part_of_entities.add(canonical_entity_iri(part_of_iri_raw))
             part_of_label = label_for_entity(part_of_iri_raw, labels)
             record.part_of_labels.add(part_of_label)
+
+        for role in ('creditedCreator', 'developer', 'publisher', 'maintainer', 'standardsBody'):
+            value = entity_binding_value(row, role)
+            if value:
+                record.organization_roles.setdefault(role, set()).add(canonical_entity_iri(value))
 
         creator_iri_raw = entity_binding_value(row, "creator")
         if creator_iri_raw:
@@ -1571,6 +1600,10 @@ def build_graph(
         if record.part_of_labels:
             part_of = sorted(record.part_of_labels)[0]
             graph.add((resource_iri, OKG.partOf, Literal(part_of)))
+
+        for role, identities in sorted(record.organization_roles.items()):
+            for identity in sorted(identities):
+                graph.add((resource_iri, OKG[role], URIRef(identity)))
 
         for creator_iri in sorted(record.creators):
             creator_label = creator_labels.get(creator_iri)

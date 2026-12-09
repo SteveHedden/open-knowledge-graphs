@@ -376,7 +376,7 @@ def project_related_tools(item):
                 "canonicalUrl": canonical_url,
                 "title": title,
                 "schemaType": schema_type,
-                **{k: entry[k] for k in ("reason", "rank", "recommendationId") if k in entry},
+                **{k: entry[k] for k in ("reason", "rank", "recommendationId", "supportingReasons") if k in entry},
             }
         )
     return projected
@@ -509,7 +509,7 @@ def related_resource_card(entry):
     return (
         f'<a class="detail-related-card" href="{esc(entry["canonicalUrl"])}">'
         + heading + f'<span class="detail-related-title">{esc(entry["title"])}</span>'
-        + context + '<span class="detail-related-arrow" aria-hidden="true">→</span></a>'
+        + context + ''.join(f'<span class="detail-related-support">{esc(reason["text"])}</span>' for reason in entry.get('supportingReasons', [])) + '<span class="detail-related-arrow" aria-hidden="true">→</span></a>'
     )
 
 
@@ -727,6 +727,9 @@ def make_page(item, dataset, slug, *, page_urls=()):
   background: var(--surface-strong);
   text-decoration: none;
   transition: border-color .15s, box-shadow .15s;
+}}
+.detail-related-card .detail-related-support {{
+    display: block; font-size: 0.85em; font-weight: normal;
 }}
 .detail-related-card .detail-related-reason {{
   color: var(--text-muted);
