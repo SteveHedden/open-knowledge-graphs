@@ -111,7 +111,8 @@ jobs:
           echo "started_at=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> "$GITHUB_OUTPUT"
           if git rev-parse --verify --quiet 'refs/tags/catalog-current^{commit}' >/dev/null; then
             echo "baseline_ref=catalog-current" >> "$GITHUB_OUTPUT"
-            echo "baseline_commit=$(git rev-parse 'catalog-current^{commit}')" >> "$GITHUB_OUTPUT"
+            baseline_commit=$(python scripts/homepage_release.py rollback-baseline --source .)
+            echo "baseline_commit=$baseline_commit" >> "$GITHUB_OUTPUT"
           else
             echo "baseline_ref=HEAD" >> "$GITHUB_OUTPUT"
             echo "baseline_commit=$(git rev-parse 'HEAD^{commit}')" >> "$GITHUB_OUTPUT"
@@ -132,11 +133,14 @@ jobs:
         shell: bash
         run: |
           if [[ "${{ steps.run.outputs.baseline_ref }}" == "catalog-current" ]]; then
-            git worktree add --detach "$RUNNER_TEMP/published-baseline" catalog-current
+            git worktree add --detach "$RUNNER_TEMP/published-baseline" "${{ steps.run.outputs.baseline_commit }}"
           else
             git worktree add --detach "$RUNNER_TEMP/published-baseline" HEAD
           fi
           echo "path=$RUNNER_TEMP/published-baseline" >> "$GITHUB_OUTPUT"
+          if [[ "${{ steps.run.outputs.baseline_ref }}" == "catalog-current" ]]; then
+            python scripts/homepage_release.py verify-live --source "$RUNNER_TEMP/published-baseline" --base-url https://openknowledgegraphs.com
+          fi
 
       - name: Stage UI assets over the verified live datasets
         if: inputs.ui_only == true
@@ -542,14 +546,14 @@ jobs:
             --destination "$RUNNER_TEMP/rollback-pages"
 
       - name: Upload automatic rollback Pages artifact
-        if: steps.rollback_prepare.outputs.available == 'true'
+        if: steps.rollback_prepare.outputs.available == 'true' && (steps.candidate_deploy.outcome == 'success' || steps.candidate_deploy.outcome == 'failure')
         uses: actions/upload-pages-artifact@v3
         with:
           name: rollback-pages
           path: ${{ runner.temp }}/rollback-pages
 
       - name: Redeploy catalog-current automatically — Redeploy pre-publication Pages baseline automatically
-        if: steps.rollback_prepare.outputs.available == 'true'
+        if: steps.rollback_prepare.outputs.available == 'true' && (steps.candidate_deploy.outcome == 'success' || steps.candidate_deploy.outcome == 'failure')
         id: rollback_deploy
         continue-on-error: true
         uses: actions/deploy-pages@v4
@@ -557,13 +561,14 @@ jobs:
           artifact_name: rollback-pages
 
       - name: Verify automatic rollback live
-        if: steps.rollback_prepare.outputs.available == 'true' && steps.rollback_deploy.outcome == 'success'
+        if: steps.rollback_prepare.outputs.available == 'true' && (steps.rollback_deploy.outcome == 'success' || steps.candidate_deploy.outcome == 'skipped')
         id: rollback_smoke
         continue-on-error: true
-        run: >-
-          python "$RUNNER_TEMP/rollback-catalog/scripts/catalog_snapshot.py" smoke
-          --base-url "${{ steps.rollback_deploy.outputs.page_url }}"
-          --generation-id "${{ steps.rollback_prepare.outputs.generation_id }}"
+        run: |
+          python scripts/homepage_release.py verify-live --source "$RUNNER_TEMP/rollback-catalog" --base-url https://openknowledgegraphs.com
+          python "$RUNNER_TEMP/rollback-catalog/scripts/catalog_snapshot.py" smoke \
+            --base-url https://openknowledgegraphs.com \
+            --generation-id "${{ steps.rollback_prepare.outputs.generation_id }}"
 
       - name: Verify automatic rollback API, vector generation, and MCP tools
         if: steps.rollback_prepare.outputs.available == 'true' && steps.rollback_worker.outcome == 'success' && steps.rollback_smoke.outcome == 'success'
@@ -571,7 +576,7 @@ jobs:
         continue-on-error: true
         run: >-
           python .github/workflows/scripts/verify_task22_surfaces.py
-          --pages-base-url "${{ steps.rollback_deploy.outputs.page_url }}"
+          --pages-base-url "https://openknowledgegraphs.com"
           --api-base-url "https://api.openknowledgegraphs.com"
           --generation-id "${{ steps.rollback_prepare.outputs.generation_id }}"
           --allow-embedding-fallback

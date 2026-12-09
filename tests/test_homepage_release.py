@@ -6,12 +6,88 @@ import sys
 import subprocess
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import homepage_release as release
 import catalog_snapshot as catalog
 from test_catalog_snapshot import ROOT, make_catalog, finalize, write
+
+
+class RollbackBaselineTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.git('init', '-q')
+        self.git('config', 'user.name', 'Test')
+        self.git('config', 'user.email', 'test@example.test')
+        write(self.root / 'data/manifest.json', '{"generationId":"catalog-a"}')
+        write(self.root / 'data/jobs/manifest.json', '{"generationId":"jobs-a"}')
+        write(self.root / 'site/featured.json', 'old highlights')
+        self.catalog = self.commit()
+        self.git('tag', 'catalog-current')
+
+    def git(self, *args):
+        return subprocess.check_output(['git', *args], cwd=self.root, text=True).strip()
+
+    def commit(self):
+        self.git('add', '.')
+        self.git('commit', '-qm', 'fixture')
+        return self.git('rev-parse', 'HEAD')
+
+    def homepage(self):
+        write(self.root / 'site/featured.json', 'today highlights including fastrdf')
+        commit = self.commit()
+        self.git('tag', 'homepage-current')
+        return commit
+
+    def test_catalog_without_independent_homepage(self):
+        self.assertEqual(release.rollback_baseline(self.root), self.catalog)
+
+    def test_preserves_newer_homepage_and_pins_immutable_commit(self):
+        homepage = self.homepage()
+        target = release.rollback_baseline(self.root)
+        self.assertEqual(target, homepage)
+        self.assertIn('fastrdf', self.git('show', f'{target}:site/featured.json'))
+        self.git('tag', '-f', 'homepage-current', self.catalog)
+        self.assertEqual(self.git('show', f'{target}:site/featured.json'),
+                         'today highlights including fastrdf')
+
+    def test_old_homepage_cannot_override_new_catalog(self):
+        self.homepage()
+        write(self.root / 'data/manifest.json', '{"generationId":"catalog-b"}')
+        newer = self.commit()
+        self.git('tag', '-f', 'catalog-current')
+        self.assertEqual(release.rollback_baseline(self.root), newer)
+
+    def test_jobs_manifest_must_also_match(self):
+        write(self.root / 'data/jobs/manifest.json', '{"generationId":"jobs-b"}')
+        self.homepage()
+        self.assertEqual(release.rollback_baseline(self.root), self.catalog)
+
+
+class LiveHomepageVerificationTests(unittest.TestCase):
+    def test_rejects_old_highlights_even_when_catalog_generation_matches(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in release.ASSETS:
+                write(root / 'site' / name, 'current ' + name)
+            write(root / catalog.MANIFEST_PATH, '{"generationId":"unchanged"}')
+            responses = {'/': b'current index.html', '/data/manifest.json': b'{"generationId":"unchanged"}'}
+            responses.update({'/' + name: ('current ' + name).encode() for name in release.ASSETS})
+
+            def get(url, **kwargs):
+                return SimpleNamespace(content=responses[url.removeprefix('https://example.test')],
+                                       raise_for_status=lambda: None)
+
+            with patch('requests.get', side_effect=get), patch('time.sleep'):
+                # Historical catalog releases without a homepage sidecar work too.
+                release.verify_live(root, 'https://example.test')
+                responses['/featured.json'] = b'yesterday highlights'
+                with self.assertRaisesRegex(ValueError, 'featured.json'):
+                    release.verify_live(root, 'https://example.test')
 
 
 class SelectionTests(unittest.TestCase):
