@@ -43,10 +43,10 @@ def test_root_registry_defines_exactly_six_kind_and_nine_role_classes():
 
 
 @pytest.mark.skipif(not (ROOT / "audits").exists(), reason="Private audit bundle is not installed")
-def test_registry_contains_151_accepted_organizations_and_rejections_are_audit_only():
+def test_registry_contains_152_accepted_organizations_and_rejections_are_audit_only():
     graph = registry_graph()
     subjects = set(graph.subjects(RDF.type, OKG.Organization))
-    assert len(subjects) == 151
+    assert len(subjects) == 152
     assert all(str(subject).startswith(ORG_BASE) for subject in subjects)
     audit = json.loads((ROOT / "audits" / "organization-registry-audit.json").read_text())
     assert audit["counts"]["accepted"] == 139
@@ -92,12 +92,27 @@ def test_json_is_only_a_deterministic_projection_of_the_root_turtle():
     assert committed == expected
     assert committed["schemaVersion"] == 2
     assert committed["counts"] == {
-        "accepted": 151,
+        "accepted": 152,
         "jobsProductionEnabled": len(load_production_first_party_sources()),
 
     }
     assert all("careersPage" in row for row in committed["organizations"])
     assert all("productionApproved" not in row for row in committed["organizations"])
+
+
+def test_oasis_is_a_distinct_evidence_reviewed_standards_steward():
+    records = build_projection()["organizations"]
+    oasis, = [row for row in records if row["qid"] == "Q1455952"]
+    assert oasis["identifier"] == "oasis-open"
+    assert oasis["officialWebsite"] == "https://www.oasis-open.org/"
+    assert any(role["uri"] == ORGTYPE_BASE + "role-standards-steward"
+               for role in oasis["ecosystemRoles"])
+    assert oasis["reviewStatus"] == "evidence-reviewed"
+    assert not oasis["jobsProductionEnabled"]
+    assert {row["url"] for row in oasis["evidence"]} == {
+        "https://www.oasis-open.org/",
+        "https://docs.oasis-open.org/cti/stix/v2.1/os/stix-v2.1-os.html",
+    }
 
 
 def test_producer_relationships_survive_the_derived_projection():
