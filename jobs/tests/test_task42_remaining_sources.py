@@ -1306,3 +1306,18 @@ def test_nightly_materializes_once_and_keeps_live_snapshot_on_final_failure(
             name = Path(folder) / f'{keys[1]}.json'
             assert (runtime / name).read_bytes() == before[name]
     assert calls == [keys[0]]
+
+
+def test_fixed_cohort_ignores_registry_growth_but_detects_missing_members(monkeypatch):
+    import task42_source_audit as audit
+    payload = json.loads((REPO_ROOT / "data" / "organizations.json").read_text())
+    baseline = audit.fixed_cohort()
+    extra = dict(payload["organizations"][0], identifier="future-organization")
+    payload["organizations"].append(extra)
+    monkeypatch.setattr(audit, "_read_json", lambda path: payload)
+    assert audit.fixed_cohort() == baseline
+    removed = baseline[0]["identifier"]
+    payload["organizations"] = [r for r in payload["organizations"]
+                                if r["identifier"] != removed]
+    with pytest.raises(audit.AuditError, match="cohort drifted"):
+        audit.fixed_cohort()
