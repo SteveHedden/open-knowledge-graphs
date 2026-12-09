@@ -55,6 +55,28 @@
       "sameAs": "https://www.wikidata.org/wiki/Q3152521"
     }
   ],
+  "mentions": [
+    {
+      "@type": "DefinedTermSet",
+      "@id": "https://openknowledgegraphs.com/resource/chebi/",
+      "name": "ChEBI"
+    }
+  ],
+  "https://openknowledgegraphs.com/ontology#recommendation": [
+    {
+      "@id": "https://openknowledgegraphs.com/software/uniprot/#recommendation-cd8453a1bc1b4dc26c76",
+      "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
+      "https://openknowledgegraphs.com/ontology#recommendationTarget": {
+        "@id": "https://openknowledgegraphs.com/resource/chebi/"
+      },
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 1,
+      "https://openknowledgegraphs.com/ontology#targetTitle": "ChEBI",
+      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"http://www.wikidata.org/entity/Q1341845\",\"predicate\":\"https://openknowledgegraphs.com/ontology#creditedCreator\",\"subject\":\"https://openknowledgegraphs.com/software/uniprot/\"},{\"object\":\"http://www.wikidata.org/entity/Q1341845\",\"predicate\":\"https://openknowledgegraphs.com/ontology#publisher\",\"subject\":\"https://openknowledgegraphs.com/resource/chebi/\"}]",
+      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_organization",
+      "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
+      "https://openknowledgegraphs.com/ontology#reasonText": "Shared organization: EMBL's European Bioinformatics Institute (this resource: created by; related resource: published by)"
+    }
+  ],
   "subjectOf": [
     {
       "@type": "WebSite",
@@ -368,6 +390,9 @@
   text-decoration: none;
   transition: border-color .15s, box-shadow .15s;
 }
+.detail-related-card .detail-related-support {
+    display: block; font-size: 0.85em; font-weight: normal;
+}
 .detail-related-card .detail-related-reason {
   color: var(--text-muted);
   font-size: .78rem;
@@ -482,6 +507,12 @@
       <dl class="detail-facts"><div><dt>License</dt><dd>See Sources and details</dd></div></dl>
 
 
+      <div class="detail-related">
+        <h2 class="detail-related-heading">Related resources</h2>
+        <div class="detail-related-links">
+          <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/chebi/"><span class="detail-related-reason">Shared organization</span><span class="detail-related-title">ChEBI</span><span class="detail-related-context">EMBL&#x27;s European Bioinformatics Institute (this resource: created by; related resource: published by)</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
 
       <div class="detail-jobs-link">
         <a href="https://openknowledgegraphs.com/?tab=jobs&amp;q=UniProt">See job postings mentioning UniProt &rarr;</a>

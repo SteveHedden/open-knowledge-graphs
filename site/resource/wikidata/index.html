@@ -120,7 +120,8 @@
       "https://openknowledgegraphs.com/ontology#reasonCode": "uses",
       "https://openknowledgegraphs.com/ontology#reasonDirection": "forward",
       "https://openknowledgegraphs.com/ontology#reasonText": "Uses",
-      "https://openknowledgegraphs.com/ontology#evidenceSources": "[{\"kind\":\"wikidata\",\"predicate\":\"http://www.wikidata.org/prop/direct/P2283\",\"source\":\"https://www.wikidata.org/wiki/Q2013\",\"target\":\"http://www.wikidata.org/entity/Q16354758\"}]"
+      "https://openknowledgegraphs.com/ontology#evidenceSources": "[{\"kind\":\"wikidata\",\"predicate\":\"http://www.wikidata.org/prop/direct/P2283\",\"source\":\"https://www.wikidata.org/wiki/Q2013\",\"target\":\"http://www.wikidata.org/entity/Q16354758\"}]",
+      "https://openknowledgegraphs.com/ontology#supportingReasons": "[{\"code\":\"shared_organization\",\"organization\":\"http://www.wikidata.org/entity/Q8288\",\"path\":[{\"object\":\"http://www.wikidata.org/entity/Q8288\",\"predicate\":\"https://openknowledgegraphs.com/ontology#developer\",\"subject\":\"https://openknowledgegraphs.com/resource/wikidata/\"},{\"object\":\"http://www.wikidata.org/entity/Q8288\",\"predicate\":\"https://openknowledgegraphs.com/ontology#developer\",\"subject\":\"https://openknowledgegraphs.com/software/wikibase/\"}],\"registryUrl\":\"https://openknowledgegraphs.com/organization/wikimedia-deutschland/\",\"text\":\"Also developed by Wikimedia Deutschland\"}]"
     },
     {
       "@id": "https://openknowledgegraphs.com/resource/wikidata/#recommendation-8376e4a4a18f92948711",
@@ -998,6 +999,9 @@
   text-decoration: none;
   transition: border-color .15s, box-shadow .15s;
 }
+.detail-related-card .detail-related-support {
+    display: block; font-size: 0.85em; font-weight: normal;
+}
 .detail-related-card .detail-related-reason {
   color: var(--text-muted);
   font-size: .78rem;
@@ -1116,7 +1120,7 @@
       <div class="detail-related">
         <h2 class="detail-related-heading">Related resources</h2>
         <div class="detail-related-links">
-          <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/dblp-computer-science-bibliography/"><span class="detail-related-reason">Used by</span><span class="detail-related-title">dblp computer science bibliography</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/wikibase/"><span class="detail-related-reason">Uses</span><span class="detail-related-title">Wikibase</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/go2cell/"><span class="detail-related-reason">Used by</span><span class="detail-related-title">GO2Cell</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/holonet-galactic-encyclopedia/"><span class="detail-related-reason">Used by</span><span class="detail-related-title">Holonet Galactic Encyclopedia</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/metaphactory/"><span class="detail-related-reason">Used by</span><span class="detail-related-title">metaphactory</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
+          <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/dblp-computer-science-bibliography/"><span class="detail-related-reason">Used by</span><span class="detail-related-title">dblp computer science bibliography</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/wikibase/"><span class="detail-related-reason">Uses</span><span class="detail-related-title">Wikibase</span><span class="detail-related-support">Also developed by Wikimedia Deutschland</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/go2cell/"><span class="detail-related-reason">Used by</span><span class="detail-related-title">GO2Cell</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/holonet-galactic-encyclopedia/"><span class="detail-related-reason">Used by</span><span class="detail-related-title">Holonet Galactic Encyclopedia</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/metaphactory/"><span class="detail-related-reason">Used by</span><span class="detail-related-title">metaphactory</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
         </div>
       </div>
 

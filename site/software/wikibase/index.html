@@ -93,7 +93,8 @@
       "https://openknowledgegraphs.com/ontology#reasonCode": "used_by",
       "https://openknowledgegraphs.com/ontology#reasonDirection": "reverse",
       "https://openknowledgegraphs.com/ontology#reasonText": "Used by",
-      "https://openknowledgegraphs.com/ontology#evidenceSources": "[{\"kind\":\"wikidata\",\"predicate\":\"http://www.wikidata.org/prop/direct/P2283\",\"source\":\"https://www.wikidata.org/wiki/Q2013\",\"target\":\"http://www.wikidata.org/entity/Q16354758\"}]"
+      "https://openknowledgegraphs.com/ontology#evidenceSources": "[{\"kind\":\"wikidata\",\"predicate\":\"http://www.wikidata.org/prop/direct/P2283\",\"source\":\"https://www.wikidata.org/wiki/Q2013\",\"target\":\"http://www.wikidata.org/entity/Q16354758\"}]",
+      "https://openknowledgegraphs.com/ontology#supportingReasons": "[{\"code\":\"shared_organization\",\"organization\":\"http://www.wikidata.org/entity/Q8288\",\"path\":[{\"object\":\"http://www.wikidata.org/entity/Q8288\",\"predicate\":\"https://openknowledgegraphs.com/ontology#developer\",\"subject\":\"https://openknowledgegraphs.com/software/wikibase/\"},{\"object\":\"http://www.wikidata.org/entity/Q8288\",\"predicate\":\"https://openknowledgegraphs.com/ontology#developer\",\"subject\":\"https://openknowledgegraphs.com/resource/wikidata/\"}],\"registryUrl\":\"https://openknowledgegraphs.com/organization/wikimedia-deutschland/\",\"text\":\"Also developed by Wikimedia Deutschland\"}]"
     },
     {
       "@id": "https://openknowledgegraphs.com/software/wikibase/#recommendation-dbcb046e51710829682f",
@@ -472,6 +473,9 @@
   text-decoration: none;
   transition: border-color .15s, box-shadow .15s;
 }
+.detail-related-card .detail-related-support {
+    display: block; font-size: 0.85em; font-weight: normal;
+}
 .detail-related-card .detail-related-reason {
   color: var(--text-muted);
   font-size: .78rem;
@@ -590,7 +594,7 @@
       <div class="detail-related">
         <h2 class="detail-related-heading">Related resources</h2>
         <div class="detail-related-links">
-          <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/wikidata/"><span class="detail-related-reason">Used by</span><span class="detail-related-title">Wikidata</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/factgrid/"><span class="detail-related-reason">Used by</span><span class="detail-related-title">FactGrid</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/lhenguabase/"><span class="detail-related-reason">Used by</span><span class="detail-related-title">lhenguabase</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/metabase/"><span class="detail-related-reason">Used by</span><span class="detail-related-title">Metabase</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/qichwabase/"><span class="detail-related-reason">Used by</span><span class="detail-related-title">Qichwabase</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
+          <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/wikidata/"><span class="detail-related-reason">Used by</span><span class="detail-related-title">Wikidata</span><span class="detail-related-support">Also developed by Wikimedia Deutschland</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/factgrid/"><span class="detail-related-reason">Used by</span><span class="detail-related-title">FactGrid</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/lhenguabase/"><span class="detail-related-reason">Used by</span><span class="detail-related-title">lhenguabase</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/metabase/"><span class="detail-related-reason">Used by</span><span class="detail-related-title">Metabase</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/qichwabase/"><span class="detail-related-reason">Used by</span><span class="detail-related-title">Qichwabase</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
         </div>
       </div>
 
