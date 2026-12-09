@@ -23,6 +23,24 @@ SCOPED_FILES = {'site/' + p for p in ASSETS} | {
 }
 
 
+def rollback_baseline(repository):
+    """Pin the latest verified homepage only when it belongs to the live data."""
+    def git(*args):
+        return subprocess.check_output(['git', *args], cwd=repository)
+
+    baseline = git('rev-parse', 'catalog-current^{commit}').decode().strip()
+    exists = subprocess.run(['git', 'rev-parse', '--verify', '--quiet',
+                             'refs/tags/homepage-current^{commit}'],
+                            cwd=repository, capture_output=True)
+    if exists.returncode:
+        return baseline
+    homepage = exists.stdout.decode().strip()
+    for name in ('data/manifest.json', 'data/jobs/manifest.json'):
+        if git('show', f'{baseline}:{name}') != git('show', f'{homepage}:{name}'):
+            return baseline
+    return homepage
+
+
 def validate_selection(source, baseline):
     config = json.loads((source / 'site/featured.json').read_text())
     if set(config) != {'reviewedOn', 'resources', 'software'}:
@@ -112,7 +130,8 @@ def verify_live(root, base_url):
     import requests
     for attempt in range(12):
         try:
-            for name in (*ASSETS, 'homepage-manifest.json'):
+            names = (*ASSETS, 'homepage-manifest.json') if (root / catalog.HOMEPAGE_MANIFEST_PATH).exists() else ASSETS
+            for name in names:
                 url = base_url.rstrip('/') + '/' + ('' if name == 'index.html' else name)
                 response = requests.get(url, params={'homepage_check': str(time.time_ns())}, timeout=20)
                 response.raise_for_status()
@@ -131,7 +150,7 @@ def verify_live(root, base_url):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('command', choices=['stage', 'validate', 'classify', 'verify-live'])
+    p.add_argument('command', choices=['stage', 'validate', 'classify', 'verify-live', 'rollback-baseline'])
     p.add_argument('--source', type=Path, default=Path('.'))
     p.add_argument('--baseline', type=Path)
     p.add_argument('--destination', type=Path)
@@ -139,6 +158,9 @@ def main():
     p.add_argument('--base-url')
     p.add_argument('--output-file', type=Path)
     args = p.parse_args()
+    if args.command == 'rollback-baseline':
+        print(rollback_baseline(args.source))
+        return
     if args.command == 'classify':
         files = subprocess.check_output(['git', 'diff', '--name-only', args.base, 'HEAD'], cwd=args.source, text=True).splitlines()
         result = {'homepage_only': bool(files) and bool(set(files) & {'site/' + n for n in ASSETS}) and set(files) <= SCOPED_FILES}

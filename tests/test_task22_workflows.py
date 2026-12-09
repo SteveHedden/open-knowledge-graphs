@@ -246,6 +246,18 @@ class Task22WorkflowContractTests(unittest.TestCase):
             )
 
     def test_automatic_rollback_restores_exact_worker_and_pre_advance_baseline(self) -> None:
+        baseline = step_block(self.publish, 'Record run start and baseline')
+        self.assertIn('homepage_release.py rollback-baseline', baseline)
+        materialize = step_block(self.publish, 'Materialize last live-verified comparison baseline')
+        self.assertIn('steps.run.outputs.baseline_commit', materialize)
+        self.assertIn('homepage_release.py verify-live', materialize)
+        for name in ('Upload automatic rollback Pages artifact',
+                     'Redeploy catalog-current automatically — Redeploy pre-publication Pages baseline automatically'):
+            block = step_block(self.publish, name)
+            self.assertIn("steps.candidate_deploy.outcome == 'success' || steps.candidate_deploy.outcome == 'failure'", block)
+        smoke = step_block(self.publish, 'Verify automatic rollback live')
+        self.assertIn("steps.candidate_deploy.outcome == 'skipped'", smoke)
+        self.assertIn('homepage_release.py verify-live', smoke)
         ordered_steps = (
             "Capture pre-publication API Worker deployment",
             "Restore pre-publication API Worker deployment automatically",
