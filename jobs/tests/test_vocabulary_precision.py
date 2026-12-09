@@ -146,3 +146,55 @@ def test_fuel_wording_elsewhere_leaves_other_rdf_strong(terms):
     record = {"title": "Data Engineer", "description": "Client sectors include SRF recycling.\nExperience with RDF."}
     assert [d["sense"] for d in analyze_rdf(record)] == ["semantic"]
     assert "RDF" in labels(find_evidence(record, terms), "strong")
+
+
+# --- "Ontology" in the job title -------------------------------------------------
+
+@pytest.mark.parametrize("title", [
+    "Manager, Ontology and Data Modeling",
+    "Head of Ontology - Platform",
+    "Data Engineer, Ontologies",
+    "Sr. Program Manager, Ontology",
+])
+def test_ontology_in_the_title_qualifies(title, terms):
+    evidence = find_evidence({"title": title}, terms)
+    assert "Ontology Development" in labels(evidence, "strong")
+    assert classify(evidence) == "qualified"
+
+
+@pytest.mark.parametrize("field, text", [
+    ("description", "Build Foundry pipelines and configure Ontology objects in Workshop."),
+    ("description", "Our platform keeps an ontology of the worker, the job and the client."),
+    ("qualifications", "Familiarity with ontologies is a plus."),
+    ("responsibilities", "Maintain the product ontology used by the sales team."),
+])
+def test_ontology_outside_the_title_is_not_evidence(field, text, terms):
+    evidence = find_evidence({"title": "Account Executive", field: text}, terms)
+    assert "Ontology Development" not in labels(evidence)
+    assert classify(evidence) == "not_match"
+
+
+def test_title_scoped_terms_skip_other_fields_but_keep_existing_terms(terms):
+    record = {"title": "Data Engineer", "description": "Experience as an Ontology Engineer with SPARQL."}
+    found = labels(find_evidence(record, terms))
+    assert "Ontology Development" not in found
+    assert "Ontology Engineer" in found
+
+
+def test_ontology_inside_longer_words_is_not_matched(terms):
+    evidence = find_evidence({"title": "Ontological Research Fellow, Philosophy"}, terms)
+    assert "Ontology Development" not in labels(evidence)
+
+
+def test_unknown_match_field_is_rejected(tmp_path):
+    vocab = (ROOT / "vocabularies" / "kg-jobs.ttl").read_text()
+    vocab = vocab.replace('kgjobs:matchField "title"', 'kgjobs:matchField "summary"', 1)
+    path = tmp_path / "kg-jobs.ttl"
+    path.write_text(vocab)
+    with pytest.raises(ValueError, match="matchField"):
+        load_match_terms(path)
+
+
+def test_ontology_title_corroborates_owl_for_catalog_links(mention_index):
+    record = {"title": "Ontology Architect", "description": "Experience with OWL."}
+    assert any(m["qid"] == "Q826165" for m in catalog_mentions(record, mention_index))
