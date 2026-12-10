@@ -924,3 +924,19 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 */
+
+/* Detail templates inherit these tokens, including older generated pages. */
+.detail-page {
+  --text-primary: #f1efe7;
+  --text-secondary: #c2c8c2;
+  --bg-muted: #303833;
+  --highlight: #334b5e;
+  --brand-strong: #c0d6e7;
+}
+.detail-page .detail-tag,
+.detail-page .detail-category {
+  color: #f1efe7;
+  border: 1px solid #66766c;
+}
+.detail-page .detail-category:hover { background: #405f78; color: #ffffff; }
+.detail-page .detail-links a:hover { background: #405f78; color: #ffffff; }
