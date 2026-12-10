@@ -16,7 +16,7 @@ call Workers AI, deploy the API, or change the catalog generation. It preserves
 
 The publisher pins `catalog-current`, or `homepage-current` when its catalog and jobs
 manifests are byte-identical to that catalog. It overlays only `index.html`,
-`app.js`, `style.css`, `featured.json`, and `contribute.js`, plus `about.html` when present, validates the selected
+`app.js`, `style.css`, `featured.json`, and `contribute.js`, plus `about.html` and `og-image.png` when present, validates the selected
 IDs, updates asset cache keys, and checks every other deployed file's checksum.
 
 `homepage-manifest.json` identifies the immutable base catalog by manifest hash

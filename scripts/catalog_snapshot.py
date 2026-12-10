@@ -32,7 +32,7 @@ MANIFEST_PATH = "data/manifest.json"
 MANIFEST_SCHEMA_VERSION = "1.0.0"
 HOMEPAGE_MANIFEST_PATH = "site/homepage-manifest.json"
 HOMEPAGE_ASSETS = {"site/" + name for name in ("index.html", "app.js", "style.css", "featured.json", "contribute.js")}
-HOMEPAGE_OPTIONAL_ASSETS = {"site/about.html"}
+HOMEPAGE_OPTIONAL_ASSETS = {"site/about.html", "site/og-image.png"}
 JOBS_MANIFEST_PATH = "data/jobs/manifest.json"
 JOBS_MANIFEST_SCHEMA_VERSION = "1.0.0"
 # data/jobs/ is deployed (see DEPLOYED_DIRECTORIES) but refreshes hourly on

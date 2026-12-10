@@ -15,7 +15,7 @@ import catalog_snapshot as catalog
 from publication_privacy import is_private_path
 
 ASSETS = ('index.html', 'app.js', 'style.css', 'featured.json', 'contribute.js')
-OPTIONAL_ASSETS = ('about.html',)
+OPTIONAL_ASSETS = ('about.html', 'og-image.png')
 
 def assets(source):
     return ASSETS + tuple(n for n in OPTIONAL_ASSETS if (source / 'site' / n).exists())
