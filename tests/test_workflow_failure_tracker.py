@@ -88,7 +88,7 @@ class TrackerWorkflowContractTests(unittest.TestCase):
 
     def test_watches_every_main_workflow_that_publishes_or_checks(self):
         for name in ("Refresh Resources Software and Jobs", "Publish Catalog Generation",
-                     "Publish Homepage", "Roll Back Catalog Generation"):
+                     "Publish Homepage", "Roll Back Catalog Generation", "Live Health Check"):
             self.assertIn(f'- "{name}"', self.workflow)
         self.assertIn("branches: [main]", self.workflow)
 
