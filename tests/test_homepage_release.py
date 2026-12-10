@@ -163,6 +163,16 @@ class IsolationTests(unittest.TestCase):
         self.assertEqual((self.dest / 'site/app.js').read_text(), '// homepage')
         self.assertEqual((self.dest / 'site/contribute.js').read_text(), '// contribution form')
 
+    def test_new_about_page_is_verified_without_changing_catalog(self):
+        write(self.source / 'site/about.html', '<h1>About OKG</h1>')
+        release.stage(self.source, self.baseline, self.dest)
+        self.assertEqual((self.dest / catalog.MANIFEST_PATH).read_bytes(),
+                         (self.baseline / catalog.MANIFEST_PATH).read_bytes())
+        catalog.verify_all_manifests(self.dest)
+        write(self.dest / 'site/about.html', 'tampered')
+        with self.assertRaises(catalog.SnapshotError):
+            catalog.verify_all_manifests(self.dest)
+
     def test_overlay_cannot_hide_catalog_or_homepage_corruption(self):
         release.stage(self.source, self.baseline, self.dest)
         for name in ('data/software.json', 'site/app.js'):

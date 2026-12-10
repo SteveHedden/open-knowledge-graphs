@@ -2275,3 +2275,33 @@
 
   init();
 })();
+
+// Progressively enhance the cover; the catalog works without this animation.
+(() => {
+ const stage = document.querySelector('.cover-stage');
+ if (!stage) return;
+ const cover = stage.querySelector('.cover-sticky');
+ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+ let pending = false;
+ function paint() {
+  pending = false;
+  const distance = stage.offsetHeight - window.innerHeight;
+  const progress = reduced.matches ? 0 : Math.max(0, Math.min(1, -stage.getBoundingClientRect().top / Math.max(1, distance)));
+  cover.style.opacity = String(1 - progress);
+  cover.style.transform = `translateY(${-progress * 65}px)`;
+  cover.inert = progress > .95;
+ }
+ addEventListener('scroll', () => { if (!pending) { pending = true; requestAnimationFrame(paint); } }, {passive:true});
+ addEventListener('resize', paint);
+ reduced.addEventListener('change', paint);
+ paint();
+ stage.querySelector('.hero .button').addEventListener('click', event => {
+  event.preventDefault();
+  document.getElementById('catalog').scrollIntoView({behavior: reduced.matches ? 'instant' : 'smooth'});
+  document.getElementById('catalog-search').focus({preventScroll:true});
+ });
+ // Existing shared search/filter URLs land directly at their results.
+ if (location.search || location.hash === '#catalog-results') {
+  document.getElementById('catalog').scrollIntoView({behavior:'instant'});
+ }
+})();

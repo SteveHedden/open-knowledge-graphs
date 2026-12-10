@@ -15,8 +15,13 @@ import catalog_snapshot as catalog
 from publication_privacy import is_private_path
 
 ASSETS = ('index.html', 'app.js', 'style.css', 'featured.json', 'contribute.js')
+OPTIONAL_ASSETS = ('about.html',)
+
+def assets(source):
+    return ASSETS + tuple(n for n in OPTIONAL_ASSETS if (source / 'site' / n).exists())
+
 BADGES = {'release', 'metadata', 'popular'}
-SCOPED_FILES = {'site/' + p for p in ASSETS} | {
+SCOPED_FILES = {'site/' + p for p in ASSETS + OPTIONAL_ASSETS} | {
     'scripts/homepage_release.py', 'tests/test_homepage_release.py',
     'tests/catalog_browser.test.js', 'docs/homepage-publishing.md',
     '.github/workflows/publish-homepage.yml', '.github/workflows/validate.yml',
@@ -68,7 +73,7 @@ def validate_selection(source, baseline):
 def protected(root):
     return {p: catalog.sha256_file(root / p)
             for p in catalog.deployed_files(root, include_manifest=True)
-            if p not in {'site/' + name for name in ASSETS}
+            if p not in {'site/' + name for name in ASSETS + OPTIONAL_ASSETS}
             and p != catalog.HOMEPAGE_MANIFEST_PATH and not is_private_path(p)}
 
 
@@ -89,14 +94,14 @@ def stage(source, baseline, destination):
     for root in (source, baseline):
         if destination == root or root in destination.parents:
             raise ValueError('Candidate must be outside source and baseline')
-    for name in ASSETS:
+    for name in assets(source):
         if not (source / 'site' / name).is_file() or (source / 'site' / name).is_symlink():
             raise ValueError(f'Missing or symlink homepage asset: {name}')
     verify_baseline(baseline)
     validate_selection(source, baseline)
     before = protected(baseline)
     catalog.prepare_staging(baseline, destination)
-    for name in ASSETS:
+    for name in assets(source):
         shutil.copy2(source / 'site' / name, destination / 'site' / name)
     index = destination / 'site/index.html'
     content = index.read_text()
@@ -110,7 +115,7 @@ def stage(source, baseline, destination):
     if protected(destination) != before:
         raise ValueError('Homepage release changed protected catalog data or detail pages')
     previous = catalog.read_manifest(baseline)
-    hashes = {f'site/{name}': catalog.sha256_file(destination / 'site' / name) for name in ASSETS}
+    hashes = {f'site/{name}': catalog.sha256_file(destination / 'site' / name) for name in assets(source)}
     overlay = {
         'schemaVersion': '1.0.0',
         'catalogGenerationId': previous['generationId'],
@@ -130,7 +135,7 @@ def verify_live(root, base_url):
     import requests
     for attempt in range(12):
         try:
-            names = (*ASSETS, 'homepage-manifest.json') if (root / catalog.HOMEPAGE_MANIFEST_PATH).exists() else ASSETS
+            names = (*assets(root), 'homepage-manifest.json') if (root / catalog.HOMEPAGE_MANIFEST_PATH).exists() else assets(root)
             for name in names:
                 url = base_url.rstrip('/') + '/' + ('' if name == 'index.html' else name)
                 response = requests.get(url, params={'homepage_check': str(time.time_ns())}, timeout=20)

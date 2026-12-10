@@ -32,6 +32,7 @@ MANIFEST_PATH = "data/manifest.json"
 MANIFEST_SCHEMA_VERSION = "1.0.0"
 HOMEPAGE_MANIFEST_PATH = "site/homepage-manifest.json"
 HOMEPAGE_ASSETS = {"site/" + name for name in ("index.html", "app.js", "style.css", "featured.json", "contribute.js")}
+HOMEPAGE_OPTIONAL_ASSETS = {"site/about.html"}
 JOBS_MANIFEST_PATH = "data/jobs/manifest.json"
 JOBS_MANIFEST_SCHEMA_VERSION = "1.0.0"
 # data/jobs/ is deployed (see DEPLOYED_DIRECTORIES) but refreshes hourly on
@@ -451,25 +452,27 @@ def verify_homepage_manifest(root: Path, manifest: dict[str, Any]) -> dict[str, 
         overlay['catalogManifestSha256'] != sha256_file(root / MANIFEST_PATH)):
         raise SnapshotError('Homepage release does not match its catalog baseline')
     entries = overlay['artifacts']
-    if not isinstance(entries, list) or len(entries) != len(HOMEPAGE_ASSETS):
+    if not isinstance(entries, list) or not len(HOMEPAGE_ASSETS) <= len(entries) <= len(HOMEPAGE_ASSETS | HOMEPAGE_OPTIONAL_ASSETS):
         raise SnapshotError('Homepage manifest must cover exactly the homepage assets')
     hashes = {}
     for entry in entries:
         if not isinstance(entry, dict) or set(entry) != {'path', 'sha256'}:
             raise SnapshotError('Invalid homepage artifact')
         name = entry['path']
-        if name not in HOMEPAGE_ASSETS or name in hashes:
+        if name not in HOMEPAGE_ASSETS | HOMEPAGE_OPTIONAL_ASSETS or name in hashes:
             raise SnapshotError('Homepage overlay cannot cover catalog data or duplicate assets')
         target = root / name
         if target.is_symlink() or not target.is_file() or sha256_file(target) != entry['sha256']:
             raise SnapshotError(f'Homepage checksum mismatch: {name}')
         hashes[name] = entry['sha256']
+    if not HOMEPAGE_ASSETS <= hashes.keys():
+        raise SnapshotError('Homepage manifest is missing required assets')
     if overlay['releaseId'] != canonical_artifact_digest(sorted(hashes.items())):
         raise SnapshotError('Invalid homepage release identity')
     baseline = {a['path']: a['sha256'] for a in manifest['artifacts']}
     if not HOMEPAGE_ASSETS <= baseline.keys():
         raise SnapshotError('Catalog baseline must cover every overlaid homepage asset')
-    return {name: baseline[name] for name in HOMEPAGE_ASSETS}
+    return {name: baseline.get(name) for name in hashes}
 
 
 def verify_manifest(root: Path) -> dict[str, Any]:
@@ -505,6 +508,8 @@ def verify_manifest(root: Path) -> dict[str, Any]:
     if homepage_base is not None:
         # The core manifest describes the immutable base; the separate manifest
         # verifies the five current UI assets. All other core bytes remain exact.
+        expected['artifacts'] = [a for a in expected['artifacts']
+                                 if a['path'] not in homepage_base or homepage_base[a['path']] is not None]
         for artifact in expected['artifacts']:
             if artifact['path'] in homepage_base:
                 artifact['sha256'] = homepage_base[artifact['path']]
@@ -523,6 +528,8 @@ def verify_manifest(root: Path) -> dict[str, Any]:
             if relative.startswith(prefix):
                 covered[relative] = covered.get(relative, 0) + 1
     actual = set(core_deployed_files(root))
+    if homepage_base is not None:
+        actual -= {name for name, digest in homepage_base.items() if digest is None}
     if set(covered) != actual or any(count != 1 for count in covered.values()):
         raise SnapshotError("Every deployed file must be covered exactly once by the manifest.")
     if MANIFEST_PATH in covered:

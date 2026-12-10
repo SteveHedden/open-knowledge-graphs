@@ -16,7 +16,7 @@ call Workers AI, deploy the API, or change the catalog generation. It preserves
 
 The publisher pins `catalog-current`, or `homepage-current` when its catalog and jobs
 manifests are byte-identical to that catalog. It overlays only `index.html`,
-`app.js`, `style.css`, `featured.json`, and `contribute.js`, validates the selected
+`app.js`, `style.css`, `featured.json`, and `contribute.js`, plus `about.html` when present, validates the selected
 IDs, updates asset cache keys, and checks every other deployed file's checksum.
 
 `homepage-manifest.json` identifies the immutable base catalog by manifest hash
@@ -42,3 +42,7 @@ before publication and checks its homepage assets against the live site. A failu
 before the candidate Pages deployment does not redeploy Pages. If Pages deployment
 was attempted, rollback restores that pinned complete site, including the newer
 homepage, and verifies the homepage asset bytes as well as the catalog generation.
+
+The optional About page is checksum-verified in the homepage overlay even when it
+is new to the baseline. Existing five-asset releases remain valid. The scroll
+cover and catalog theme use the production catalog directly, with no preview iframe.
