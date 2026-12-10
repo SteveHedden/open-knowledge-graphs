@@ -145,6 +145,23 @@ def statement_urls(item):
     }
 
 
+def page_display_item(item, health):
+    """The item as its detail page shows it: link visibility applied from `health`.
+
+    Shared by page generation and the committed-page regression test, so both
+    render the same page.
+    """
+    display_item = item
+    if health.get((item.get("homepage") or "").strip(), {}).get("status") == "unavailable":
+        display_item = {**display_item, "homepageUnavailable": True}
+    hidden = sorted(url for url in statement_urls(item) if health.get(url, {}).get("status") == "unavailable")
+    if hidden:
+        display_item = {**display_item, "unavailableUrls": hidden}
+    if not item.get("homepage"):
+        display_item = {**display_item, "accessUrl": publication_access_url(item, health)}
+    return display_item
+
+
 def passes_content_filter(item):
     """Label + meaningful description + access URL or reviewed historical evidence."""
     title = (item.get("title") or "").strip()
@@ -1277,14 +1294,7 @@ def main(argv=None):
         page_dir = os.path.join(SITE_DIR, dataset, slug)
         os.makedirs(page_dir, exist_ok=True)
 
-        display_item = item
-        if health.get((item.get("homepage") or "").strip(), {}).get("status") == "unavailable":
-            display_item = {**display_item, "homepageUnavailable": True}
-        hidden = sorted(url for url in statement_urls(item) if health.get(url, {}).get("status") == "unavailable")
-        if hidden:
-            display_item = {**display_item, "unavailableUrls": hidden}
-        if not item.get("homepage"):
-            display_item = {**display_item, "accessUrl": publication_access_url(item, health)}
+        display_item = page_display_item(item, health)
         page_html = make_page(display_item, dataset, slug, page_urls=survivor_urls)
         page_path = Path(page_dir)/'index.html'
         if page_path.exists() and page_path.read_text() == page_html:
