@@ -341,6 +341,17 @@ class Task22WorkflowContractTests(unittest.TestCase):
         self.assertIn("RETAIN_GENERATIONS", prune)
         self.assertIn("vectors:prune", prune)
 
+    def test_slow_vector_prune_does_not_fail_a_live_publication(self) -> None:
+        prune = step_block(
+            self.publish,
+            "Prune vector generations older than catalog-current and catalog-previous",
+        )
+        self.assertIn("id: prune_vectors", prune)
+        self.assertIn("continue-on-error: true", prune)
+        report = step_block(self.publish, "Report publication outcome")
+        self.assertIn("vectorPruneOutcome", report)
+        self.assertIn("Vector prune incomplete", report)
+
     def test_pull_request_ci_runs_api_mcp_and_workflow_contracts(self) -> None:
         validate = VALIDATE_PATH.read_text(encoding="utf-8")
         self.assertIn("python -m unittest discover -s tests -v", validate)

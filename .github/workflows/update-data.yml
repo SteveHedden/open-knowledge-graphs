@@ -487,6 +487,11 @@ jobs:
 
       - name: Prune vector generations older than catalog-current and catalog-previous
         if: steps.successful_tags.outcome == 'success'
+        id: prune_vectors
+        # Vectorize deletes are asynchronous and can outlast the verification
+        # window. The generation is already live and tagged here, so a slow
+        # delete must not mark the publication failed; the next run retries.
+        continue-on-error: true
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -606,6 +611,9 @@ jobs:
           pages_changed="${{ steps.candidate_deploy.outcome == 'success' }}"
           live_verified="${{ steps.candidate_semantic.outcome == 'success' }}"
           rollback_attempted="${{ steps.rollback_deploy.outcome != 'skipped' }}"
+          if [[ "${{ steps.prune_vectors.outcome }}" == "failure" ]]; then
+            echo "::warning title=Vector prune incomplete::Old vector generations were not confirmed deleted; the next publication retries."
+          fi
           rollback_succeeded="${{ steps.rollback_semantic.outcome == 'success' }}"
           worker_rollback_succeeded="${{ steps.rollback_worker.outcome == 'success' }}"
           bootstrap_requested="${{ github.event_name == 'workflow_dispatch' && inputs.initialize_semantic_search == true }}"
@@ -634,6 +642,7 @@ jobs:
             echo "- rollbackSucceeded: $rollback_succeeded"
             echo "- semanticBootstrapRequested: $bootstrap_requested"
             echo "- semanticBootstrapVerified: $bootstrap_verified"
+            echo "- vectorPruneOutcome: ${{ steps.prune_vectors.outcome || 'skipped' }}"
             if [[ "$live_verified" == "true" ]]; then
               echo "- result: published successfully"
             elif [[ "${{ steps.changes.outputs.changed }}" != "true" ]]; then
