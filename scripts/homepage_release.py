@@ -58,6 +58,7 @@ def validate_selection(source, baseline):
         records = json.loads((baseline / f'data/{filename}.json').read_text())['items']
         ids = {r.get('wikidataId', '').rsplit('/', 1)[-1] for r in records}
         seen = set()
+        seen_badges = set()
         for entry in entries:
             if not isinstance(entry, dict) or not set(entry) <= {'qid', 'badge'}:
                 raise ValueError(f'{kind}: invalid entry')
@@ -66,6 +67,10 @@ def validate_selection(source, baseline):
                 raise ValueError(f'{kind}: unknown or duplicate live catalog ID {qid}')
             if 'badge' in entry and entry['badge'] not in BADGES:
                 raise ValueError(f'{kind}: unknown badge {entry["badge"]}')
+            if "badge" in entry:
+                if entry["badge"] in seen_badges:
+                    raise ValueError(f'{kind}: each badge may appear at most once')
+                seen_badges.add(entry["badge"])
             seen.add(qid)
     return config
 

@@ -2,7 +2,8 @@
 
 Edit `site/featured.json`. Array order is display order. Select five resource and
 five software QIDs from the live catalog and update `reviewedOn`. Optional badges
-are `release`, `metadata`, and `popular`. Jobs update automatically.
+are `release`, `metadata`, and `popular`. Each badge may appear at most once per
+column; other cards remain unbadged. Jobs update automatically.
 
 Merge the edit, then run **Publish Homepage** on `main`:
 

@@ -110,6 +110,16 @@ class SelectionTests(unittest.TestCase):
         self.config['software'][0]['badge'] = 'metadata'
         self.assertEqual(self.validate(), self.config)
 
+    def test_each_badge_is_unique_per_column(self):
+        for kind in ('resources', 'software'):
+            self.config[kind][0]['badge'] = 'metadata'
+        self.assertEqual(self.validate(), self.config)
+        for kind in ('resources', 'software'):
+            self.config[kind][1]['badge'] = 'metadata'
+            with self.assertRaisesRegex(ValueError, 'at most once'):
+                self.validate()
+            self.config[kind][1].pop('badge')
+
     def test_unknown_duplicate_wrong_catalog_or_badge_rejected(self):
         for entry in [{'qid': 'Q999'}, {'qid': 'Q2'}, {'qid': 'Q6'}, {'qid': 'Q1', 'badge': 'sponsored'}]:
             with self.subTest(entry=entry):
