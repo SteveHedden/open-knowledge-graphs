@@ -385,7 +385,8 @@ def _context_allows(
     segment = _context_segment(text, start, end)
     # Protected-characteristic lists are not requirements for a catalog resource.
     if _policy_key(term.text) == "gender identity" and re.search(
-        r"(?i)\b(?:regardless of|without regard to|equal opportunity|"
+        r"(?i)\b(?:regardless of|without (?:regard|attention) (?:to|for)|"
+        r"equal (?:employment )?opportunity|sexual orientation|"
         r"(?:not|never) discriminate|protected by (?:applicable )?law)\b",
         segment,
     ):
