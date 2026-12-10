@@ -9,34 +9,6 @@
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://openknowledgegraphs.com/organization/oasis-open/> a prov:Entity,
-        okg:Organization,
-        orgtype:kind-consortium-association,
-        orgtype:role-standards-steward,
-        schema:Organization ;
-    dcterms:description "Membership organization supporting open standards and open source, including the SAML and STIX standards." ;
-    dcterms:identifier "oasis-open" ;
-    owl:sameAs <http://www.wikidata.org/entity/Q1455952> ;
-    skos:altLabel "OASIS", "Organization for the Advancement of Structured Information Standards" ;
-    kgjobs:active true ;
-    kgjobs:inclusionEvidence <https://openknowledgegraphs.com/organization/oasis-open/evidence/issue-615>,
-        <https://openknowledgegraphs.com/organization/oasis-open/evidence/stix-standard> ;
-    kgjobs:lastVerified "2026-12-08"^^xsd:date ;
-    kgjobs:reviewStatus "evidence-reviewed" ;
-    okg:jobsProductionEnabled false ;
-    schema:name "OASIS Open" ;
-    schema:url <https://www.oasis-open.org/> .
-
-<https://openknowledgegraphs.com/organization/oasis-open/evidence/issue-615> a kgjobs:InclusionEvidence ;
-    dcterms:date "2026-12-08"^^xsd:date ;
-    dcterms:description "OASIS documents its open-standards community and SAML stewardship; the approved STIX 2.1 specification identifies OASIS as the approving standards organization. The STIX ontology's TAC committee remains a distinct organization." ;
-    dcterms:source <https://www.oasis-open.org/> .
-
-<https://openknowledgegraphs.com/organization/oasis-open/evidence/stix-standard> a kgjobs:InclusionEvidence ;
-    dcterms:date "2026-12-08"^^xsd:date ;
-    dcterms:description "STIX 2.1 is an OASIS Standard approved on 10 June 2021, developed by the Cyber Threat Intelligence technical committee." ;
-    dcterms:source <https://docs.oasis-open.org/cti/stix/v2.1/os/stix-v2.1-os.html> .
-
 orgtype:role-kg-research-education a owl:Class ;
     rdfs:label "KG research or education organization"@en ;
     dcterms:description "Conducts sustained knowledge-graph or semantic-web research, education, or training."@en ;
