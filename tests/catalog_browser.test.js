@@ -1446,3 +1446,32 @@ test("jobs not confirmed by their source for 14 days are hidden by default and s
   const ontologies = await createApp({ payloads });
   assert.equal(ontologies.document.getElementById("job-freshness-filters").hidden, true);
 });
+
+test("entering the catalog scrolls without focusing an input or opening a mobile keyboard", () => {
+  const enhancement = APP_SOURCE.slice(APP_SOURCE.indexOf('// Progressively enhance the cover;'));
+  for (const reducedMotion of [false, true]) {
+    let click, scrolled, focused = false;
+    const cover = { style: {} };
+    const stage = {
+      offsetHeight: 1600,
+      getBoundingClientRect: () => ({ top: 0 }),
+      querySelector: selector => selector === '.cover-sticky' ? cover : {
+        addEventListener: (name, handler) => { click = handler; }
+      }
+    };
+    vm.runInNewContext(enhancement, {
+      document: {
+        querySelector: () => stage,
+        getElementById: id => id === 'catalog' ? {
+          scrollIntoView: options => { scrolled = options.behavior; }
+        } : { focus: () => { focused = true; } }
+      },
+      window: { innerHeight: 800 },
+      matchMedia: () => ({ matches: reducedMotion, addEventListener() {} }),
+      addEventListener() {}, requestAnimationFrame() {}, location: { search: '', hash: '' }
+    });
+    click({ preventDefault() {} });
+    assert.equal(scrolled, reducedMotion ? 'instant' : 'smooth');
+    assert.equal(focused, false);
+  }
+});

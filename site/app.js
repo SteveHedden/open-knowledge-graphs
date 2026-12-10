@@ -2298,7 +2298,6 @@
  stage.querySelector('.hero .button').addEventListener('click', event => {
   event.preventDefault();
   document.getElementById('catalog').scrollIntoView({behavior: reduced.matches ? 'instant' : 'smooth'});
-  document.getElementById('catalog-search').focus({preventScroll:true});
  });
  // Existing shared search/filter URLs land directly at their results.
  if (location.search || location.hash === '#catalog-results') {

@@ -940,3 +940,21 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 }
 .detail-page .detail-category:hover { background: #405f78; color: #ffffff; }
 .detail-page .detail-links a:hover { background: #405f78; color: #ffffff; }
+
+/* Rounded selection and native-control reset keep tabs consistent on iOS. */
+.catalog-search-area .tabs { align-items: stretch; }
+.catalog-search-area .tab {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+  min-width: 0;
+  border-radius: 999px;
+  align-self: stretch;
+}
+@media (max-width: 760px) {
+  .catalog-search-area .tabs { width: 100%; }
+  .catalog-search-area .tab { padding: .65rem .5rem; }
+  .search-field { gap: .35rem; }
+  .search-field input { flex: 1 1 0; width: 0; font-size: 16px; }
+  .search-submit { flex: 0 0 auto; padding: .7rem 1rem; }
+}
