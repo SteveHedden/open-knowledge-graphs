@@ -1,14 +1,14 @@
 {
-  "activeCount": 946,
+  "activeCount": 956,
   "classificationCounts": {
-    "not_match": 415,
-    "qualified": 528,
-    "review": 3
+    "not_match": 416,
+    "qualified": 538,
+    "review": 2
   },
   "completeSourceSnapshot": true,
-  "deduplicatedCount": 946,
-  "fetchedCount": 147,
-  "publicSourceCount": 1,
+  "deduplicatedCount": 956,
+  "fetchedCount": 148,
+  "publicSourceCount": 11,
   "publicationPolicy": "existing-aggregator-policy",
   "queries": [
     "rdf",
@@ -89,7 +89,7 @@
       ],
       "queryUri": "https://openknowledgegraphs.com/jobs/source/jooble-query-rdf",
       "returnedCount": 20,
-      "totalCount": 209
+      "totalCount": 221
     },
     {
       "complete": true,
@@ -100,7 +100,7 @@
       ],
       "queryUri": "https://openknowledgegraphs.com/jobs/source/jooble-query-ontology",
       "returnedCount": 20,
-      "totalCount": 1272
+      "totalCount": 1369
     },
     {
       "complete": true,
@@ -110,7 +110,7 @@
       ],
       "queryUri": "https://openknowledgegraphs.com/jobs/source/jooble-query-sparql",
       "returnedCount": 20,
-      "totalCount": 156
+      "totalCount": 168
     },
     {
       "complete": true,
@@ -120,7 +120,7 @@
       ],
       "queryUri": "https://openknowledgegraphs.com/jobs/source/jooble-query-skos",
       "returnedCount": 20,
-      "totalCount": 52
+      "totalCount": 50
     },
     {
       "complete": true,
@@ -139,8 +139,8 @@
         "https://openknowledgegraphs.com/jobs/vocab/skill-linkml"
       ],
       "queryUri": "https://openknowledgegraphs.com/jobs/source/jooble-query-linkml",
-      "returnedCount": 7,
-      "totalCount": 7
+      "returnedCount": 8,
+      "totalCount": 8
     },
     {
       "complete": true,
@@ -150,7 +150,7 @@
       ],
       "queryUri": "https://openknowledgegraphs.com/jobs/source/jooble-query-semantic-web",
       "returnedCount": 20,
-      "totalCount": 583008
+      "totalCount": 554627
     },
     {
       "complete": true,
@@ -160,16 +160,16 @@
       ],
       "queryUri": "https://openknowledgegraphs.com/jobs/source/jooble-query-knowledge-graph",
       "returnedCount": 20,
-      "totalCount": 899925
+      "totalCount": 838058
     }
   ],
   "reconciliation": {
-    "aggregatorRecords": 540,
+    "aggregatorRecords": 551,
     "ambiguous": [],
-    "firstPartyRecords": 406,
-    "inputRecords": 946,
+    "firstPartyRecords": 405,
+    "inputRecords": 956,
     "mergedAggregatorOccurrences": 0,
-    "outputRecords": 946,
+    "outputRecords": 956,
     "recurringIdentity": {
       "mergedRows": 0,
       "merges": [
@@ -181,10 +181,24 @@
         }
       ],
       "newDiscoveries": [
-        "jooble-2987580746799979703"
+        "jooble--1129093872158230817",
+        "jooble--2288145988407437699",
+        "jooble--3513926089465524865",
+        "jooble--3762433885920931672",
+        "jooble-3439406669422030127",
+        "jooble-4391325151572185633",
+        "jooble-452326330368074089",
+        "jooble-559655342676355234"
       ],
       "sourcePostingDateChanges": [],
       "unresolved": [
+        {
+          "ids": [
+            "firstparty:first-party-neo4j:4730475006",
+            "firstparty:first-party-neo4j:4730833006"
+          ],
+          "reason": "same employer/requisition has different or missing location/workplace evidence"
+        },
         {
           "ids": [
             "adzuna-5879623594",
@@ -194,29 +208,8 @@
         },
         {
           "ids": [
-            "arbeitnow-enterprise-account-executive-299387",
-            "arbeitnow-enterprise-account-executive-498049"
-          ],
-          "reason": "similar title/location but distinct or unproven employer requisitions; retained separately"
-        },
-        {
-          "ids": [
-            "arbeitnow-senior-data-analyst-product-analytics-297968",
-            "arbeitnow-senior-data-analyst-product-analytics-412598"
-          ],
-          "reason": "similar title/location but distinct or unproven employer requisitions; retained separately"
-        },
-        {
-          "ids": [
-            "arbeitnow-senior-data-modelling-consultant-321824",
-            "arbeitnow-senior-data-modelling-consultant-37521"
-          ],
-          "reason": "similar title/location but distinct or unproven employer requisitions; retained separately"
-        },
-        {
-          "ids": [
-            "arbeitnow-senior-it-systemintegrator-no-code-low-code-zapier-makecom-n8n-airtable-etc-hamburg-414088",
-            "arbeitnow-senior-it-systemintegrator-no-code-low-code-zapier-makecom-n8n-airtable-etc-hamburg-487859"
+            "adzuna-5996914041",
+            "jooble-4391325151572185633"
           ],
           "reason": "similar title/location but distinct or unproven employer requisitions; retained separately"
         },
@@ -592,8 +585,10 @@
         {
           "ids": [
             "adzuna-5941337544",
+            "adzuna-5941339292",
             "adzuna-5941339777",
             "adzuna-5941339865",
+            "adzuna-5941341575",
             "adzuna-5941343597",
             "adzuna-5941347051",
             "adzuna-5941357417",
@@ -602,8 +597,7 @@
             "adzuna-5941357971",
             "adzuna-5941358058",
             "adzuna-5943353700",
-            "adzuna-5943353728",
-            "adzuna-5943353790"
+            "adzuna-5943353728"
           ],
           "reason": "same employer/title/description across source ads; employer requisition unresolved"
         },
@@ -616,38 +610,9 @@
         },
         {
           "ids": [
-            "adzuna-5975097159",
-            "adzuna-5975097160"
-          ],
-          "reason": "same employer/title/description across source ads; employer requisition unresolved"
-        },
-        {
-          "ids": [
-            "arbeitnow-senior-data-modelling-consultant-321824",
-            "arbeitnow-senior-data-modelling-consultant-37521"
-          ],
-          "reason": "same employer/title/description across source ads; employer requisition unresolved"
-        },
-        {
-          "ids": [
-            "arbeitnow-senior-it-systemintegrator-no-code-low-code-zapier-makecom-n8n-airtable-etc-hamburg-414088",
-            "arbeitnow-senior-it-systemintegrator-no-code-low-code-zapier-makecom-n8n-airtable-etc-hamburg-487859"
-          ],
-          "reason": "same employer/title/description across source ads; employer requisition unresolved"
-        },
-        {
-          "ids": [
-            "arbeitnow-staff-engineer-telematics-bolton-388676",
-            "arbeitnow-staff-engineer-telematics-united-kingdom-419460"
-          ],
-          "reason": "same employer/title/description across source ads; employer requisition unresolved"
-        },
-        {
-          "ids": [
-            "arbeitnow-staff-engineer-telematics-bradford-358878",
-            "arbeitnow-staff-engineer-telematics-leeds-467883",
-            "arbeitnow-staff-engineer-telematics-london-492161",
-            "arbeitnow-staff-engineer-telematics-manchester-334336"
+            "adzuna-5989569402",
+            "adzuna-5989631613",
+            "adzuna-5989638165"
           ],
           "reason": "same employer/title/description across source ads; employer requisition unresolved"
         }
@@ -656,62 +621,62 @@
   },
   "rejectedCount": 0,
   "requestCount": 8,
-  "retrievedAt": "2026-12-10T12:44:32Z",
-  "runId": "20261210T124432Z-b8f7d26e2967",
+  "retrievedAt": "2026-12-10T22:47:07Z",
+  "runId": "20261210T224707Z-7153ef470875",
   "sourceAttributionUrl": "https://jooble.org/",
   "sourceClassificationCounts": {
-    "not_match": 0,
-    "qualified": 1,
+    "not_match": 3,
+    "qualified": 8,
     "review": 0
   },
   "sourceDataset": "https://openknowledgegraphs.com/jobs/source/jooble",
   "sourceKey": "jooble",
   "sourceName": "Jooble",
   "sourceRefreshes": {
-    "adzuna": "2026-12-10T12:44:32Z",
-    "arbeitnow": "2026-12-10T12:44:32Z",
+    "adzuna": "2026-12-10T22:47:07Z",
+    "arbeitnow": "2026-12-10T22:47:07Z",
     "first-party-accenture": "2026-11-11T10:26:17Z",
-    "first-party-amazon": "2026-12-09T21:04:49Z",
-    "first-party-artsy": "2026-12-09T21:04:49Z",
-    "first-party-capital-one": "2026-12-09T21:04:49Z",
+    "first-party-amazon": "2026-12-10T22:47:07Z",
+    "first-party-artsy": "2026-12-10T22:47:07Z",
+    "first-party-capital-one": "2026-12-10T22:47:07Z",
     "first-party-crowdstrike": "2026-11-15T10:29:44Z",
-    "first-party-danish-bibliographic-centre": "2026-12-09T21:04:49Z",
-    "first-party-databricks": "2026-12-09T21:04:49Z",
-    "first-party-eccenca": "2026-12-09T21:04:49Z",
+    "first-party-danish-bibliographic-centre": "2026-12-10T22:47:07Z",
+    "first-party-databricks": "2026-12-10T22:47:07Z",
+    "first-party-eccenca": "2026-12-10T22:47:07Z",
     "first-party-embl-ebi": "2026-11-15T10:29:44Z",
-    "first-party-enterprise-knowledge": "2026-12-09T21:04:49Z",
+    "first-party-enterprise-knowledge": "2026-12-10T22:47:07Z",
     "first-party-graphwise": "2026-10-19T08:32:47Z",
-    "first-party-institute-of-scientific-and-technical-information": "2026-12-09T21:04:49Z",
-    "first-party-inter-university-consortium-for-political-and-social-research": "2026-12-09T21:04:49Z",
-    "first-party-jpmorgan-chase": "2026-12-09T21:04:49Z",
-    "first-party-linux-foundation": "2026-12-09T21:04:49Z",
-    "first-party-metaphacts": "2026-12-09T21:04:49Z",
+    "first-party-institute-of-scientific-and-technical-information": "2026-12-10T22:47:07Z",
+    "first-party-inter-university-consortium-for-political-and-social-research": "2026-12-10T22:47:07Z",
+    "first-party-jpmorgan-chase": "2026-12-10T22:47:07Z",
+    "first-party-linux-foundation": "2026-12-10T22:47:07Z",
+    "first-party-metaphacts": "2026-12-10T22:47:07Z",
     "first-party-metropolitan-museum-of-art": "2026-11-15T10:29:44Z",
     "first-party-microsoft-research": "2026-10-27T08:44:05Z",
-    "first-party-national-library-of-norway": "2026-12-09T21:04:49Z",
-    "first-party-neo4j": "2026-12-09T21:04:49Z",
-    "first-party-public-library-of-science": "2026-12-09T21:04:49Z",
-    "first-party-regenstrief-institute": "2026-12-09T21:04:49Z",
-    "first-party-relationalai": "2026-12-09T21:04:49Z",
-    "first-party-renaissance-computing-institute": "2026-12-09T21:04:49Z",
-    "first-party-sage-publishing": "2026-12-09T21:04:49Z",
+    "first-party-national-library-of-norway": "2026-12-10T22:47:07Z",
+    "first-party-neo4j": "2026-12-10T22:47:07Z",
+    "first-party-public-library-of-science": "2026-12-10T22:47:07Z",
+    "first-party-regenstrief-institute": "2026-12-10T22:47:07Z",
+    "first-party-relationalai": "2026-12-10T22:47:07Z",
+    "first-party-renaissance-computing-institute": "2026-12-10T22:47:07Z",
+    "first-party-sage-publishing": "2026-12-10T22:47:07Z",
     "first-party-sap": "2026-12-08T12:10:01Z",
-    "first-party-sib-swiss-institute-of-bioinformatics": "2026-12-09T21:04:49Z",
+    "first-party-sib-swiss-institute-of-bioinformatics": "2026-12-10T22:47:07Z",
     "first-party-stanford-university-school-of-medicine": "2026-11-24T12:09:46Z",
-    "first-party-stardog": "2026-12-09T21:04:49Z",
-    "first-party-the-open-university": "2026-12-09T21:04:49Z",
+    "first-party-stardog": "2026-12-10T22:47:07Z",
+    "first-party-the-open-university": "2026-12-10T22:47:07Z",
     "first-party-tigergraph": "2026-11-06T10:29:05Z",
     "first-party-topquadrant": "2026-11-16T10:44:48Z",
-    "first-party-triply": "2026-12-09T21:04:49Z",
+    "first-party-triply": "2026-12-10T22:47:07Z",
     "first-party-university-of-maryland": "2026-11-15T10:29:44Z",
-    "first-party-university-of-north-carolina-at-chapel-hill": "2026-12-09T21:04:49Z",
-    "first-party-w3c": "2026-12-09T21:04:49Z",
-    "first-party-weaviate": "2026-12-09T21:04:49Z",
-    "first-party-wikimedia": "2026-12-09T21:04:49Z",
+    "first-party-university-of-north-carolina-at-chapel-hill": "2026-12-10T22:47:07Z",
+    "first-party-w3c": "2026-12-10T22:47:07Z",
+    "first-party-weaviate": "2026-12-10T22:47:07Z",
+    "first-party-wikimedia": "2026-12-10T22:47:07Z",
     "first-party-wikimedia-deutschland": "2026-11-24T12:09:46Z",
-    "himalayas": "2026-12-09T21:04:49Z",
-    "jobicy": "2026-12-10T12:44:32Z",
-    "jooble": "2026-12-10T12:44:32Z",
+    "himalayas": "2026-12-10T22:47:07Z",
+    "jobicy": "2026-12-10T22:47:07Z",
+    "jooble": "2026-12-10T22:47:07Z",
     "retained-multi-source-recovery": "2026-09-17T08:21:53Z"
   }
 }
