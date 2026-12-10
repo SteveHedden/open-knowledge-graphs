@@ -21,9 +21,6 @@ on:
 # Semantic search uses bounded usage and verified generation-specific vectors.
 env:
   EMBEDDINGS_PAUSED: "false"
-  # Vectorize writes and deletes are asynchronous; 5 minutes proved too short
-  # for a full generation (see the 8-10 Dec runs). Applies to seed and prune.
-  VECTOR_VERIFY_TIMEOUT_MS: "600000"
 
 permissions:
   actions: read
@@ -493,7 +490,8 @@ jobs:
         id: prune_vectors
         # Vectorize deletes are asynchronous and can outlast the verification
         # window. The generation is already live and tagged here, so a slow
-        # delete must not mark the publication failed; the next run retries.
+        # delete must not mark the publication failed. A subsequent successful
+        # new catalog publication retries cleanup; no-change runs skip this step.
         continue-on-error: true
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -615,7 +613,7 @@ jobs:
           live_verified="${{ steps.candidate_semantic.outcome == 'success' }}"
           rollback_attempted="${{ steps.rollback_deploy.outcome != 'skipped' }}"
           if [[ "${{ steps.prune_vectors.outcome }}" == "failure" ]]; then
-            echo "::warning title=Vector prune incomplete::Old vector generations were not confirmed deleted; the next publication retries."
+            echo "::warning title=Vector prune incomplete::Old vector generations were not confirmed deleted; cleanup retries after the next successful new catalog publication (no-change runs skip cleanup)."
           fi
           rollback_succeeded="${{ steps.rollback_semantic.outcome == 'success' }}"
           worker_rollback_succeeded="${{ steps.rollback_worker.outcome == 'success' }}"
