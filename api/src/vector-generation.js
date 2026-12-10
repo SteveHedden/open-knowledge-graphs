@@ -126,6 +126,7 @@ export async function seedVerifiedGeneration({
       });
       const mutationId = await upsertBatch(vectors);
       if (mutationId) mutations.push(mutationId);
+      logFn(JSON.stringify({phase:"vector-upsert",generationId,batch:mutations.length,submitted:Math.min(offset+batch.length,seedItems.length),total:seedItems.length,mutationId}));
 
       for (const vector of vectors) {
         if (!representativeVectors.some((candidate) => candidate.metadata.dataset === vector.metadata.dataset)) {

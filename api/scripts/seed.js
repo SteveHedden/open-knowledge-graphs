@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { visibilityBudget } from "../src/visibility-budget.js";
 
 import {reservation, USAGE_SCHEMA, MAX_SEED_TEXTS_PER_DAY, MAX_VERIFY_QUERIES_PER_DAY} from "../src/semantic-budget.js";
 import { readinessQueries } from "../src/vector-readiness.js";
@@ -38,7 +39,8 @@ const LIST_RESTART_INTERVAL_MS = Number.parseInt(
   process.env.VECTOR_LIST_RESTART_INTERVAL_MS || "1000",
   10
 );
-const VERIFY_TIMEOUT_MS = Number.parseInt(process.env.VECTOR_VERIFY_TIMEOUT_MS || "300000", 10);
+const VERIFY_TIMEOUT_MS = Number.parseInt(process.env.VECTOR_VERIFY_TIMEOUT_MS || "600000", 10);
+const VERIFY_MAX_TIMEOUT_MS = Number.parseInt(process.env.VECTOR_VERIFY_MAX_TIMEOUT_MS || "1200000", 10);
 const VERIFY_INTERVAL_MS = Number.parseInt(process.env.VECTOR_VERIFY_INTERVAL_MS || "5000", 10);
 const EMBED_RETRY_INITIAL_INTERVAL_MS = 1000;
 const EMBED_RETRY_MAX_INTERVAL_MS = 30000;
@@ -350,7 +352,8 @@ export async function listAllVectorIds({
         const url = new URL(`${API_BASE}/vectorize/v2/indexes/${INDEX_NAME}/list`);
         url.searchParams.set("count", String(LIST_PAGE_SIZE));
         if (cursor) url.searchParams.set("cursor", cursor);
-        const page = await cloudflareJson(url.toString());
+        if (nowFn() >= deadline) throw lastError || new VectorVisibilityPendingError("Vector inventory read deadline reached");
+        const page = await cloudflareJson(url.toString(), {signal: AbortSignal.timeout(Math.max(1, Math.min(30000, deadline - nowFn())))});
         ids.push(...(page.vectors || []).map(({ id }) => id));
         if (Number.isInteger(page.totalCount)) {
           if (expectedTotal === null) expectedTotal = page.totalCount;
@@ -455,10 +458,11 @@ export async function fetchAndValidateAllVectors(generationId, expectedIds) {
 
 export async function getVectorsByIds(
   ids,
-  { deadline = Date.now() + VERIFY_TIMEOUT_MS, sleepFn = sleep } = {}
+  { deadline = Date.now() + VERIFY_TIMEOUT_MS, sleepFn = sleep, onBatch = () => {} } = {}
 ) {
   const vectors = [];
   for (let offset = 0; offset < ids.length; offset += GET_BY_IDS_BATCH_SIZE) {
+    if (Date.now() >= deadline) throw new VectorVisibilityPendingError("Vector read deadline reached");
     const batchIds = ids.slice(offset, offset + GET_BY_IDS_BATCH_SIZE);
     let result;
     while (true) {
@@ -469,6 +473,7 @@ export async function getVectorsByIds(
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ ids: batchIds }),
+            signal: AbortSignal.timeout(Math.max(1, Math.min(30000, deadline - Date.now()))),
           }
         );
         break;
@@ -484,6 +489,7 @@ export async function getVectorsByIds(
         `Vectorize get-by-IDs returned an invalid response for ${batchIds.length} IDs`
       );
     }
+    onBatch(batchIds, result);
     vectors.push(...result);
   }
   return vectors;
@@ -524,29 +530,33 @@ export async function waitForExpectedVectors(generationId, expectedIds) {
   // A generation is immutable and its expected IDs are derived from the exact
   // catalog commit. Use direct lookups for visibility polling, then perform one
   // exact inventory traversal to reject ghost records.
-  const deadline = Date.now() + VERIFY_TIMEOUT_MS;
+  const budget = visibilityBudget({idleMs: VERIFY_TIMEOUT_MS, maxMs: VERIFY_MAX_TIMEOUT_MS});
+  budget.progress(expectedIds.length);
   const pending = new Set(expectedIds);
   const verified = new Map();
   let lastError = null;
-  while (pending.size && Date.now() <= deadline) {
+  while (pending.size && Date.now() < budget.deadline) {
     try {
       const requested = [...pending];
-      const vectors = await getVectorsByIds(requested, { deadline });
-      validateVectorSubset(generationId, requested, vectors);
-      for (const vector of vectors) {
-        verified.set(vector.id, vector);
-        pending.delete(vector.id);
-      }
+      await getVectorsByIds(requested, { deadline: budget.deadline, onBatch(ids, vectors) {
+        validateVectorSubset(generationId, ids, vectors);
+        for (const vector of vectors) {
+          verified.set(vector.id, vector);
+          pending.delete(vector.id);
+        }
+        budget.progress(pending.size);
+      }});
       if (pending.size) {
         lastError = new VectorVisibilityPendingError(
           `Vector content is not yet complete: missing=${pending.size}`
         );
       }
     } catch (error) {
-      if (!isRetryableCloudflareError(error)) throw error;
+      if (!(error instanceof VectorVisibilityPendingError) && !isRetryableCloudflareError(error)) throw error;
       lastError = error;
     }
-    if (pending.size) await sleep(VERIFY_INTERVAL_MS);
+    console.log(JSON.stringify({phase:"vector-visibility",generationId,expected:expectedIds.length,verified:verified.size,remaining:pending.size,elapsedMs:budget.elapsedMs,error:lastError?.message}));
+    if (pending.size) await sleep(Math.max(0, Math.min(VERIFY_INTERVAL_MS, budget.deadline - Date.now())));
   }
   if (pending.size) {
     throw new Error(
@@ -561,9 +571,10 @@ export async function waitForExpectedVectors(generationId, expectedIds) {
 
   // The exact inventory remains the final absence-of-ghosts assertion. Keep
   // this as a separate phase so a lagging list never repeats every ID lookup.
-  while (Date.now() <= deadline) {
+  while (Date.now() < budget.deadline) {
     try {
-      await verifyGenerationInventory(generationId, expectedIds, { deadline });
+      await verifyGenerationInventory(generationId, expectedIds, { deadline: budget.deadline });
+      console.log(JSON.stringify({phase:"vector-inventory",generationId,verified:expectedIds.length,elapsedMs:budget.elapsedMs}));
       return vectors;
     } catch (error) {
       if (!(error instanceof VectorVisibilityPendingError) && !isRetryableCloudflareError(error)) {
@@ -571,7 +582,8 @@ export async function waitForExpectedVectors(generationId, expectedIds) {
       }
       lastError = error;
     }
-    await sleep(VERIFY_INTERVAL_MS);
+    console.log(JSON.stringify({phase:"vector-inventory",generationId,elapsedMs:budget.elapsedMs,error:lastError?.message}));
+    await sleep(Math.max(0, Math.min(VERIFY_INTERVAL_MS, budget.deadline - Date.now())));
   }
   throw new Error(
     `Vector contents did not become complete for ${generationId}: ${

@@ -30,6 +30,7 @@ export async function retireObsoleteGenerations({
   markStatus,
   deleteBatch,
   waitUntilAbsent,
+  logFn = console.log,
 }) {
   if (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > MAX_DELETE_BATCH_SIZE) {
     throw new Error(
@@ -67,6 +68,7 @@ export async function retireObsoleteGenerations({
       });
       retired.push({ ...group, mutationIds });
     } catch (error) {
+      logFn(JSON.stringify({phase: "vector-cleanup-failure", generationId: group.generationId, error: error.message}));
       await markStatus({
         generationId: group.generationId,
         status: "retiring",

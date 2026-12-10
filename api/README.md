@@ -183,3 +183,17 @@ Cloudflare products. Keep account spending controls enabled. Do not bypass a
 budget failure by resetting counters or changing the date; use text fallback
 and retry after the next UTC day. The limits are code-reviewed constants rather
 than URL or environment overrides.
+
+### Visibility delays during publication
+
+Vector visibility and cleanup allow 10 minutes without progress, extended by
+verified progress up to a hard 20-minute limit per phase. Configure these with
+`VECTOR_VERIFY_TIMEOUT_MS` and `VECTOR_VERIFY_MAX_TIMEOUT_MS`. Reads have bounded
+request timeouts. Publication still requires every expected vector, exact
+inventory, and representative semantic queries. No partial index is accepted.
+
+Structured logs record accepted upsert mutation IDs, submitted counts, visibility
+progress, remaining cleanup counts, and elapsed time. Cleanup failures are logged
+as `vector-cleanup-failure`; retirement preserves the original `failure_reason`
+in D1 instead of replacing it with a cleanup error. A successful later cleanup
+does not erase the original publication failure.
