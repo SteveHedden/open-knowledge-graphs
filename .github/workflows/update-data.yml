@@ -21,6 +21,9 @@ on:
 # Semantic search uses bounded usage and verified generation-specific vectors.
 env:
   EMBEDDINGS_PAUSED: "false"
+  # Vectorize writes and deletes are asynchronous; 5 minutes proved too short
+  # for a full generation (see the 8-10 Dec runs). Applies to seed and prune.
+  VECTOR_VERIFY_TIMEOUT_MS: "600000"
 
 permissions:
   actions: read

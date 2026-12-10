@@ -351,6 +351,7 @@ class Task22WorkflowContractTests(unittest.TestCase):
         report = step_block(self.publish, "Report publication outcome")
         self.assertIn("vectorPruneOutcome", report)
         self.assertIn("Vector prune incomplete", report)
+        self.assertIn('VECTOR_VERIFY_TIMEOUT_MS: "600000"', self.publish)
 
     def test_pull_request_ci_runs_api_mcp_and_workflow_contracts(self) -> None:
         validate = VALIDATE_PATH.read_text(encoding="utf-8")
