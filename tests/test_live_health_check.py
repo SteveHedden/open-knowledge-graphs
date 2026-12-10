@@ -80,5 +80,10 @@ class LiveHealthWorkflowContractTests(unittest.TestCase):
         self.assertNotIn("repository-publication", self.workflow)
 
 
+class WorkerObservabilityConfigTests(unittest.TestCase):
+    def test_api_worker_logs_are_enabled(self):
+        self.assertIn("\n[observability]\nenabled = true\n", (ROOT / "api/wrangler.toml").read_text())
+
+
 if __name__ == "__main__":
     unittest.main()
