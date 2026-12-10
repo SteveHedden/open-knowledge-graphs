@@ -179,5 +179,149 @@ class HomepageRetryTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("Link check failed: " + base + "/timeout", output.getvalue())
 
 
+class _Server:
+    """Tiny local HTTP server: path -> status; counts requests per path."""
+
+    def __init__(self, statuses):
+        self.statuses = statuses
+        self.counts = Counter()
+
+    async def __aenter__(self):
+        async def respond(reader, writer):
+            request = await reader.readuntil(b"\r\n\r\n")
+            path = request.split(b" ")[1].decode()
+            self.counts[path] += 1
+            status = self.statuses.get(path, 200)
+            body = b"Substantive resource documentation. " * 20
+            writer.write(f"HTTP/1.1 {status} Response\r\nContent-Length: {len(body)}\r\nConnection: close\r\n\r\n".encode() + body)
+            try:
+                await writer.drain()
+            except ConnectionError:
+                pass
+            finally:
+                writer.close()
+        self.server = await asyncio.start_server(respond, "127.0.0.1", 0)
+        self.base = f"http://127.0.0.1:{self.server.sockets[0].getsockname()[1]}"
+        return self
+
+    async def __aexit__(self, *exc):
+        self.server.close()
+        await self.server.wait_closed()
+
+
+async def _run_checks(items, health):
+    with contextlib.redirect_stdout(io.StringIO()):
+        return await generate_pages.check_links(items, health)
+
+
+class BlockedChallengeTests(unittest.IsolatedAsyncioTestCase):
+    async def test_challenge_on_known_failure_records_blocked_and_keeps_history(self):
+        today = generate_pages.datetime.now(generate_pages.timezone.utc).date().isoformat()
+        async with _Server({"/old": 403}) as server:
+            url = server.base + "/old"
+            health = {url: {"status": "unavailable", "reason": "HTTP 404", "checkedAt": "2026-11-04"}}
+            accepted = await _run_checks([{"homepage": url}], health)
+            self.assertEqual(accepted, set())
+            finding = health[url]
+            self.assertEqual(finding["status"], "unavailable")  # the link stays hidden
+            self.assertTrue(finding["blocked"])
+            self.assertEqual(finding["checkedAt"], today)
+            self.assertIn("blocked", finding["reason"])
+            self.assertNotIn("404", finding["reason"])
+            self.assertEqual(finding["lastObserved"], {"reason": "HTTP 404", "checkedAt": "2026-11-04"})
+            # A second blocked run refreshes the attempt date but keeps the real observation.
+            finding["checkedAt"] = "2026-12-01"
+            await _run_checks([{"homepage": url}], health)
+            self.assertEqual(health[url]["checkedAt"], today)
+            self.assertEqual(health[url]["lastObserved"]["reason"], "HTTP 404")
+
+    async def test_unblocked_page_clears_the_blocked_finding(self):
+        async with _Server({}) as server:
+            url = server.base + "/back"
+            health = {url: {"status": "unavailable", "blocked": True, "reason": "blocked by bot challenge (HTTP 403)",
+                            "checkedAt": "2026-12-01", "lastObserved": {"reason": "HTTP 404", "checkedAt": "2026-11-04"}}}
+            self.assertEqual(await _run_checks([{"homepage": url}], health), {url})
+            self.assertEqual(health[url]["status"], "available")
+            self.assertNotIn("blocked", health[url])
+
+    async def test_challenge_without_prior_failure_is_still_restricted(self):
+        async with _Server({"/walled": 403}) as server:
+            url = server.base + "/walled"
+            health = {}
+            self.assertEqual(await _run_checks([{"homepage": url}], health), {url})
+            self.assertEqual(health[url]["status"], "restricted")
+
+
+class DocumentationFallbackTests(unittest.IsolatedAsyncioTestCase):
+    async def test_later_documentation_links_are_tried_when_earlier_ones_fail(self):
+        async with _Server({"/gone": 404, "/also-gone": 404}) as server:
+            docs = [server.base + p for p in ("/gone", "/also-gone", "/works", "/never-needed")]
+            item = {"documentation": docs}
+            health = {}
+            accepted = await _run_checks([item], health)
+            self.assertEqual(accepted, {docs[2]})
+            self.assertTrue(generate_pages.item_access_ok(item, accepted))
+            self.assertEqual(generate_pages.publication_access_url(item, health), docs[2])
+            self.assertEqual(generate_pages.publication_access_url(item), docs[0])
+            self.assertEqual(server.counts["/never-needed"], 0)
+
+    async def test_first_working_link_is_the_only_one_requested(self):
+        async with _Server({}) as server:
+            docs = [server.base + "/first", server.base + "/second"]
+            await _run_checks([{"documentation": docs}], {})
+            self.assertEqual(server.counts["/second"], 0)
+
+    async def test_all_documentation_links_failing_stays_unavailable(self):
+        async with _Server({"/a": 404, "/b": 404}) as server:
+            docs = [server.base + "/a", server.base + "/b"]
+            item, health = {"documentation": docs}, {}
+            self.assertEqual(await _run_checks([item], health), set())
+            self.assertFalse(generate_pages.item_access_ok(item, set()))
+            self.assertEqual(generate_pages.publication_access_url(item, health), docs[0])
+
+    def test_homepage_and_repository_keep_precedence_over_documentation(self):
+        docs = ["https://docs.example.org/a", "https://docs.example.org/b"]
+        health = {"https://repo.example.org/x": {"status": "unavailable"}}
+        self.assertEqual(generate_pages.access_url_candidates({"homepage": "https://h.example.org/", "documentation": docs}), ["https://h.example.org/"])
+        repo_item = {"sourceRepo": "https://repo.example.org/x", "documentation": docs}
+        self.assertEqual(generate_pages.access_url_candidates(repo_item), ["https://repo.example.org/x"])
+        self.assertEqual(generate_pages.publication_access_url(repo_item, health), "https://repo.example.org/x")
+        self.assertEqual(generate_pages.access_url_candidates({"documentation": ["ftp://x/y", "not a url", docs[1], docs[1]]}), [docs[1]])
+
+
+class UnrelatedContentTests(unittest.IsolatedAsyncioTestCase):
+    async def test_reviewed_unrelated_content_is_not_cleared_by_a_successful_response(self):
+        async with _Server({}) as server:
+            url = server.base + "/squatted"
+            finding = {"status": "unavailable", "reason": generate_pages.UNRELATED_CONTENT, "checkedAt": "2026-12-09"}
+            health = {url: dict(finding)}
+            accepted = await _run_checks([{"homepage": url}], health)
+            self.assertEqual(accepted, set())
+            self.assertEqual(health[url], finding)
+            self.assertEqual(server.counts["/squatted"], 0)
+
+    def test_reviewed_exceptions_cover_the_known_squatted_domains(self):
+        import json
+        reviewed = json.loads((Path(__file__).resolve().parents[1] / "validation/homepage-health.json").read_text())
+        for url in ("http://www.clo-ontology.org", "http://titandb.io"):
+            self.assertEqual(reviewed[url]["status"], "unavailable")
+            self.assertTrue(generate_pages.is_unrelated_content(reviewed[url]))
+
+    def test_alternative_official_website_statement_is_hidden_when_unavailable(self):
+        def statement(url):
+            return {"label": url, "property": "http://www.wikidata.org/entity/P856", "propertyLabel": "official website",
+                    "qualifiers": [], "rank": "http://wikiba.se/ontology#NormalRank",
+                    "statement": "http://www.wikidata.org/entity/statement/Q1-X", "value": {"type": "uri", "value": url}}
+        item = {"homepage": "http://good.example.org/", "unavailableUrls": ["http://titandb.io"],
+                "detailStatements": [statement("http://good.example.org/"), statement("http://titandb.io")]}
+        self.assertEqual(generate_pages.statement_urls(item), {"http://good.example.org/", "http://titandb.io"})
+        self.assertEqual(generate_pages.unavailable_homepages(item), {"http://titandb.io"})
+        import detail_metadata
+        html = detail_metadata.render(item["detailStatements"], unavailable_urls=generate_pages.unavailable_homepages(item))
+        self.assertIn("http://titandb.io (unavailable)", html)
+        self.assertNotIn('href="http://titandb.io"', html)
+        self.assertIn('href="http://good.example.org/"', html)
+
+
 if __name__ == "__main__":
     unittest.main()

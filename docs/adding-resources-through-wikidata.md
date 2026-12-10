@@ -421,6 +421,24 @@ do not suppress a link. Other exhausted connection failures, HTTP errors, and
 error/parked pages are marked unavailable. These are availability observations,
 not claims that the resource has been discontinued.
 
+When a URL already marked `unavailable` answers with one of those challenges, the
+finding stays `unavailable` (the link stays hidden) and becomes `blocked: true`
+with reason "blocked by bot challenge" and today's `checkedAt`. The earlier
+observation, such as an HTTP 404, is kept as `lastObserved`, so it is not shown as
+the current result. A later successful check replaces the finding.
+
+When there is no homepage and no repository, every documentation link is tried in
+recorded order, and the first working one is used. A recorded repository still
+takes precedence over documentation links.
+
+A successful response does not show that a URL is still the resource's website.
+A reviewed finding with the reason `unrelated content` (for example, a lapsed
+domain that now redirects to an unrelated commercial site) is added to
+`validation/homepage-health.json`. It is never requested or cleared by a
+successful response, and the link is hidden like a dead one, including when it is
+an additional official website (P856) statement rather than the selected
+homepage. Remove the entry once Wikidata no longer lists the URL.
+
 `validation/homepage-health.json` seeds reviewed exact-URL findings (for example,
 a publisher backend error concealed by a bot challenge). Existing observations
 are retained across publication baselines; unavailable candidates are retried.
