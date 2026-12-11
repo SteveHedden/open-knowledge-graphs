@@ -254,8 +254,22 @@ def validate_response(assignments,record,terms):
     return out
 
 
+_OVERRIDES_CACHE={}
+
+
 def load_overrides(root):
-    path=root/'curation/tag-decisions.ttl';g=Graph().parse(path) if path.exists() else Graph();out={}
+    # Callers check corrections once per record, so parse each distinct file
+    # content once. Keyed by content digest, so edits are always seen.
+    path=Path(root)/'curation/tag-decisions.ttl'
+    data=path.read_bytes() if path.exists() else b''
+    key=hashlib.sha256(data).hexdigest()
+    if key not in _OVERRIDES_CACHE:
+        _OVERRIDES_CACHE.clear();_OVERRIDES_CACHE[key]=_parse_overrides(data)
+    return {k:dict(v) for k,v in _OVERRIDES_CACHE[key].items()}
+
+
+def _parse_overrides(data):
+    g=Graph().parse(data=data,format='turtle') if data else Graph();out={}
     for s in g.subjects(RDF.type,OKG.TagDecision):
         row={name:str(g.value(s,OKG[name]) or '') for name in ['tagSubject','tagTarget','tagDimension','reviewState','sourceField','supportingText','decisionReason']}
         row['decisionSource']=str(g.value(s,DCTERMS.source) or '')
