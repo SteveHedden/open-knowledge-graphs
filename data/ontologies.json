@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T12:13:35Z",
+  "generatedAt": "2026-12-11T14:14:41Z",
   "items": [
     {
       "aliases": [
@@ -52057,6 +52057,30 @@
           }
         },
         {
+          "label": "21198",
+          "property": "http://www.wikidata.org/entity/P2689",
+          "propertyLabel": "BARTOC ID",
+          "qualifiers": [],
+          "rank": "http://wikiba.se/ontology#NormalRank",
+          "statement": "http://www.wikidata.org/entity/statement/Q140343209-14359e37-45f0-5295-e29c-97cf36788691",
+          "value": {
+            "type": "literal",
+            "value": "21198"
+          }
+        },
+        {
+          "label": "copyrighted",
+          "property": "http://www.wikidata.org/entity/P6216",
+          "propertyLabel": "copyright status",
+          "qualifiers": [],
+          "rank": "http://wikiba.se/ontology#NormalRank",
+          "statement": "http://www.wikidata.org/entity/statement/Q140343209-3be4912a-477d-f790-2702-7e0055764a19",
+          "value": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q50423863"
+          }
+        },
+        {
           "label": "Creative Commons Attribution 4.0 International",
           "property": "http://www.wikidata.org/entity/P275",
           "propertyLabel": "copyright license",
@@ -69893,8 +69917,39 @@
       "homepage": "http://www.cidoc-crm.org/",
       "relatedTools": [
         {
-          "canonicalUrl": "https://openknowledgegraphs.com/resource/erlangen-crm-owl/",
+          "canonicalUrl": "https://openknowledgegraphs.com/resource/crminf/",
           "rank": 1,
+          "reason": {
+            "code": "used_by",
+            "direction": "reverse",
+            "path": [
+              {
+                "object": "http://www.wikidata.org/entity/Q624005",
+                "predicate": "https://openknowledgegraphs.com/ontology#uses",
+                "subject": "https://openknowledgegraphs.com/resource/crminf/"
+              },
+              {
+                "object": "https://www.wikidata.org/wiki/Q624005",
+                "predicate": "https://openknowledgegraphs.com/ontology#wikidataId",
+                "subject": "https://openknowledgegraphs.com/resource/cidoc-conceptual-reference-model/"
+              }
+            ],
+            "sources": [
+              {
+                "kind": "wikidata",
+                "predicate": "http://www.wikidata.org/prop/direct/P2283",
+                "source": "https://www.wikidata.org/wiki/Q142435452",
+                "target": "http://www.wikidata.org/entity/Q624005"
+              }
+            ],
+            "text": "Used by"
+          },
+          "recommendationId": "https://openknowledgegraphs.com/resource/cidoc-conceptual-reference-model/#recommendation-3a26af4e0a6123d0baa7",
+          "title": "CRMinf"
+        },
+        {
+          "canonicalUrl": "https://openknowledgegraphs.com/resource/erlangen-crm-owl/",
+          "rank": 2,
           "reason": {
             "code": "shared_category",
             "direction": "shared",
@@ -69917,7 +69972,7 @@
         },
         {
           "canonicalUrl": "https://openknowledgegraphs.com/resource/audio-commons-ontology/",
-          "rank": 2,
+          "rank": 3,
           "reason": {
             "code": "shared_category",
             "direction": "shared",
@@ -69940,7 +69995,7 @@
         },
         {
           "canonicalUrl": "https://openknowledgegraphs.com/resource/bffi-data-model/",
-          "rank": 3,
+          "rank": 4,
           "reason": {
             "code": "shared_category",
             "direction": "shared",
@@ -69963,7 +70018,7 @@
         },
         {
           "canonicalUrl": "https://openknowledgegraphs.com/resource/bibframe/",
-          "rank": 4,
+          "rank": 5,
           "reason": {
             "code": "shared_category",
             "direction": "shared",
@@ -69983,29 +70038,6 @@
           },
           "recommendationId": "https://openknowledgegraphs.com/resource/cidoc-conceptual-reference-model/#recommendation-c661c710c26340a80b08",
           "title": "BIBFRAME"
-        },
-        {
-          "canonicalUrl": "https://openknowledgegraphs.com/resource/bibliographic-ontology/",
-          "rank": 5,
-          "reason": {
-            "code": "shared_category",
-            "direction": "shared",
-            "path": [
-              {
-                "object": "https://openknowledgegraphs.com/ontology#LibraryCulturalHeritage",
-                "predicate": "https://openknowledgegraphs.com/ontology#category",
-                "subject": "https://openknowledgegraphs.com/resource/cidoc-conceptual-reference-model/"
-              },
-              {
-                "object": "https://openknowledgegraphs.com/ontology#LibraryCulturalHeritage",
-                "predicate": "https://openknowledgegraphs.com/ontology#category",
-                "subject": "https://openknowledgegraphs.com/resource/bibliographic-ontology/"
-              }
-            ],
-            "text": "Same domain: Library & Cultural Heritage"
-          },
-          "recommendationId": "https://openknowledgegraphs.com/resource/cidoc-conceptual-reference-model/#recommendation-9e6288792621beb61052",
-          "title": "Bibliographic Ontology"
         }
       ],
       "sharedTags": {
@@ -91844,6 +91876,30 @@
           }
         },
         {
+          "label": "https://gitlab.isl.ics.forth.gr/cidoc-crm/compatible-models/crminf",
+          "property": "http://www.wikidata.org/entity/P1324",
+          "propertyLabel": "source code repository URL",
+          "qualifiers": [],
+          "rank": "http://wikiba.se/ontology#NormalRank",
+          "statement": "http://www.wikidata.org/entity/statement/Q142435452-EBB7D38D-B05C-4344-84CA-C8CCD2623521",
+          "value": {
+            "type": "uri",
+            "value": "https://gitlab.isl.ics.forth.gr/cidoc-crm/compatible-models/crminf"
+          }
+        },
+        {
+          "label": "https://cidoc-crm.org/crminf",
+          "property": "http://www.wikidata.org/entity/P856",
+          "propertyLabel": "official website",
+          "qualifiers": [],
+          "rank": "http://wikiba.se/ontology#NormalRank",
+          "statement": "http://www.wikidata.org/entity/statement/Q142435452-FE6D6707-83EC-4E6B-8C84-E6C4920A7CA1",
+          "value": {
+            "type": "uri",
+            "value": "https://cidoc-crm.org/crminf"
+          }
+        },
+        {
           "label": "http://www.cidoc-crm.org/extensions/crminf/",
           "property": "http://www.wikidata.org/entity/P7510",
           "propertyLabel": "XML namespace URL",
@@ -91856,10 +91912,139 @@
           }
         }
       ],
+      "documentation": [
+        "https://cidoc-crm.org/crminf/ModelVersion/crminf-1.2.1"
+      ],
+      "homepage": "https://cidoc-crm.org/crminf",
       "licenses": [
         "Creative Commons Attribution 4.0 International"
       ],
       "namespaceURI": "http://www.cidoc-crm.org/extensions/crminf/",
+      "relatedTools": [
+        {
+          "canonicalUrl": "https://openknowledgegraphs.com/resource/cidoc-conceptual-reference-model/",
+          "rank": 1,
+          "reason": {
+            "code": "uses",
+            "direction": "forward",
+            "path": [
+              {
+                "object": "http://www.wikidata.org/entity/Q624005",
+                "predicate": "https://openknowledgegraphs.com/ontology#uses",
+                "subject": "https://openknowledgegraphs.com/resource/crminf/"
+              },
+              {
+                "object": "https://www.wikidata.org/wiki/Q624005",
+                "predicate": "https://openknowledgegraphs.com/ontology#wikidataId",
+                "subject": "https://openknowledgegraphs.com/resource/cidoc-conceptual-reference-model/"
+              }
+            ],
+            "sources": [
+              {
+                "kind": "wikidata",
+                "predicate": "http://www.wikidata.org/prop/direct/P2283",
+                "source": "https://www.wikidata.org/wiki/Q142435452",
+                "target": "http://www.wikidata.org/entity/Q624005"
+              }
+            ],
+            "text": "Uses"
+          },
+          "recommendationId": "https://openknowledgegraphs.com/resource/crminf/#recommendation-4b8acba6c906a229f493",
+          "title": "CIDOC Conceptual Reference Model"
+        },
+        {
+          "canonicalUrl": "https://openknowledgegraphs.com/resource/chebi/",
+          "rank": 2,
+          "reason": {
+            "code": "shared_resource_type",
+            "direction": "shared",
+            "path": [
+              {
+                "object": "https://openknowledgegraphs.com/ontology#Ontology",
+                "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+                "subject": "https://openknowledgegraphs.com/resource/crminf/"
+              },
+              {
+                "object": "https://openknowledgegraphs.com/ontology#Ontology",
+                "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+                "subject": "https://openknowledgegraphs.com/resource/chebi/"
+              }
+            ],
+            "text": "Same resource type: Ontology"
+          },
+          "recommendationId": "https://openknowledgegraphs.com/resource/crminf/#recommendation-cd8453a1bc1b4dc26c76",
+          "title": "ChEBI"
+        },
+        {
+          "canonicalUrl": "https://openknowledgegraphs.com/resource/experimental-evaluation-ontology/",
+          "rank": 3,
+          "reason": {
+            "code": "shared_resource_type",
+            "direction": "shared",
+            "path": [
+              {
+                "object": "https://openknowledgegraphs.com/ontology#Ontology",
+                "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+                "subject": "https://openknowledgegraphs.com/resource/crminf/"
+              },
+              {
+                "object": "https://openknowledgegraphs.com/ontology#Ontology",
+                "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+                "subject": "https://openknowledgegraphs.com/resource/experimental-evaluation-ontology/"
+              }
+            ],
+            "text": "Same resource type: Ontology"
+          },
+          "recommendationId": "https://openknowledgegraphs.com/resource/crminf/#recommendation-07d91f417d81f4313b91",
+          "title": "Experimental Evaluation Ontology"
+        },
+        {
+          "canonicalUrl": "https://openknowledgegraphs.com/resource/publishing-roles-ontology/",
+          "rank": 4,
+          "reason": {
+            "code": "shared_resource_type",
+            "direction": "shared",
+            "path": [
+              {
+                "object": "https://openknowledgegraphs.com/ontology#Ontology",
+                "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+                "subject": "https://openknowledgegraphs.com/resource/crminf/"
+              },
+              {
+                "object": "https://openknowledgegraphs.com/ontology#Ontology",
+                "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+                "subject": "https://openknowledgegraphs.com/resource/publishing-roles-ontology/"
+              }
+            ],
+            "text": "Same resource type: Ontology"
+          },
+          "recommendationId": "https://openknowledgegraphs.com/resource/crminf/#recommendation-b143caf3bce8b6250095",
+          "title": "Publishing Roles Ontology"
+        },
+        {
+          "canonicalUrl": "https://openknowledgegraphs.com/resource/qudt-quantities-units-dimensions-and-data-types-ontologies/",
+          "rank": 5,
+          "reason": {
+            "code": "shared_resource_type",
+            "direction": "shared",
+            "path": [
+              {
+                "object": "https://openknowledgegraphs.com/ontology#Ontology",
+                "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+                "subject": "https://openknowledgegraphs.com/resource/crminf/"
+              },
+              {
+                "object": "https://openknowledgegraphs.com/ontology#Ontology",
+                "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+                "subject": "https://openknowledgegraphs.com/resource/qudt-quantities-units-dimensions-and-data-types-ontologies/"
+              }
+            ],
+            "text": "Same resource type: Ontology"
+          },
+          "recommendationId": "https://openknowledgegraphs.com/resource/crminf/#recommendation-cd9759cfb47c2468914f",
+          "title": "QUDT - Quantities, Units, Dimensions and Data Types Ontologies"
+        }
+      ],
       "sharedTags": {
         "activities": [],
         "assessment": {
@@ -91870,6 +92055,7 @@
         "domains": [],
         "tools": []
       },
+      "sourceRepo": "https://gitlab.isl.ics.forth.gr/cidoc-crm/compatible-models/crminf",
       "title": "CRMinf",
       "types": [
         "Ontology"
@@ -355622,8 +355808,31 @@
           "title": "ChEBI"
         },
         {
-          "canonicalUrl": "https://openknowledgegraphs.com/resource/experimental-evaluation-ontology/",
+          "canonicalUrl": "https://openknowledgegraphs.com/resource/crminf/",
           "rank": 3,
+          "reason": {
+            "code": "shared_resource_type",
+            "direction": "shared",
+            "path": [
+              {
+                "object": "https://openknowledgegraphs.com/ontology#Ontology",
+                "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+                "subject": "https://openknowledgegraphs.com/resource/qudt-quantities-units-dimensions-and-data-types-ontologies/"
+              },
+              {
+                "object": "https://openknowledgegraphs.com/ontology#Ontology",
+                "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+                "subject": "https://openknowledgegraphs.com/resource/crminf/"
+              }
+            ],
+            "text": "Same resource type: Ontology"
+          },
+          "recommendationId": "https://openknowledgegraphs.com/resource/qudt-quantities-units-dimensions-and-data-types-ontologies/#recommendation-3a26af4e0a6123d0baa7",
+          "title": "CRMinf"
+        },
+        {
+          "canonicalUrl": "https://openknowledgegraphs.com/resource/experimental-evaluation-ontology/",
+          "rank": 4,
           "reason": {
             "code": "shared_resource_type",
             "direction": "shared",
@@ -355646,7 +355855,7 @@
         },
         {
           "canonicalUrl": "https://openknowledgegraphs.com/resource/publishing-roles-ontology/",
-          "rank": 4,
+          "rank": 5,
           "reason": {
             "code": "shared_resource_type",
             "direction": "shared",
@@ -355666,29 +355875,6 @@
           },
           "recommendationId": "https://openknowledgegraphs.com/resource/qudt-quantities-units-dimensions-and-data-types-ontologies/#recommendation-b143caf3bce8b6250095",
           "title": "Publishing Roles Ontology"
-        },
-        {
-          "canonicalUrl": "https://openknowledgegraphs.com/resource/scholarly-contributions-and-roles-ontology/",
-          "rank": 5,
-          "reason": {
-            "code": "shared_resource_type",
-            "direction": "shared",
-            "path": [
-              {
-                "object": "https://openknowledgegraphs.com/ontology#Ontology",
-                "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
-                "subject": "https://openknowledgegraphs.com/resource/qudt-quantities-units-dimensions-and-data-types-ontologies/"
-              },
-              {
-                "object": "https://openknowledgegraphs.com/ontology#Ontology",
-                "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
-                "subject": "https://openknowledgegraphs.com/resource/scholarly-contributions-and-roles-ontology/"
-              }
-            ],
-            "text": "Same resource type: Ontology"
-          },
-          "recommendationId": "https://openknowledgegraphs.com/resource/qudt-quantities-units-dimensions-and-data-types-ontologies/#recommendation-1331b09c3afcf38b8ab0",
-          "title": "Scholarly Contributions and Roles Ontology"
         }
       ],
       "releaseDate": "2026-11-23",
