@@ -1,0 +1,39 @@
+name: Track Workflow Failures
+
+# Opens one `ops` issue per failing workflow on main, updates it on repeat
+# failures, and closes it only on a newer verified recovery.
+on:
+  workflow_run:
+    workflows:
+      - "Refresh Resources Software and Jobs"
+      - "Publish Catalog Generation"
+      - "Publish Homepage"
+      - "Roll Back Catalog Generation"
+      - "Live Health Check"
+    types: [completed]
+    branches: [main]
+
+permissions:
+  actions: read
+  contents: read
+  issues: write
+
+concurrency:
+  group: workflow-failure-tracker-${{ github.event.workflow_run.name }}
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  track:
+    if: github.event.workflow_run.conclusion != 'cancelled' && github.event.workflow_run.conclusion != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/workflows/scripts
+
+      - name: Update the tracking issue
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 .github/workflows/scripts/workflow_failure_tracker.py
