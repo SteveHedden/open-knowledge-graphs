@@ -283,6 +283,17 @@ kgjv:activity-taxonomy-management a skos:Concept ;
         [ a kgjobs:MatchTerm ; kgjobs:termText "Taxonomy Management" ; kgjobs:caseSensitive false ] ,
         [ a kgjobs:MatchTerm ; kgjobs:termText "Vocabulary Management" ; kgjobs:caseSensitive false ] .
 
+# "Ontology" is too broad in running text (product features such as Palantir
+# Foundry's "Ontology", company boilerplate), so these terms match job titles only.
+kgjv:activity-ontology-development a skos:Concept ;
+    skos:inScheme kgjv:ActivitiesScheme ;
+    skos:prefLabel "Ontology Development"@en ;
+    skos:definition "Designing, building, governing or managing ontologies, as the named subject of a job."@en ;
+    kgjobs:matchStrength "strong" ;
+    kgjobs:hasMatchTerm
+        [ a kgjobs:MatchTerm ; kgjobs:termText "Ontology" ; kgjobs:caseSensitive false ; kgjobs:matchField "title" ] ,
+        [ a kgjobs:MatchTerm ; kgjobs:termText "Ontologies" ; kgjobs:caseSensitive false ; kgjobs:matchField "title" ] .
+
 #################################################################
 # Reviewed first-party contextual qualification policy
 #

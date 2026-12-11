@@ -51,6 +51,7 @@ class MatchTerm:
     concept_scheme: str
     strength: str  # "strong" or "contextual"
     requires_corroboration: bool = False
+    fields: tuple[str, ...] = ()  # empty: every field in FIELD_ORDER
 
 
 @dataclass(frozen=True)
@@ -93,6 +94,10 @@ def load_match_terms(vocab_path: Path) -> list[MatchTerm]:
             if term_text is None or case_sensitive is None:
                 continue
             corroboration = graph.value(term_node, KGJOBS.requiresCorroboration)
+            fields = tuple(sorted(str(f) for f in graph.objects(term_node, KGJOBS.matchField)))
+            unknown = set(fields) - set(FIELD_ORDER)
+            if unknown:
+                raise ValueError(f"unknown kgjobs:matchField {sorted(unknown)} on term {term_text!r}")
             terms.append(
                 MatchTerm(
                     text=str(term_text),
@@ -102,6 +107,7 @@ def load_match_terms(vocab_path: Path) -> list[MatchTerm]:
                     concept_scheme=scheme_label,
                     strength=str(strength),
                     requires_corroboration=bool(corroboration is not None and corroboration.toPython()),
+                    fields=fields,
                 )
             )
 
@@ -146,6 +152,8 @@ def find_evidence(record: dict, terms: Iterable[MatchTerm]) -> list[Evidence]:
             continue
         text = normalized[field]
         for term in terms:
+            if term.fields and field not in term.fields:
+                continue
             pattern = _term_pattern(term)
             for m in pattern.finditer(text):
                 sense = senses.get((field, m.start(), m.end())) if term.concept_label == 'RDF' else None
