@@ -14,3 +14,11 @@ class PagesDeploymentTests(unittest.TestCase):
             text = (ROOT / '.github/workflows' / name).read_text()
             self.assertNotIn('uses: actions/deploy-pages@', text)
             self.assertIn('uses: ./.github/actions/deploy-pages-with-retry', text)
+
+    def test_recovery_reuses_archives_without_build_or_refresh(self):
+        text = (ROOT / '.github/workflows/recover-crminf-delivery.yml').read_text()
+        for forbidden in ['fetch_data.py', 'generate_pages.py', 'vectors:ensure', 'vectors:seed', 'build-pages', 'npm --prefix api run deploy']:
+            self.assertNotIn(forbidden, text)
+        self.assertLess(text.index('Verify unchanged baseline delivery'), text.index('Deliver saved candidate'))
+        self.assertIn('check_crminf_artifacts.py', text)
+        self.assertIn('phase: rollback', text)

@@ -1,27 +1,32 @@
-const { createHash } = require('node:crypto');
-
-// GitHub Pages keys deployments by build version. The triggering commit is
-// insufficient when a workflow creates a new catalog or rolls an artifact back.
-function buildVersion(runId, runAttempt, artifactId, attempt) {
-  return createHash('sha256').update(`pages:${runId}:${runAttempt}:${artifactId}:${attempt}`).digest('hex').slice(0, 40);
-}
-
-module.exports = async function deploy({ github, context, core, artifactName,
+module.exports = async function deploy({ github, context, core, artifactName, phase = "deploy",
   runAttempt = process.env.GITHUB_RUN_ATTEMPT,
   sleep = ms => new Promise(resolve => setTimeout(resolve, ms)), now = Date.now,
   timeout = 600000 }) {
   if (!context.runId || !runAttempt || !artifactName) throw new Error('Missing deployment identity inputs');
-  const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts,
-    { ...context.repo, run_id: context.runId, per_page: 100 });
-  const matches = artifacts.filter(a => a.name === artifactName && !a.expired);
-  if (matches.length !== 1 || !matches[0].size_in_bytes) {
-    throw new Error(`Expected exactly one nonempty artifact named ${artifactName}`);
+  if (!/^[a-z0-9-]+$/.test(phase)) throw new Error('Invalid deployment phase');
+  let artifact;
+  for (let read = 0; read < 24; read++) {
+    const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts,
+      { ...context.repo, run_id: context.runId, per_page: 100 });
+    const matches = artifacts.filter(a => a.name === artifactName && !a.expired);
+    if (matches.length > 1) throw new Error(`Ambiguous artifact named ${artifactName}`);
+    if (matches.length === 1 && matches[0].size_in_bytes) { artifact = matches[0]; break; }
+    core.info(`Waiting for uploaded artifact ${artifactName} to become readable (${read + 1}/24)`);
+    await sleep(5000);
   }
-  const artifact = matches[0];
+  if (!artifact) throw new Error(`Artifact ${artifactName} did not become readable`);
+  // Use a real repository commit, not a random SHA-shaped string. Each tagged
+  // marker has the source tree unchanged and a distinct deployment identity.
+  const { data: source } = await github.rest.git.getCommit({ ...context.repo, commit_sha: context.sha });
   const idToken = await core.getIDToken();
   core.setSecret(idToken);
   for (let attempt = 1; attempt <= 3; attempt++) {
-    const version = buildVersion(context.runId, runAttempt, artifact.id, attempt);
+    const marker = `pages-attempt/${context.runId}-${runAttempt}-${artifact.id}-${phase}-${attempt}`;
+    const { data: commit } = await github.rest.git.createCommit({
+      ...context.repo, message: `Pages delivery ${marker}`, tree: source.tree.sha, parents: [context.sha]
+    });
+    await github.rest.git.createRef({ ...context.repo, ref: `refs/tags/${marker}`, sha: commit.sha });
+    const version = commit.sha;
     // Never repeat an ambiguous POST: a lost response may still have deployed.
     const { data } = await github.request('POST /repos/{owner}/{repo}/pages/deployments', {
       ...context.repo, artifact_id: artifact.id, pages_build_version: version, oidc_token: idToken
@@ -60,4 +65,3 @@ module.exports = async function deploy({ github, context, core, artifactName,
     await sleep(attempt * 30000);
   }
 };
-module.exports.buildVersion = buildVersion;

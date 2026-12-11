@@ -4,6 +4,9 @@ inputs:
   artifact_name:
     description: Name of the already uploaded Pages artifact
     required: true
+  phase:
+    description: Distinguishes preflight, candidate and rollback deliveries
+    default: deploy
 outputs:
   page_url:
     description: URL from the successful deployment
@@ -20,8 +23,9 @@ runs:
       env:
         PAGES_ACTION_PATH: ${{ github.action_path }}
         PAGES_ARTIFACT_NAME: ${{ inputs.artifact_name }}
+        PAGES_PHASE: ${{ inputs.phase }}
       with:
         script: |
           await require(process.env.PAGES_ACTION_PATH + '/deploy.cjs')({
-            github, context, core, artifactName: process.env.PAGES_ARTIFACT_NAME
+            github, context, core, artifactName: process.env.PAGES_ARTIFACT_NAME, phase: process.env.PAGES_PHASE
           });

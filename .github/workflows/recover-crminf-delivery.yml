@@ -1,0 +1,124 @@
+name: Recover saved CRMinf publication
+on:
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: repository-publication
+  cancel-in-progress: false
+  queue: max
+jobs:
+  deliver:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: github-pages
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_RUN: '48825572931'
+      CANDIDATE: '822c6f6a74c34c2637b39e0f992f3695a6957e44'
+      GENERATION: '20261211T164837Z-1725dda735a6'
+      BASELINE: '20261211T123413Z-06f14e6474bc'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install delivery verification dependencies
+        run: |
+          pip install requests rdflib jsonschema
+          pip install -e mcp-server
+          npm --prefix api ci
+      - name: Retrieve immutable saved artifacts
+        run: |
+          gh run download "$SOURCE_RUN" --repo "$GITHUB_REPOSITORY" --name candidate-pages --dir "$RUNNER_TEMP/candidate"
+          gh run download "$SOURCE_RUN" --repo "$GITHUB_REPOSITORY" --name rollback-pages --dir "$RUNNER_TEMP/baseline"
+          python .github/workflows/scripts/check_crminf_artifacts.py "$RUNNER_TEMP"
+      - name: Verify baseline is still live
+        run: |
+          python scripts/catalog_snapshot.py smoke --base-url https://openknowledgegraphs.com --generation-id "$BASELINE"
+          python .github/workflows/scripts/verify_task22_surfaces.py --generation-id "$BASELINE" --allow-embedding-fallback
+      - name: Capture Worker and verify existing candidate vectors
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          OKG_DATA_DIR: ${{ runner.temp }}/candidate/files/data
+        run: |
+          npm --prefix api exec -- wrangler deployments status --config api/wrangler.toml --json > "$RUNNER_TEMP/worker-before.json"
+          python .github/workflows/scripts/worker_deployment.py validate --status-file "$RUNNER_TEMP/worker-before.json"
+          npm --prefix api run vectors:verify
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recovery-baseline
+          path: ${{ runner.temp }}/baseline/artifact.tar
+          compression-level: 0
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recovery-candidate
+          path: ${{ runner.temp }}/candidate/artifact.tar
+          compression-level: 0
+          retention-days: 3
+      - uses: actions/configure-pages@v5
+      - name: Prove delivery with unchanged baseline
+        id: preflight
+        uses: ./.github/actions/deploy-pages-with-retry
+        with:
+          artifact_name: recovery-baseline
+          phase: preflight
+      - name: Verify unchanged baseline delivery
+        run: |
+          python scripts/catalog_snapshot.py smoke --base-url https://openknowledgegraphs.com --generation-id "$BASELINE"
+          python .github/workflows/scripts/verify_task22_surfaces.py --generation-id "$BASELINE" --allow-embedding-fallback
+      - name: Restore already built candidate Worker version
+        id: worker
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npm --prefix api exec -- wrangler versions deploy '3c429902-66ea-4fde-9dfa-19eceadad6d6@100%' -y --config api/wrangler.toml --message 'Recover saved CRMinf candidate'
+      - name: Deliver saved candidate
+        id: candidate
+        uses: ./.github/actions/deploy-pages-with-retry
+        with:
+          artifact_name: recovery-candidate
+          phase: candidate
+      - name: Verify catalog, CRMinf, API and MCP live
+        id: live
+        run: |
+          python scripts/catalog_snapshot.py smoke --base-url https://openknowledgegraphs.com --generation-id "$GENERATION"
+          python .github/workflows/scripts/verify_task22_surfaces.py --generation-id "$GENERATION" --allow-embedding-fallback
+          python .github/workflows/scripts/check_crminf_artifacts.py --live
+      - name: Advance successful generation tags
+        run: |
+          git fetch origin "$CANDIDATE" refs/tags/catalog-current:refs/tags/catalog-current
+          python scripts/catalog_snapshot.py advance-success --repository . --generation-id "$GENERATION" --commit "$CANDIDATE"
+      - name: Restore Worker if candidate recovery fails
+        if: failure() && steps.worker.outcome != 'skipped'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          mapfile -t specs < <(python .github/workflows/scripts/worker_deployment.py specs --status-file "$RUNNER_TEMP/worker-before.json")
+          test "${#specs[@]}" -gt 0
+          npm --prefix api exec -- wrangler versions deploy "${specs[@]}" -y --config api/wrangler.toml --message 'Restore before CRMinf recovery'
+      - name: Restore saved baseline if candidate delivery fails
+        if: failure() && steps.candidate.outcome != 'skipped'
+        id: rollback
+        uses: ./.github/actions/deploy-pages-with-retry
+        with:
+          artifact_name: recovery-baseline
+          phase: rollback
+      - name: Verify restored baseline
+        if: failure() && steps.rollback.outcome == 'success'
+        run: |
+          python scripts/catalog_snapshot.py smoke --base-url https://openknowledgegraphs.com --generation-id "$BASELINE"
+          python .github/workflows/scripts/verify_task22_surfaces.py --generation-id "$BASELINE" --allow-embedding-fallback
