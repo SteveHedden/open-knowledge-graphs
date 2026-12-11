@@ -286,7 +286,7 @@ def build_software_version_query(qids: tuple[str, ...], mappings: SourceMappings
     publication_date_property = wikidata_property(
         mappings, "publicationDate", SOFTWARE_DATASET, "date-time"
     )
-    return release_metadata.queries(software_item_scope(qids), version_property, publication_date_property)
+    return metadata_queries(release_metadata, software_item_scope(qids), version_property, publication_date_property)
 
 
 def eligible_relationship_targets(mapping, mappings, path=None):
@@ -386,7 +386,7 @@ def fetch_resource_releases(session, rows, mappings):
     for start in range(0, len(qids), 100):
         if start: time.sleep(QUERY_PAUSE_SECONDS)
         scope = "VALUES ?item { " + " ".join("wd:"+q for q in qids[start:start+100]) + " }"
-        output.extend(run_wdqs_queries(session, release_metadata.queries(scope,
+        output.extend(run_wdqs_queries(session, metadata_queries(release_metadata, scope,
             wikidata_property(mappings,"version",ONTOLOGIES_DATASET,"string"),
             wikidata_property(mappings,"publicationDate",ONTOLOGIES_DATASET,"date-time")), "resource release query"))
     return output
@@ -717,6 +717,17 @@ def run_wdqs_query(session: requests.Session, query: str, label: str) -> list[di
             raise WDQSError(f"{label}: malformed JSON response") from exc
 
     raise WDQSError(f"{label}: request attempts exhausted")
+
+
+def metadata_queries(module, *args) -> list[str]:
+    """Keep v1's single request; use QLever-safe parts for other endpoints.
+
+    Custom endpoints use the portable split form because their backend is not
+    known. The current production endpoint avoids extra requests and pauses.
+    """
+    if WDQS_URL.rstrip("/") == WDQS_V1_URL:
+        return [module.query(*args)]
+    return module.queries(*args)
 
 
 def run_wdqs_queries(session: requests.Session, queries: str | list[str], label: str) -> list[dict]:
@@ -1850,7 +1861,7 @@ def run(dataset="all") -> int:
         direct_iri_edges = fetch_direct_iri_edges(session, captured_cohort)
         detail_rows = []
         for cohort in chunked(sorted(captured_cohort), 50):
-            detail_rows.extend(run_wdqs_queries(session, detail_metadata.queries(cohort), "detail statement query"))
+            detail_rows.extend(run_wdqs_queries(session, metadata_queries(detail_metadata, cohort), "detail statement query"))
             time.sleep(QUERY_PAUSE_SECONDS)
         detail_statements = detail_metadata.parse(detail_rows)
 

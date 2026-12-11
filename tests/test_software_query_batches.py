@@ -53,7 +53,8 @@ class SoftwareQueryBatches(unittest.TestCase):
         return json.loads(self.graph.query(query).serialize(format='json'))['results']['bindings']
 
     def test_discovery_and_batches_preserve_membership_multivalues_and_release_provenance(self):
-        with patch.object(fetch_data, 'run_wdqs_query', side_effect=self.execute), \
+        with patch.object(fetch_data, 'WDQS_URL', fetch_data.WDQS_V1_URL), \
+             patch.object(fetch_data, 'run_wdqs_query', side_effect=self.execute), \
              patch.object(fetch_data.time, 'sleep'), \
              patch.object(fetch_data, 'SOFTWARE_QUERY_BATCH_SIZE', 2):
             qids = fetch_data.fetch_software_qids(None, self.mappings)
@@ -67,8 +68,8 @@ class SoftwareQueryBatches(unittest.TestCase):
                 None, qids, self.mappings, fetch_data.build_software_base_query, 'base')
             releases = fetch_data.fetch_software_batches(
                 None, qids, self.mappings, fetch_data.build_software_version_query, 'releases')
-        # Three metadata batches; three release batches of four QLever-safe parts each.
-        self.assertEqual(len(self.queries), class_count + 3 + 3 * 4)
+        # The default endpoint keeps three metadata and three release requests.
+        self.assertEqual(len(self.queries), class_count + 6)
         for query, _ in self.queries[class_count:]:
             self.assertNotIn('wdt:P279', query)
         self.assertEqual({r['item']['value'].split('/')[-1] for r in base}, qids)

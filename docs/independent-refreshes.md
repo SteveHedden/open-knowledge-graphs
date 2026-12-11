@@ -166,10 +166,11 @@ refresh workflows pass it to `fetch_data.py`. An empty or unset value keeps v1.
 
 QLever evaluates an `OPTIONAL` block containing a variable predicate
 (`?statement ?property ?value` with a `FILTER`) on its own, over the whole graph,
-and times out. The release and detail queries are therefore sent as several
+and times out. For v2 and custom endpoints, release and detail queries are sent as several
 parts (`release_metadata.queries`, `detail_metadata.queries`) whose rows parse
 exactly as the single query did; each part is required, and any failed part
-fails the refresh. `run_wdqs_query` also rewrites integral `xsd:decimal` values
+fails the refresh. The default v1 endpoint retains its single queries, avoiding
+additional requests and inter-part pauses. `run_wdqs_query` also rewrites integral `xsd:decimal` values
 (`2580.0` from v2) to the v1 form (`2580`) so digests do not change with the
 endpoint.
 

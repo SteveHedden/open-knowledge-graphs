@@ -112,9 +112,50 @@ class EndpointSwitch(unittest.TestCase):
         with patch.dict(os.environ, {}, clear=False):
             os.environ.pop('WDQS_URL', None)
             self.assertEqual(importlib.reload(fetch_data).WDQS_URL, 'https://query.wikidata.org/sparql')
+            os.environ['WDQS_URL'] = ''
+            self.assertEqual(importlib.reload(fetch_data).WDQS_URL, fetch_data.WDQS_V1_URL)
             os.environ['WDQS_URL'] = fetch_data.WDQS_V2_URL
             self.assertEqual(importlib.reload(fetch_data).WDQS_URL, 'https://query-next.wikidata.org/sparql')
         importlib.reload(fetch_data)
+
+    def test_endpoint_paths_preserve_results_and_request_counts(self):
+        cases = [
+            (release_metadata, ('VALUES ?item { wd:Q1 }',), 4, release_metadata.candidates),
+            (detail_metadata, (['Q1'],), 2, detail_metadata.parse),
+        ]
+        for module, args, split_count, parse in cases:
+            expected = canonical(parse(rows(module.query(*args))))
+            for endpoint, count in [
+                (fetch_data.WDQS_V1_URL, 1),
+                (fetch_data.WDQS_V1_URL + '/', 1),
+                (fetch_data.WDQS_V2_URL, split_count),
+                ('https://custom.example/sparql', split_count),
+            ]:
+                with self.subTest(module=module.__name__, endpoint=endpoint), \
+                     patch.object(fetch_data, 'WDQS_URL', endpoint), \
+                     patch.object(fetch_data, 'run_wdqs_query',
+                                  side_effect=lambda session, query, label: rows(query)) as request, \
+                     patch.object(fetch_data.time, 'sleep') as pause:
+                    actual = fetch_data.run_wdqs_queries(
+                        None, fetch_data.metadata_queries(module, *args), 'test')
+                    self.assertEqual(canonical(parse(actual)), expected)
+                    self.assertEqual(request.call_count, count)
+                    self.assertEqual(pause.call_count, count - 1)
+
+    def test_release_fetchers_use_selected_endpoint_strategy(self):
+        for endpoint, count in [(fetch_data.WDQS_V1_URL, 1), (fetch_data.WDQS_V2_URL, 4)]:
+            with self.subTest(endpoint=endpoint), \
+                 patch.object(fetch_data, 'WDQS_URL', endpoint), \
+                 patch.object(fetch_data, 'wikidata_property', side_effect=['P348', 'P577'] * 2), \
+                 patch.object(fetch_data, 'run_wdqs_query', return_value=[]) as request, \
+                 patch.object(fetch_data.time, 'sleep'):
+                fetch_data.fetch_resource_releases(
+                    None, [{'item': {'value': 'http://www.wikidata.org/entity/Q1'}}], None)
+                self.assertEqual(request.call_count, count)
+                request.reset_mock()
+                fetch_data.fetch_software_batches(
+                    None, ['Q1'], None, fetch_data.build_software_version_query, 'versions')
+                self.assertEqual(request.call_count, count)
 
     def test_multi_part_queries_fail_as_a_whole(self):
         with patch.object(fetch_data, 'run_wdqs_query',
