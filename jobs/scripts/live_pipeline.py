@@ -585,11 +585,13 @@ def run_pipeline(
         "sourceClassificationCounts": source_classification_counts,
         "publicSourceCount": (
             source_classification_counts["qualified"]
-            if is_first_party else len(refreshed)
+            if is_first_party else sum(
+                source_classification_counts[value] for value in PUBLISHED_CLASSIFICATIONS
+            )
         ),
         "publicationPolicy": (
             "first-party-qualified-only"
-            if is_first_party else "existing-aggregator-policy"
+            if is_first_party else "aggregator-qualified-or-review"
         ),
         "completeSourceSnapshot": complete_source_snapshot,
         "activeCount": sum(1 for record in records if record.get("active")),

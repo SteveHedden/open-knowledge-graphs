@@ -297,10 +297,10 @@ def test_workflow_derives_production_sources_and_keeps_first_party_diagnostics_o
     assert "sources=(" not in workflow
     assert "actions/upload-artifact@v4" in workflow
     assert "jobs/runtime/raw/first-party-*" in workflow
-    # Aggregator raw responses are cached privately, never uploaded as an artifact.
+    # Aggregator raw responses are cached, never uploaded as raw-response artifacts.
     assert "jobs/runtime/raw/*.json" not in workflow
     assert "jobs/runtime/sources/*.json" in workflow
-    # Raw responses are private state: cached, never restored from data/jobs.
+    # Raw responses are runtime state: cached, never restored from data/jobs.
     assert "data/jobs/raw" not in workflow
     assert "first-party-diagnostics-${{ github.run_id }}" in workflow
     assert "actions/cache/restore@v4" in workflow

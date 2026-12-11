@@ -76,7 +76,8 @@ jobs:
           [ -f ../data/jobs/identity-history.json ] && cp ../data/jobs/identity-history.json runtime/identity-history.json
           exit 0
 
-      - name: Restore private last-good source evidence
+      - name: Restore last-good source evidence
+        # Preserve the historical cache key; "private" is not an access guarantee.
         id: restore_private_state
         uses: actions/cache/restore@v4
         with:
@@ -112,7 +113,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: first-party-diagnostics-${{ github.run_id }}
-          # Aggregator raw responses stay in the private cache only.
+          # Aggregator raw responses stay in the cache only.
+          # Caches and downloadable artifacts are not confidential storage.
           path: |
             jobs/runtime/raw/first-party-*
             jobs/runtime/sources/*.json
@@ -124,7 +126,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
 
-      - name: Save private last-good source evidence
+      - name: Save last-good source evidence
         if: steps.refresh.outcome == 'success'
         uses: actions/cache/save@v4
         with:
