@@ -191,16 +191,20 @@ def test_default_himalayas_pipeline_runs_four_query_families_and_deduplicates(
         }
         for result in run["queryResults"]
     }
-    assert len(list(graph.triples((None, schema.validThrough, None)))) == 2
-    assert len(list(graph.triples((None, schema.experienceRequirements, None)))) == 2
-    assert len(list(graph.triples((None, schema.jobLocation, None)))) == 2
+    # Only the qualified posting is published; the not_match one stays in
+    # the runtime per-source snapshot.
+    assert len(set(graph.subjects(RDF.type, schema.JobPosting))) == 1
+    assert run["publishedCount"] == 1
+    assert len(list(graph.triples((None, schema.validThrough, None)))) == 1
+    assert len(list(graph.triples((None, schema.experienceRequirements, None)))) == 1
+    assert len(list(graph.triples((None, schema.jobLocation, None)))) == 1
     applicant_areas = list(
         graph.objects(None, schema.applicantLocationRequirements)
     )
-    assert len(applicant_areas) == 3
+    assert len(applicant_areas) == 2
     assert all((area, RDF.type, schema.AdministrativeArea) in graph for area in applicant_areas)
     assert {str(graph.value(area, schema.name)) for area in applicant_areas} == {
-        "Americas", "Europe", "Worldwide",
+        "Americas", "Europe",
     }
 
     ontology_job = next(graph.subjects(schema.title, Literal("Ontology Engineer")))
@@ -239,9 +243,18 @@ def test_arbeitnow_pipeline_is_bounded_and_publishes_runtime(tmp_path):
         "not_match": 1,
     }
 
+    assert run["publishedCount"] == 4
+    assert run["publicSourceCount"] == 4
+    assert run["publicationPolicy"] == "aggregator-qualified-or-review"
     records = json.loads((runtime / "jobs.json").read_text(encoding="utf-8"))
-    assert len(records) == 5
+    assert len(records) == 4
     assert all(record["active"] for record in records)
+    # not_match outcomes are kept only in the runtime per-source snapshot.
+    assert {record["classification"] for record in records} == {"qualified", "review"}
+    private = json.loads((runtime / "sources" / "arbeitnow.json").read_text(encoding="utf-8"))
+    assert sum(record["classification"] == "not_match" for record in private) == 1
+    graph = Graph().parse(runtime / "jobs.ttl")
+    assert len(set(graph.subjects(RDF.type, Namespace("https://schema.org/").JobPosting))) == 4
     raw = json.loads((runtime / "raw" / "arbeitnow.json").read_text())
     assert raw == {
         "sourceKey": "arbeitnow",
@@ -530,3 +543,50 @@ def test_deferred_sources_match_eager_snapshot(tmp_path, monkeypatch):
         assert (deferred / name).read_bytes() == (eager / name).read_bytes(), name
     for path in (eager / 'sources').glob('*.json'):
         assert (deferred / 'sources' / path.name).read_bytes() == path.read_bytes()
+
+
+@pytest.mark.parametrize("restore_cache", [False, True])
+def test_public_snapshot_smoke_with_cached_and_uncached_recovery(tmp_path, restore_cache):
+    """Exercise promotion and a subsequent refresh without network or publication."""
+    import shutil
+    import promote_jobs_snapshot
+
+    runtime = tmp_path / "runtime"
+    live_pipeline.run_pipeline(
+        source_key="arbeitnow", root=ROOT, runtime_dir=runtime,
+        retrieved_at=NOW, fetcher=arbeitnow_fetcher([]),
+    )
+    destination = tmp_path / "data" / "jobs"
+    (destination / "raw").mkdir(parents=True)
+    (destination / "raw" / "legacy.json").write_text('{"obsolete": true}')
+    promote_jobs_snapshot.promote(runtime, destination)
+    assert not (destination / "raw").exists()
+    assert not (destination / "sources").exists()
+    rows = json.loads((destination / "jobs.json").read_text())
+    ids = {row["id"] for row in rows}
+    assert len(ids) == 4
+    assert {row["classification"] for row in rows} == {"qualified", "review"}
+    assert (destination / "identity-history.json").read_bytes() == (
+        runtime / "identity-history.json"
+    ).read_bytes()
+
+    # Reproduce workflow restoration, including an Actions cache miss.
+    restored = tmp_path / "restored"
+    restored.mkdir()
+    for name in ("jobs.json", "jobs.ttl", "run.json", "identity-history.json"):
+        shutil.copy2(destination / name, restored / name)
+    if restore_cache:
+        for directory in ("sources", "raw"):
+            shutil.copytree(runtime / directory, restored / directory)
+    live_pipeline.run_pipeline(
+        source_key="arbeitnow", root=ROOT, runtime_dir=restored,
+        retrieved_at="2026-08-18T18:00:00Z", fetcher=arbeitnow_fetcher([]),
+    )
+    assert {row["id"] for row in json.loads((restored / "jobs.json").read_text())} == ids
+    source_rows = json.loads((restored / "sources" / "arbeitnow.json").read_text())
+    assert sum(row["classification"] == "not_match" for row in source_rows) == 1
+    promote_jobs_snapshot.promote(restored, destination)
+    assert not (destination / "raw").exists()
+    assert len(set(Graph().parse(destination / "jobs.ttl").subjects(
+        RDF.type, Namespace("https://schema.org/").JobPosting
+    ))) == 4

@@ -87,6 +87,11 @@ RUNTIME_DIR = ROOT / "runtime"
 LEGACY_SOURCE_PREFIX = "https://openknowledgegraphs.com/prototypes/kg-jobs/source/"
 
 
+# Only these reach jobs.json and jobs.ttl. not_match outcomes stay in the
+# per-source snapshots (runtime/sources), which are not published.
+PUBLISHED_CLASSIFICATIONS = frozenset({"qualified", "review"})
+
+
 def utc_now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
@@ -514,8 +519,10 @@ def run_pipeline(
         source_classification_counts[record["classification"]] += 1
 
     # Retain every first-party outcome in its per-source diagnostic snapshot,
-    # but publish only qualified first-party records. Aggregator snapshots keep
-    # their existing qualified-or-review behavior unchanged.
+    # but publish only qualified first-party records. Aggregator records of
+    # every classification are reconciled here so identities and source
+    # occurrences are unchanged; not_match records are dropped from the
+    # published snapshot below and stay in the per-source snapshots.
     unreconciled = [
         record
         for key in sorted(source_snapshots)
@@ -532,14 +539,14 @@ def run_pipeline(
     identity_history = load_history(runtime_dir / "identity-history.json")
     if not identity_history["records"] and all_previous:
         reconcile_recurring(_prepare_for_reconciliation(all_previous, organization_aliases), identity_history)
-    records, identity_audit = reconcile_recurring(reconciled, identity_history)
+    candidates, identity_audit = reconcile_recurring(reconciled, identity_history)
     reconciliation_audit["recurringIdentity"] = identity_audit
+    classification_counts = {"qualified": 0, "review": 0, "not_match": 0}
+    for record in candidates:
+        classification_counts[record["classification"]] += 1
+    records = [record for record in candidates if record["classification"] in PUBLISHED_CLASSIFICATIONS]
     if not defer_materialization:
         records = _enrich_records(records, root, catalog_root, source.key)
-
-    classification_counts = {"qualified": 0, "review": 0, "not_match": 0}
-    for record in records:
-        classification_counts[record["classification"]] += 1
     run_id = _run_id(retrieved_at, [record["id"] for record in records])
     source_refreshes[source.key] = retrieved_at
     run = {
@@ -573,15 +580,18 @@ def run_pipeline(
         ),
         "fetchedCount": fetched_count,
         "rejectedCount": 0,
-        "deduplicatedCount": len(records),
+        "deduplicatedCount": len(candidates),
+        "publishedCount": len(records),
         "sourceClassificationCounts": source_classification_counts,
         "publicSourceCount": (
             source_classification_counts["qualified"]
-            if is_first_party else len(refreshed)
+            if is_first_party else sum(
+                source_classification_counts[value] for value in PUBLISHED_CLASSIFICATIONS
+            )
         ),
         "publicationPolicy": (
             "first-party-qualified-only"
-            if is_first_party else "existing-aggregator-policy"
+            if is_first_party else "aggregator-qualified-or-review"
         ),
         "completeSourceSnapshot": complete_source_snapshot,
         "activeCount": sum(1 for record in records if record.get("active")),

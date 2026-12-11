@@ -44,13 +44,10 @@ def promote(runtime: Path, destination: Path) -> None:
             shutil.copy2(runtime / name, stage / name)
         if (runtime / "identity-history.json").is_file():
             shutil.copy2(runtime / "identity-history.json", stage / "identity-history.json")
-        raw_stage = stage / "raw"
-        raw_stage.mkdir()
-        raw_source = runtime / "raw"
-        if raw_source.is_dir():
-            for path in sorted(raw_source.glob("*.json")):
-                if not path.name.startswith("first-party-"):
-                    shutil.copy2(path, raw_stage / path.name)
+        # Raw source responses are diagnostics: they stay in runtime/raw (the
+        # actions cache; first-party responses also enter the diagnostics artifact)
+        # and are never
+        # promoted into data/jobs or the Pages site.
         manifest = destination / "manifest.json"
         if manifest.is_file():
             shutil.copy2(manifest, stage / "manifest.json")

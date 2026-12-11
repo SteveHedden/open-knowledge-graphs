@@ -1111,8 +1111,9 @@ def test_atomic_public_directory_promotion_keeps_private_raw_out(tmp_path):
     promote_jobs_snapshot.promote(runtime, destination)
 
     assert (destination / "jobs.json").read_text(encoding="utf-8") == "[]\n"
-    assert (destination / "raw" / "adzuna.json").is_file()
-    assert not (destination / "raw" / "first-party-embl-ebi.json").exists()
+    # No raw source response, aggregator or first-party, is promoted.
+    assert not (destination / "raw").exists()
+    assert (runtime / "raw" / "adzuna.json").is_file()
     assert json.loads((destination / "manifest.json").read_text())["preserved"] is True
 
 
