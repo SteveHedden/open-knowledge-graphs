@@ -755,6 +755,7 @@ def test_refresh_interval_skip_carries_forward_raw_evidence(tmp_path, monkeypatc
     assert (runtime / "raw" / "first-party-graphwise.json").read_bytes() == prior_raw
 
 
+@pytest.mark.full_aggregator_snapshot
 def test_fixture_pilot_json_and_rdf_are_byte_deterministic(tmp_path):
     runtimes = [tmp_path / "one", tmp_path / "two"]
     for runtime in runtimes:

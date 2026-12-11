@@ -20,7 +20,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
+
+      - name: Fetch exact comparison and published snapshots
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
+        run: git fetch --no-tags --depth=1 origin "$BASE_SHA" refs/tags/catalog-current:refs/tags/catalog-current
 
       - name: Reject tracked private working records
         run: python3 scripts/publication_privacy.py
@@ -100,7 +105,7 @@ jobs:
 
       - name: Run complete jobs suite for catalog-mention changes
         if: steps.mention_scope.outputs.mentions_only == 'true'
-        run: python -m pytest jobs/tests -q --durations=10
+        run: python -m pytest jobs/tests -q -n 4 --dist loadfile --durations=10
 
       - name: Pin and verify published snapshot; build offline CI candidate
         if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true' && steps.mention_scope.outputs.mentions_only != 'true'
@@ -117,12 +122,12 @@ jobs:
       - name: Run regression tests
         working-directory: ${{ runner.temp }}/catalog-ci
         if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true' && steps.mention_scope.outputs.mentions_only != 'true'
-        run: python -m unittest discover -s tests -v
+        run: python -m pytest tests -q --durations=10
 
       - name: Run KG Jobs tests
         working-directory: ${{ runner.temp }}/catalog-ci
         if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true' && steps.mention_scope.outputs.mentions_only != 'true'
-        run: python -m pytest jobs/tests -q --durations=10
+        run: python -m pytest jobs/tests -q -n 4 --dist loadfile --durations=10
 
       - name: Run generation-aware API and Vectorize tests
         working-directory: ${{ runner.temp }}/catalog-ci

@@ -46,6 +46,9 @@ class ScopeTests(unittest.TestCase):
         triggers = workflow.split('\non:\n', 1)[1].split('\npermissions:', 1)[0]
         self.assertIn('  schedule:\n', triggers)
         self.assertIn('  workflow_dispatch:\n', triggers)
+        self.assertIn('fetch-depth: 1', workflow)
+        self.assertIn('git fetch --no-tags --depth=1 origin', workflow)
+        self.assertIn('refs/tags/catalog-current:refs/tags/catalog-current', workflow)
 
         def step(name):
             return workflow.split('      - name: ' + name + '\n', 1)[1].split(
@@ -56,7 +59,7 @@ class ScopeTests(unittest.TestCase):
         self.assertIn('$BASE_SHA:scripts/pr_validation_scope.py', classification)
         self.assertIn('"$EVENT_NAME" = "pull_request"', classification)
         self.assertIn('mentions_only=false', classification)
-        self.assertIn('        run: python -m pytest jobs/tests -q --durations=10',
+        self.assertIn('        run: python -m pytest jobs/tests -q -n 4 --dist loadfile --durations=10',
                       step('Run complete jobs suite for catalog-mention changes'))
         self.assertIn("mentions_only != 'true'",
                       step('Pin and verify published snapshot; build offline CI candidate'))
