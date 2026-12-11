@@ -40,17 +40,27 @@ class ScopeTests(unittest.TestCase):
             self.assertFalse(scope.mentions_only(paths))
 
     def test_workflow_uses_base_policy_and_full_non_pr_runs(self):
-        import yaml
-        workflow = yaml.safe_load((ROOT / '.github/workflows/validate.yml').read_text())
-        triggers = workflow.get('on', workflow.get(True))
-        self.assertIn('schedule', triggers)
-        self.assertIn('workflow_dispatch', triggers)
-        steps = {s['name']: s for s in workflow['jobs']['validate']['steps']}
-        classification = steps['Classify catalog-mention changes using the base branch policy']['run']
+        # Match the existing workflow contract tests without an optional YAML
+        # parser: these assertions guard specific commands and conditions.
+        workflow = (ROOT / '.github/workflows/validate.yml').read_text()
+        triggers = workflow.split('\non:\n', 1)[1].split('\npermissions:', 1)[0]
+        self.assertIn('  schedule:\n', triggers)
+        self.assertIn('  workflow_dispatch:\n', triggers)
+
+        def step(name):
+            return workflow.split('      - name: ' + name + '\n', 1)[1].split(
+                '\n      - name:', 1
+            )[0]
+
+        classification = step('Classify catalog-mention changes using the base branch policy')
         self.assertIn('$BASE_SHA:scripts/pr_validation_scope.py', classification)
         self.assertIn('"$EVENT_NAME" = "pull_request"', classification)
         self.assertIn('mentions_only=false', classification)
-        self.assertEqual(steps['Run complete jobs suite for catalog-mention changes']['run'],
-                         'python -m pytest jobs/tests -q --durations=10')
-        self.assertIn("mentions_only != 'true'", steps['Pin and verify published snapshot; build offline CI candidate']['if'])
-        self.assertNotIn('if', steps['Reject tracked private working records'])
+        self.assertIn('        run: python -m pytest jobs/tests -q --durations=10',
+                      step('Run complete jobs suite for catalog-mention changes'))
+        self.assertIn("mentions_only != 'true'",
+                      step('Pin and verify published snapshot; build offline CI candidate'))
+        self.assertNotIn('        if:', step('Reject tracked private working records'))
+        for name in ('Classify UI-only changes using the base branch policy',
+                     'Classify dedicated homepage release changes'):
+            self.assertIn("        if: github.event_name == 'pull_request'", step(name))
