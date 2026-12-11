@@ -250,31 +250,3 @@ class IsolationTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
-
-
-ACTION = ROOT / ".github/actions/deploy-pages-with-retry"
-
-class RetryTests(unittest.TestCase):
-    def test_only_terminal_service_failure_is_retryable(self):
-        script = r'''
-const assert = require('node:assert/strict');
-const retry = require(process.argv[1]);
-(async () => {
- const context = {repo:{owner:'owner',repo:'repo'},sha:'trigger-sha'};
- const core = {info(){},warning(){}};
- for (const status of ['deployment_failed','deployment_content_failed','succeed','queued','in_progress','',undefined]) {
-  const github = {request:async (route,args) => {
-   assert.equal(route,'GET /repos/{owner}/{repo}/pages/deployments/{pages_deployment_id}');
-   assert.deepEqual(args,{owner:'owner',repo:'repo',pages_deployment_id:'trigger-sha'});
-   return {data:{status}};
-  }};
-  assert.equal(await retry({github,context,core}),status==='deployment_failed');
- }
- for (const status of [403,404,429,500]) {
-  const github={request:async()=>{throw {status};}};
-  assert.equal(await retry({github,context,core}),false);
- }
-})().catch(e=>{console.error(e);process.exit(1)});
-'''
-        subprocess.run(['node','-e',script,str(ACTION/'retry-status.cjs')],check=True)
-

@@ -450,7 +450,7 @@ jobs:
         if: steps.changes.outputs.changed == 'true' && steps.candidate_pages_upload.outcome == 'success'
         id: candidate_deploy
         continue-on-error: true
-        uses: actions/deploy-pages@v4
+        uses: ./.github/actions/deploy-pages-with-retry
         with:
           artifact_name: candidate-pages
 
@@ -562,7 +562,7 @@ jobs:
         if: steps.rollback_prepare.outputs.available == 'true' && (steps.candidate_deploy.outcome == 'success' || steps.candidate_deploy.outcome == 'failure')
         id: rollback_deploy
         continue-on-error: true
-        uses: actions/deploy-pages@v4
+        uses: ./.github/actions/deploy-pages-with-retry
         with:
           artifact_name: rollback-pages
 
@@ -619,14 +619,8 @@ jobs:
           worker_rollback_succeeded="${{ steps.rollback_worker.outcome == 'success' }}"
           bootstrap_requested="${{ github.event_name == 'workflow_dispatch' && inputs.initialize_semantic_search == true }}"
           bootstrap_verified="${{ steps.bootstrap_semantic.outcome == 'success' }}"
-          deployment_id="none"
-          rollback_deployment_id="none"
-          if [[ "$pages_attempted" == "true" ]]; then
-            deployment_id="candidate-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          fi
-          if [[ "$rollback_attempted" == "true" ]]; then
-            rollback_deployment_id="automatic-rollback-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          fi
+          deployment_id="${{ steps.candidate_deploy.outputs.deployment_id || 'none' }}"
+          rollback_deployment_id="${{ steps.rollback_deploy.outputs.deployment_id || 'none' }}"
           {
             echo "## Catalog publication"
             echo
