@@ -383,14 +383,30 @@ def _context_allows(
     record: dict[str, Any], term: MatchTerm, text: str, start: int, end: int
 ) -> bool:
     segment = _context_segment(text, start, end)
-    # Protected-characteristic lists are not requirements for a catalog resource.
-    if _policy_key(term.text) == "gender identity" and re.search(
-        r"(?i)\b(?:regardless of|without (?:regard|attention) (?:to|for)|"
-        r"equal (?:employment )?opportunity|sexual orientation|"
-        r"(?:not|never) discriminate|protected by (?:applicable )?law)\b",
-        segment,
-    ):
-        return False
+    # EEO wording and protected-characteristic lists are not resource requirements.
+    if _policy_key(term.text) == "gender identity":
+        if re.search(
+            r"(?i)\b(?:regardless of|without (?:regard|attention) (?:to|for)|"
+            r"equal (?:employment )?opportunity|"
+            r"(?:not|never) discriminate|protected by (?:applicable )?law)\b",
+            segment,
+        ):
+            return False
+        # Sexual orientation also occurs in legitimate vocabulary requirements.
+        # Require another characteristic for the list heuristic, and preserve
+        # explicit references to the resource even when modeling such a list.
+        explicit_resource = re.search(
+            r"(?i)\bgender identity\s+(?:vocabulary|ontology|schema)\b", segment
+        )
+        if (
+            not explicit_resource
+            and re.search(r"(?i)\bsexual orientation\b", segment)
+            and re.search(
+                r"(?i)\b(?:race|colou?r|national origin|religion|disability|age)\b",
+                segment,
+            )
+        ):
+            return False
     # A common noun is not enough to identify the Foundation product. Require
     # an explicit product phrase at this occurrence, rather than graph/software
     # context elsewhere in the sentence (for example, "cloud foundation").

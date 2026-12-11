@@ -93,3 +93,19 @@ def test_accenture_style_posting_keeps_only_real_mentions(index):
         "Skills in RDF."
     )
     assert qids(index, description) == {"Q54872"}
+
+
+@pytest.mark.parametrize("description", [
+    "Model sexual orientation and gender identity using the Gender Identity vocabulary.",
+    "Experience using the Gender Identity vocabulary to model sexual orientation and gender identity data.",
+    "Model race, age and sexual orientation with the Gender Identity vocabulary.",
+    "Use the Gender Identity ontology to model sexual orientation and race.",
+    "Use the Gender Identity schema to model sexual orientation and age.",
+])
+def test_explicit_gender_identity_resource_survives_related_characteristics(index, description):
+    assert "Q138494624" in qids(index, description)
+
+
+def test_explicit_eeo_wording_still_excludes_resource_phrase(index):
+    description = "We are an equal opportunity employer regardless of Gender Identity vocabulary expertise."
+    assert "Q138494624" not in qids(index, description)
