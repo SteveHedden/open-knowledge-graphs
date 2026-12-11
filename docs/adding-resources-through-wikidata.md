@@ -428,8 +428,13 @@ observation, such as an HTTP 404, is kept as `lastObserved`, so it is not shown 
 the current result. A later successful check replaces the finding.
 
 When there is no homepage and no repository, every documentation link is tried in
-recorded order, and the first working one is used. A recorded repository still
-takes precedence over documentation links.
+recorded order, and the first working one is used. Malformed URLs are skipped.
+A link whose latest check was inconclusive because of a TLS/client protocol
+error does not outrank a fallback that passed verification, even if an earlier
+check marked that link available. The last availability observation is preserved;
+`verificationError` and `lastAttempted` record the inconclusive attempt and trigger
+a recheck. A later successful check clears those fields. A recorded repository
+still takes precedence over documentation links.
 
 A successful response does not show that a URL is still the resource's website.
 A reviewed finding with the reason `unrelated content` (for example, a lapsed

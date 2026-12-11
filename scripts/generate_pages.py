@@ -101,7 +101,10 @@ def access_url_candidates(item):
         if not isinstance(value, str):
             return ""
         url = value.strip()
-        parsed = urllib.parse.urlparse(url)
+        try:
+            parsed = urllib.parse.urlparse(url)
+        except ValueError:
+            return ""
         return url if parsed.scheme in {"http", "https"} and parsed.netloc else ""
 
     repository = valid(item.get("sourceRepo"))
@@ -120,12 +123,17 @@ def publication_access_url(item, health=None):
 
     A supplied homepage keeps precedence (including its existing health policy).
     Repository/documentation fallbacks only apply when no homepage is recorded.
-    Several documentation links are tried in order; with `health`, the first one
-    not recorded as unavailable is selected, otherwise the first.
+    Several documentation links are tried in order; with `health`, prefer the
+    first successfully checked or access-restricted URL. Unknown or inconclusive
+    URLs are only fallbacks when none has passed verification.
     Downloads are not checked here: the content verifier expects readable pages.
     """
     candidates = access_url_candidates(item)
     if health:
+        for url in candidates:
+            finding = health.get(url, {})
+            if finding.get("status") in ("available", "restricted") and not finding.get("verificationError"):
+                return url
         for url in candidates:
             if health.get(url, {}).get("status") != "unavailable":
                 return url
@@ -263,7 +271,7 @@ def blocked_finding(prior, reason, today):
 def homepage_check_due(finding, today=None):
     """Unknown/undated results expire immediately; known failures retry each run."""
     today = today or datetime.now(timezone.utc).date()
-    if finding.get("status") not in ("available", "restricted"):
+    if finding.get("verificationError") or finding.get("status") not in ("available", "restricted"):
         return True
     try:
         checked = date.fromisoformat(finding.get("checkedAt", ""))
@@ -344,6 +352,12 @@ async def check_links(items, health=None):
         # TLS/client protocol errors do not prove a browser link is broken.
         if "SSL" not in reason and "Certificate" not in reason:
             health[url] = {"status": "unavailable", "reason": reason, "checkedAt": datetime.now(timezone.utc).date().isoformat()}
+        else:
+            # Preserve the last availability observation, but do not let an old
+            # success outrank a fallback that actually passed this check.
+            health[url] = {**health.get(url, {"status": "unverified"}),
+                           "verificationError": reason,
+                           "lastAttempted": datetime.now(timezone.utc).date().isoformat()}
         print(f"    Link check failed: {url} ({reason})")
         return None
 

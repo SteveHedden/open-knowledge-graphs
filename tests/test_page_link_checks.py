@@ -279,6 +279,54 @@ class DocumentationFallbackTests(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(generate_pages.item_access_ok(item, set()))
             self.assertEqual(generate_pages.publication_access_url(item, health), docs[0])
 
+
+    def test_malformed_documentation_urls_are_skipped_in_any_position(self):
+        good = "https://docs.example.org/works"
+        for docs in ([good, "https://[bad"], ["https://[bad", good], ["https://[bad"]):
+            with self.subTest(docs=docs):
+                expected = [good] if good in docs else []
+                self.assertEqual(generate_pages.access_url_candidates({"documentation": docs}), expected)
+                self.assertEqual(generate_pages.publication_access_url({"documentation": docs}), good if expected else "")
+        self.assertEqual(generate_pages.access_url_candidates({"sourceRepo": "https://[bad", "documentation": [good]}), [good])
+
+    async def test_tls_failure_cannot_override_verified_documentation_fallback(self):
+        import ssl
+        import json
+        async with _Server({}) as server:
+            first, working = server.base + "/tls", server.base + "/working"
+            item = {"title": "Example vocabulary", "description": "A reusable vocabulary with documentation.",
+                    "canonicalUrl": "https://openknowledgegraphs.com/resource/example/",
+                    "wikidataId": "https://www.wikidata.org/wiki/Q1",
+                    "documentation": [first, working]}
+            original_get = generate_pages.aiohttp.ClientSession.get
+            def fail_tls(session, url, *args, **kwargs):
+                if url == first:
+                    raise ssl.SSLError("TLS handshake failed")
+                return original_get(session, url, *args, **kwargs)
+            for prior in (None, {"status": "available", "checkedAt": "2026-12-01"},
+                          {"status": "unavailable", "reason": "HTTP 404", "checkedAt": "2026-12-01"}):
+                with self.subTest(prior=prior):
+                    health = {first: dict(prior)} if prior else {}
+                    with mock.patch.object(generate_pages.aiohttp.ClientSession, "get", fail_tls):
+                        accepted = await _run_checks([item], health)
+                    self.assertEqual(accepted, {working})
+                    self.assertTrue(generate_pages.item_access_ok(item, accepted))
+                    self.assertEqual(generate_pages.publication_access_url(item, health), working)
+                    display = generate_pages.page_display_item(item, health)
+                    self.assertEqual(json.loads(generate_pages.make_json_ld(display, "resource"))["url"], working)
+                    self.assertIn("verificationError", health[first])
+                    self.assertTrue(generate_pages.homepage_check_due(health[first]))
+                    if prior:
+                        for key, value in prior.items():
+                            self.assertEqual(health[first][key], value)
+                    else:
+                        self.assertNotEqual(health[first]["status"], "unavailable")
+                    # The next successful check restores first-link preference.
+                    self.assertEqual(await _run_checks([item], health), {first})
+                    self.assertEqual(generate_pages.publication_access_url(item, health), first)
+                    self.assertNotIn("verificationError", health[first])
+                    self.assertNotIn("lastAttempted", health[first])
+
     def test_homepage_and_repository_keep_precedence_over_documentation(self):
         docs = ["https://docs.example.org/a", "https://docs.example.org/b"]
         health = {"https://repo.example.org/x": {"status": "unavailable"}}
