@@ -1,7 +1,7 @@
 name: Track Workflow Failures
 
 # Opens one `ops` issue per failing workflow on main, updates it on repeat
-# failures, and closes it on the next successful run.
+# failures, and closes it only on a newer verified recovery.
 on:
   workflow_run:
     workflows:
@@ -15,11 +15,13 @@ on:
 
 permissions:
   actions: read
+  contents: read
   issues: write
 
 concurrency:
   group: workflow-failure-tracker-${{ github.event.workflow_run.name }}
   cancel-in-progress: false
+  queue: max
 
 jobs:
   track:
@@ -34,12 +36,4 @@ jobs:
       - name: Update the tracking issue
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          WORKFLOW_NAME: ${{ github.event.workflow_run.name }}
-          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
-          RUN_ID: ${{ github.event.workflow_run.id }}
-          RUN_URL: ${{ github.event.workflow_run.html_url }}
-          RUN_STARTED: ${{ github.event.workflow_run.run_started_at }}
-        run: >-
-          python3 .github/workflows/scripts/workflow_failure_tracker.py
-          --workflow "$WORKFLOW_NAME" --conclusion "$CONCLUSION"
-          --run-id "$RUN_ID" --run-url "$RUN_URL" --run-started "$RUN_STARTED"
+        run: python3 .github/workflows/scripts/workflow_failure_tracker.py

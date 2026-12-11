@@ -5,6 +5,8 @@ from __future__ import annotations
 import importlib.util
 import sys
 import unittest
+import os
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -63,6 +65,17 @@ class LiveCheckTests(unittest.TestCase):
             self.check(healthy(), manifest={})
 
 
+    def test_publication_skip_emits_no_recovery_proof(self):
+        with patch.dict(os.environ, {"GITHUB_REPOSITORY": "o/r", "GITHUB_TOKEN": "fake"}), patch.object(sys, "argv", ["check"]), patch.object(live, "publication_running", return_value="update-data.yml"), patch.object(live, "check_once") as check:
+            self.assertEqual(live.main(), 0)
+            check.assert_not_called()
+
+    def test_publication_starting_during_retry_skips_instead_of_alerting(self):
+        with patch.dict(os.environ, {"GITHUB_REPOSITORY": "o/r", "GITHUB_TOKEN": "fake"}), patch.object(sys, "argv", ["check", "--attempts", "2", "--interval-seconds", "0"]), patch.object(live, "publication_running", side_effect=[None, "update-data.yml"]), patch.object(live, "check_once", side_effect=AssertionError("cutover")) as check:
+            self.assertEqual(live.main(), 0)
+            self.assertEqual(check.call_count, 1)
+
+
 class LiveHealthWorkflowContractTests(unittest.TestCase):
     def setUp(self):
         self.workflow = WORKFLOW.read_text()
@@ -70,7 +83,7 @@ class LiveHealthWorkflowContractTests(unittest.TestCase):
     def test_hourly_light_check_and_daily_full_check(self):
         self.assertIn('- cron: "41 * * * *"', self.workflow)
         self.assertIn('- cron: "23 9 * * *"', self.workflow)
-        self.assertEqual(self.workflow.count("github.event.schedule == '23 9 * * *'"), 2)
+        self.assertEqual(self.workflow.count("github.event.schedule == '23 9 * * *'"), 1)
 
     def test_read_only_permissions(self):
         self.assertIn("permissions:\n  actions: read\n  contents: read\n", self.workflow)

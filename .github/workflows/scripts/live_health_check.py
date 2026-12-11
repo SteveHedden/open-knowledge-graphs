@@ -46,9 +46,9 @@ def check_once(fetch: Callable[[str], dict[str, Any]], pages_url: str, api_url: 
 
 def publication_running(repo: str, token: str) -> str | None:
     for workflow in PUBLICATION_WORKFLOWS:
-        for status in ("in_progress", "queued"):
+        for status in ("in_progress", "queued", "waiting", "pending", "requested"):
             request = urllib.request.Request(
-                f"https://api.github.com/repos/{repo}/actions/workflows/{workflow}/runs?status={status}&per_page=1",
+                f"https://api.github.com/repos/{repo}/actions/workflows/{workflow}/runs?branch=main&status={status}&per_page=1",
                 headers={"Accept": "application/vnd.github+json", "Authorization": f"Bearer {token}"},
             )
             with urllib.request.urlopen(request, timeout=30) as response:
@@ -66,14 +66,17 @@ def main() -> int:
     args = parser.parse_args()
 
     repo, token = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GITHUB_TOKEN")
-    if repo and token:
-        running = publication_running(repo, token)
+    def skip_during_publication():
+        running = publication_running(repo, token) if repo and token else None
         if running:
             print(f"Skipped: {running} is running, so surfaces may legitimately differ.")
-            return 0
+            return True
+        return False
 
     last_error: BaseException | None = None
     for attempt in range(1, args.attempts + 1):
+        if skip_during_publication():
+            return 0
         try:
             generation_id = check_once(fetch_json, args.pages_base_url, args.api_base_url)
             print(f"Live check passed: site and API serve {generation_id} (attempt {attempt}).")
@@ -86,6 +89,8 @@ def main() -> int:
             print(f"Live check attempt {attempt} failed: {error}", file=sys.stderr)
             if attempt < args.attempts:
                 time.sleep(args.interval_seconds)
+    if skip_during_publication():
+        return 0
     print(f"::error title=Live check failed::{last_error}")
     return 1
 
