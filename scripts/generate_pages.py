@@ -269,15 +269,22 @@ def blocked_finding(prior, reason, today):
 
 
 def homepage_check_due(finding, today=None):
-    """Unknown/undated results expire immediately; known failures retry each run."""
+    """Expire successes weekly and back off repeated, observed failures."""
     today = today or datetime.now(timezone.utc).date()
-    if finding.get("verificationError") or finding.get("status") not in ("available", "restricted"):
+    if is_unrelated_content(finding):
+        return False  # Only an explicit review can overturn this finding.
+    if finding.get("verificationError") or finding.get("status") not in ("available", "restricted", "unavailable"):
         return True
     try:
         checked = date.fromisoformat(finding.get("checkedAt", ""))
     except (TypeError, ValueError):
         return True
-    return not 0 <= (today - checked).days < HOMEPAGE_CHECK_MAX_AGE_DAYS
+    interval = HOMEPAGE_CHECK_MAX_AGE_DAYS
+    if finding.get('status') == 'unavailable':
+        failures = finding.get('consecutiveFailures', 1)
+        failures = failures if isinstance(failures, int) and failures > 0 else 1
+        interval *= 2 ** min(failures - 1, 2)
+    return not 0 <= (today - checked).days < interval
 
 
 def cached_homepages_fresh(root, health):
@@ -288,6 +295,20 @@ def cached_homepages_fresh(root, health):
             ):
                 return False
     return True
+
+
+def admission_check_due(item, health):
+    """Backoff cannot admit a page: it only postpones a known failed URL."""
+    if historical_record(item):
+        return False
+    urls = access_url_candidates(item)
+    return not (len(urls) == 1 and health.get(urls[0], {}).get('status') == 'unavailable'
+                and not homepage_check_due(health[urls[0]]))
+
+
+def membership_projection_needed(current, destination, assembled=False):
+    return not assembled or any(current.get(kind, {}) != destination[kind]
+                                for kind in ('resource', 'software'))
 
 
 async def check_links(items, health=None):
@@ -351,7 +372,10 @@ async def check_links(items, health=None):
                 await asyncio.sleep(delay)
         # TLS/client protocol errors do not prove a browser link is broken.
         if "SSL" not in reason and "Certificate" not in reason:
-            health[url] = {"status": "unavailable", "reason": reason, "checkedAt": datetime.now(timezone.utc).date().isoformat()}
+            prior_failures = health.get(url, {}).get('consecutiveFailures', 0)
+            prior_failures = prior_failures if isinstance(prior_failures, int) and prior_failures > 0 else 0
+            health[url] = {"status": "unavailable", "reason": reason, "checkedAt": datetime.now(timezone.utc).date().isoformat(),
+                           "consecutiveFailures": min(prior_failures + 1, 3)}
         else:
             # Preserve the last availability observation, but do not let an old
             # success outrank a fallback that actually passed this check.
@@ -1021,6 +1045,8 @@ def parse_args(argv=None):
     )
     parser.add_argument('--refresh-shared-projections', action='store_true',
                         help='Project stored tags after final page membership is known')
+    parser.add_argument('--reuse-assembled-projections', action='store_true',
+                        help='After dataset assembly, reuse its projections if page membership is unchanged')
     return parser.parse_args(argv)
 
 
@@ -1100,7 +1126,7 @@ def split_membership_candidates(candidates, baseline_membership):
 def main(argv=None):
     args = parse_args(argv)
     if args.refresh_shared_projections and args.membership_baseline is not None:
-        from dataset_snapshots import code_digest
+        from dataset_snapshots import page_code_digest
         from catalog_snapshot import normalized_artifact_fingerprint
         baseline = args.membership_baseline
         previous_inputs = baseline/'data/publication-inputs.json'
@@ -1111,7 +1137,7 @@ def main(argv=None):
         prior_health = _read_json(ROOT_DIR/'data/page_qids.json').get('homepageHealth', {}) if (ROOT_DIR/'data/page_qids.json').exists() else {}
         if (cached_homepages_fresh(ROOT_DIR, prior_health)
             and previous_inputs.exists()
-            and _read_json(previous_inputs).get('codeDigest') == code_digest(Path(__file__).resolve().parents[1])
+            and _read_json(previous_inputs).get('pageCodeDigest') == page_code_digest(Path(__file__).resolve().parents[1])
             and all((ROOT_DIR/path).exists() and (baseline/path).exists()
                     and normalized_artifact_fingerprint(ROOT_DIR,path) == normalized_artifact_fingerprint(baseline,path)
                     for path in reusable)):
@@ -1157,8 +1183,9 @@ def main(argv=None):
             candidates,
             baseline_membership,
         )
-        # Recheck retained pages after expiry; retry failures to allow recovery.
-        needs_check = [i for i in needs_check if not historical_record(i)]
+        # A known failed URL cannot admit a new page. Respect its retry window;
+        # new URLs and multi-URL fallback chains still receive admission checks.
+        needs_check = [i for i in needs_check if admission_check_due(i, health)]
         scheduled = {publication_access_url(i) for i in needs_check}
         for _, item in candidates:
             if historical_record(item):
@@ -1276,9 +1303,13 @@ def main(argv=None):
     if args.refresh_shared_projections:
         from dataset_snapshots import reproject, KINDS
         from shared_tags import read, write_json
-        write_json(Path(DATA_DIR) / 'page_qids.json', destination_pages)
-        vocabulary = read(Path(DATA_DIR) / 'tag-vocabularies.json')
-        reproject(ROOT_DIR, {kind: vocabulary for kind in KINDS})
+        current_pages = read(Path(DATA_DIR) / 'page_qids.json')
+        if membership_projection_needed(current_pages, destination_pages, args.reuse_assembled_projections):
+            write_json(Path(DATA_DIR) / 'page_qids.json', {**current_pages, **destination_pages})
+            vocabulary = read(Path(DATA_DIR) / 'tag-vocabularies.json')
+            reproject(ROOT_DIR, {kind: vocabulary for kind in KINDS})
+        else:
+            print('Page membership unchanged; reusing assembled shared projections')
         refreshed = {kind: {r['wikidataId']: r for r in read(Path(DATA_DIR)/filename)['items']}
                      for kind, filename in CATALOG_FILES.items()}
         survivors = [(kind, refreshed[kind][item['wikidataId']], qid, slug)

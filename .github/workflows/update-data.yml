@@ -182,6 +182,7 @@ jobs:
           python scripts/generate_pages.py
           --membership-baseline "${{ steps.published_baseline.outputs.path }}"
           --refresh-shared-projections
+          --reuse-assembled-projections
 
       - name: Refresh page links and verify shared projections
         if: (github.event_name != 'workflow_dispatch' || inputs.initialize_semantic_search != true) && inputs.ui_only != true

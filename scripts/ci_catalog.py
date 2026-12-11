@@ -61,7 +61,8 @@ def assemble(root, published, baseline_ref):
         })
         datasets.assemble(root, root, pinned)
         run(root, sys.executable, "scripts/generate_pages.py", "--skip-link-check",
-            "--membership-baseline", str(published), "--refresh-shared-projections")
+            "--membership-baseline", str(published), "--refresh-shared-projections",
+            "--reuse-assembled-projections")
         datasets.record_inputs(root, root)
         run(root, sys.executable, "scripts/validate_catalog.py", "--baseline-ref", baseline_ref)
         run(root, sys.executable, "scripts/validate_shared_tags.py")

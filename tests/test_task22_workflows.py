@@ -354,7 +354,7 @@ class Task22WorkflowContractTests(unittest.TestCase):
 
     def test_pull_request_ci_runs_api_mcp_and_workflow_contracts(self) -> None:
         validate = VALIDATE_PATH.read_text(encoding="utf-8")
-        self.assertIn("python -m unittest discover -s tests -v", validate)
+        self.assertIn("python -m pytest tests -q --durations=10", validate)
         self.assertIn("npm --prefix api test", validate)
         self.assertIn("python -m unittest discover -s mcp-server/tests -v", validate)
 

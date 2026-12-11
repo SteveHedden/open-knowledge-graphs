@@ -63,7 +63,7 @@ class HomepageExpiryTests(unittest.TestCase):
             for stamp in ("2026-10-27", "bad", None, "2026-11-04"):
                 self.assertTrue(generate_pages.homepage_check_due({"status": status, "checkedAt": stamp}, today))
         self.assertTrue(generate_pages.homepage_check_due({}, today))
-        self.assertTrue(generate_pages.homepage_check_due({"status": "unavailable", "checkedAt": "2026-11-03"}, today))
+        self.assertFalse(generate_pages.homepage_check_due({"status": "unavailable", "checkedAt": "2026-11-03"}, today))
 
     def test_full_page_reuse_requires_every_candidate_to_have_fresh_health(self):
         from tempfile import TemporaryDirectory
