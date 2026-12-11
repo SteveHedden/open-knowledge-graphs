@@ -67,7 +67,8 @@ jobs:
                      'tests/catalog_browser.test.js', 'docs/homepage-publishing.md',
                      '.github/workflows/publish-homepage.yml', '.github/workflows/validate.yml',
                      '.github/actions/deploy-pages-with-retry/action.yml',
-                     '.github/actions/deploy-pages-with-retry/retry-status.cjs'}
+                     '.github/actions/deploy-pages-with-retry/deploy.cjs',
+                     'tests/test_pages_deployment.py', 'tests/test_pages_deployment.cjs'}
           paths = set(subprocess.check_output(['git', 'diff', '--name-only', os.environ['BASE_SHA'], 'HEAD'], text=True).splitlines())
           homepage_only = bool(paths) and paths <= allowed and (any(p.startswith('site/') for p in paths) or 'scripts/homepage_release.py' in paths)
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
@@ -170,6 +171,7 @@ jobs:
         if: steps.homepage_scope.outputs.homepage_only == 'true'
         run: |
           python -m unittest discover -s tests -p test_homepage_release.py -v
+          python -m unittest discover -s tests -p test_pages_deployment.py -v
           python -m unittest discover -s tests -p test_catalog_snapshot.py -v
           python -m unittest discover -s tests -p test_task22_workflows.py -v
           python scripts/homepage_release.py validate --source .

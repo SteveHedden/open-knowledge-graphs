@@ -1,5 +1,5 @@
-name: Deploy Pages with bounded service retries
-description: Reuse the uploaded artifact for at most three attempts after confirmed terminal Pages service failures.
+name: Deploy Pages with unique identity and bounded service retries
+description: Deploy an existing artifact with a distinct build version and retry only confirmed terminal service failures.
 inputs:
   artifact_name:
     description: Name of the already uploaded Pages artifact
@@ -7,63 +7,21 @@ inputs:
 outputs:
   page_url:
     description: URL from the successful deployment
-    value: ${{ steps.result.outputs.page_url }}
+    value: ${{ steps.deploy.outputs.page_url }}
+  deployment_id:
+    description: Actual Pages deployment identifier
+    value: ${{ steps.deploy.outputs.deployment_id }}
 runs:
   using: composite
   steps:
-    - name: Deploy Pages
-      id: first
-      continue-on-error: true
-      uses: actions/deploy-pages@v4
-      with:
-        artifact_name: ${{ inputs.artifact_name }}
-    - name: Check whether first failure is retryable
-      id: first_status
-      if: steps.first.outcome == 'failure'
+    - name: Deploy the selected Pages artifact
+      id: deploy
       uses: actions/github-script@v7
       env:
-        PAGES_RETRY_ACTION_PATH: ${{ github.action_path }}
+        PAGES_ACTION_PATH: ${{ github.action_path }}
+        PAGES_ARTIFACT_NAME: ${{ inputs.artifact_name }}
       with:
-        script: return await require(process.env.PAGES_RETRY_ACTION_PATH + '/retry-status.cjs')({ github, context, core });
-    - name: Wait before second attempt
-      if: steps.first_status.outputs.result == 'true'
-      shell: bash
-      run: sleep 30
-    - name: Deploy the same artifact again
-      id: second
-      if: steps.first_status.outputs.result == 'true'
-      continue-on-error: true
-      uses: actions/deploy-pages@v4
-      with:
-        artifact_name: ${{ inputs.artifact_name }}
-    - name: Check whether second failure is retryable
-      id: second_status
-      if: steps.second.outcome == 'failure'
-      uses: actions/github-script@v7
-      env:
-        PAGES_RETRY_ACTION_PATH: ${{ github.action_path }}
-      with:
-        script: return await require(process.env.PAGES_RETRY_ACTION_PATH + '/retry-status.cjs')({ github, context, core });
-    - name: Wait before final attempt
-      if: steps.second_status.outputs.result == 'true'
-      shell: bash
-      run: sleep 60
-    - name: Final attempt with the same artifact
-      id: third
-      if: steps.second_status.outputs.result == 'true'
-      continue-on-error: true
-      uses: actions/deploy-pages@v4
-      with:
-        artifact_name: ${{ inputs.artifact_name }}
-    - name: Report deployment result
-      id: result
-      shell: bash
-      env:
-        SUCCEEDED: ${{ steps.first.outcome == 'success' || steps.second.outcome == 'success' || steps.third.outcome == 'success' }}
-        PAGE_URL: ${{ steps.first.outcome == 'success' && steps.first.outputs.page_url || steps.second.outcome == 'success' && steps.second.outputs.page_url || steps.third.outputs.page_url }}
-      run: |
-        if [ "$SUCCEEDED" != "true" ]; then
-          echo "Pages deployment failed; normal publication rollback remains required." >&2
-          exit 1
-        fi
-        echo "page_url=$PAGE_URL" >> "$GITHUB_OUTPUT"
+        script: |
+          await require(process.env.PAGES_ACTION_PATH + '/deploy.cjs')({
+            github, context, core, artifactName: process.env.PAGES_ARTIFACT_NAME
+          });
