@@ -87,26 +87,87 @@ SOFT_404_SIGNALS = [
 
 # --- Quality filters ---
 
-def publication_access_url(item):
+def access_url_candidates(item):
+    """Ordered access URLs for an item: the homepage, else the source repository,
+    else every valid documentation URL in recorded order."""
+    homepage = (item.get("homepage") or "").strip()
+    if homepage:
+        return [homepage]
+    documentation = item.get("documentation") or []
+    if isinstance(documentation, str):
+        documentation = [documentation]
+
+    def valid(value):
+        if not isinstance(value, str):
+            return ""
+        url = value.strip()
+        try:
+            parsed = urllib.parse.urlparse(url)
+        except ValueError:
+            return ""
+        return url if parsed.scheme in {"http", "https"} and parsed.netloc else ""
+
+    repository = valid(item.get("sourceRepo"))
+    if repository:
+        return [repository]  # A recorded repository keeps precedence over documentation.
+    candidates = []
+    for value in documentation:
+        url = valid(value)
+        if url and url not in candidates:
+            candidates.append(url)
+    return candidates
+
+
+def publication_access_url(item, health=None):
     """Select an access URL without changing the imported homepage metadata.
 
     A supplied homepage keeps precedence (including its existing health policy).
     Repository/documentation fallbacks only apply when no homepage is recorded.
+    Several documentation links are tried in order; with `health`, prefer the
+    first successfully checked or access-restricted URL. Unknown or inconclusive
+    URLs are only fallbacks when none has passed verification.
     Downloads are not checked here: the content verifier expects readable pages.
     """
-    homepage = (item.get("homepage") or "").strip()
-    if homepage:
-        return homepage
-    documentation = item.get("documentation") or []
-    if isinstance(documentation, str):
-        documentation = [documentation]
-    for value in [item.get("sourceRepo"), *documentation]:
-        if isinstance(value, str):
-            url = value.strip()
-            parsed = urllib.parse.urlparse(url)
-            if parsed.scheme in {"http", "https"} and parsed.netloc:
+    candidates = access_url_candidates(item)
+    if health:
+        for url in candidates:
+            finding = health.get(url, {})
+            if finding.get("status") in ("available", "restricted") and not finding.get("verificationError"):
                 return url
-    return ""
+        for url in candidates:
+            if health.get(url, {}).get("status") != "unavailable":
+                return url
+    return candidates[0] if candidates else ""
+
+
+def item_access_ok(item, good_urls):
+    return any(url in good_urls for url in access_url_candidates(item))
+
+
+def statement_urls(item):
+    """Official-website (P856) statement values, which the detail page can link."""
+    return {
+        entry["value"]["value"]
+        for entry in item.get("detailStatements", [])
+        if entry.get("property", "").endswith("/P856") and entry.get("value", {}).get("type") == "uri"
+    }
+
+
+def page_display_item(item, health):
+    """The item as its detail page shows it: link visibility applied from `health`.
+
+    Shared by page generation and the committed-page regression test, so both
+    render the same page.
+    """
+    display_item = item
+    if health.get((item.get("homepage") or "").strip(), {}).get("status") == "unavailable":
+        display_item = {**display_item, "homepageUnavailable": True}
+    hidden = sorted(url for url in statement_urls(item) if health.get(url, {}).get("status") == "unavailable")
+    if hidden:
+        display_item = {**display_item, "unavailableUrls": hidden}
+    if not item.get("homepage"):
+        display_item = {**display_item, "accessUrl": publication_access_url(item, health)}
+    return display_item
 
 
 def passes_content_filter(item):
@@ -183,11 +244,34 @@ RETRYABLE_HTTP = {408, 425, 429, 500, 502, 503, 504}
 
 HOMEPAGE_CHECK_MAX_AGE_DAYS = 7
 
+# A reviewed finding that a URL answers, but no longer as the resource's own site
+# (for example a squatted domain). A successful HTTP response cannot clear it.
+UNRELATED_CONTENT = "unrelated content"
+
+
+def is_unrelated_content(finding):
+    return (finding or {}).get("reason") == UNRELATED_CONTENT
+
+
+def blocked_finding(prior, reason, today):
+    """Record a bot challenge on a URL already marked unavailable.
+
+    The link stays hidden. The challenge and the date of this attempt become the
+    current finding; the earlier observation is kept as `lastObserved`.
+    """
+    finding = {"status": "unavailable", "blocked": True,
+               "reason": f"blocked by bot challenge ({reason})", "checkedAt": today}
+    earlier = prior.get("lastObserved") if prior.get("blocked") else {
+        key: prior[key] for key in ("reason", "checkedAt") if prior.get(key)}
+    if earlier:
+        finding["lastObserved"] = earlier
+    return finding
+
 
 def homepage_check_due(finding, today=None):
     """Unknown/undated results expire immediately; known failures retry each run."""
     today = today or datetime.now(timezone.utc).date()
-    if finding.get("status") not in ("available", "restricted"):
+    if finding.get("verificationError") or finding.get("status") not in ("available", "restricted"):
         return True
     try:
         checked = date.fromisoformat(finding.get("checkedAt", ""))
@@ -209,13 +293,16 @@ def cached_homepages_fresh(root, health):
 async def check_links(items, health=None):
     """Check selected access URLs; distinguish restrictions from broken links."""
     health = health if health is not None else {}
-    urls = sorted({publication_access_url(i) for i in items
-                   if not historical_record(i) and publication_access_url(i)})
-    print(f"  Checking {len(urls)} URLs...")
+    chains = [access_url_candidates(i) for i in items if not historical_record(i)]
+    chains = [chain for chain in chains if chain]
+    print(f"  Checking {len({chain[0] for chain in chains})} URLs...")
     semaphore = asyncio.Semaphore(20)
 
     async def check(session, url):
         reason = "unverified"
+        if is_unrelated_content(health.get(url)):
+            print(f"    Reviewed as unrelated content, not requested: {url}")
+            return None
         for attempt, timeout in enumerate(LINK_TIMEOUTS):
             delay = 2 ** attempt
             last = attempt == len(LINK_TIMEOUTS) - 1
@@ -230,11 +317,16 @@ async def check_links(items, health=None):
                         if status == 403 or (status == 429 and last) or (
                             status == 202 and resp.headers.get("x-amzn-waf-action") == "challenge"
                         ):
-                            # A known publisher failure may sit behind the challenge.
-                            if health.get(url, {}).get("status") != "unavailable":
-                                health[url] = {"status": "restricted", "checkedAt": datetime.now(timezone.utc).date().isoformat()}
+                            # A known failure may sit behind the challenge: keep the link
+                            # hidden, but record the challenge and today's attempt.
+                            today = datetime.now(timezone.utc).date().isoformat()
+                            if health.get(url, {}).get("status") == "unavailable":
+                                health[url] = blocked_finding(health[url], reason, today)
+                                print(f"    Homepage blocked by challenge: {url} ({reason}); link stays hidden")
+                                return None
+                            health[url] = {"status": "restricted", "checkedAt": today}
                             print(f"    Homepage access restricted: {url} ({reason}); retaining catalog page eligibility")
-                            return url if health[url]["status"] != "unavailable" else None
+                            return url
                         if status in RETRYABLE_HTTP:
                             # Bound Retry-After waits so a remote server cannot stall publication.
                             retry_after = resp.headers.get("Retry-After", "")
@@ -260,6 +352,12 @@ async def check_links(items, health=None):
         # TLS/client protocol errors do not prove a browser link is broken.
         if "SSL" not in reason and "Certificate" not in reason:
             health[url] = {"status": "unavailable", "reason": reason, "checkedAt": datetime.now(timezone.utc).date().isoformat()}
+        else:
+            # Preserve the last availability observation, but do not let an old
+            # success outrank a fallback that actually passed this check.
+            health[url] = {**health.get(url, {"status": "unverified"}),
+                           "verificationError": reason,
+                           "lastAttempted": datetime.now(timezone.utc).date().isoformat()}
         print(f"    Link check failed: {url} ({reason})")
         return None
 
@@ -267,9 +365,19 @@ async def check_links(items, health=None):
     # Limit requests to the same host; allow WHO's large CSP header.
     connector = aiohttp.TCPConnector(limit_per_host=2)
     async with aiohttp.ClientSession(headers=headers, max_field_size=65536, connector=connector) as session:
-        results = await asyncio.gather(*[check(session, url) for url in urls])
-    good = {url for url in results if url is not None}
-    print(f"  {len(good)}/{len(urls)} URLs OK or access-restricted")
+        good = set()
+        tried = set()
+        # Documentation fallbacks: try the next link only while the earlier ones failed.
+        for position in range(max(map(len, chains), default=0)):
+            round_urls = sorted({chain[position] for chain in chains
+                                 if len(chain) > position
+                                 and not any(url in good for url in chain[:position])} - tried)
+            if not round_urls:
+                continue
+            tried.update(round_urls)
+            results = await asyncio.gather(*[check(session, url) for url in round_urls])
+            good.update(url for url in results if url is not None)
+    print(f"  {len(good)}/{len(tried)} URLs OK or access-restricted")
     return good
 
 
@@ -391,7 +499,7 @@ def make_json_ld(item, dataset):
         "@id": item["canonicalUrl"],
         "name": item["title"],
         "description": item["description"],
-        "url": item["canonicalUrl"] if historical_record(item) or item.get("homepageUnavailable") else publication_access_url(item),
+        "url": item["canonicalUrl"] if historical_record(item) or item.get("homepageUnavailable") else item.get("accessUrl") or publication_access_url(item),
         "sameAs": item["wikidataId"],
     }
 
@@ -459,9 +567,10 @@ def make_json_ld(item, dataset):
 
 
 def unavailable_homepages(item):
+    urls = set(item.get("unavailableUrls") or ())
     if historical_record(item) or item.get("homepageUnavailable"):
-        return {(item.get("homepage") or "").strip()} - {""}
-    return set()
+        urls |= {(item.get("homepage") or "").strip()} - {""}
+    return urls
 
 
 def render_historical_notice(item):
@@ -1024,7 +1133,10 @@ def main(argv=None):
     reviewed = Path(__file__).resolve().parents[1] / "validation/homepage-health.json"
     if reviewed.exists():
         for url, finding in _read_json(reviewed).items():
-            health.setdefault(url, finding)
+            if is_unrelated_content(finding):
+                health[url] = finding  # Reviewed content findings override any HTTP success.
+            else:
+                health.setdefault(url, finding)
 
     # Step 1: Content filter
     candidates = []
@@ -1073,7 +1185,7 @@ def main(argv=None):
         all_items = [item for _, item in candidates]
         good_urls = asyncio.run(check_links(all_items, health))
 
-    active_homepages = {publication_access_url(i) for i in ont + sw}
+    active_homepages = {url for i in ont + sw for url in (*access_url_candidates(i), *statement_urls(i))}
     health = {url: value for url, value in health.items() if url in active_homepages}
 
     # Step 3: Determine the final page-worthy set (same checks as before), so we
@@ -1096,10 +1208,10 @@ def main(argv=None):
         elif baseline_membership is not None:
             if (
                 (dataset, qid) not in unchanged_verified
-                and publication_access_url(item) not in good_urls
+                and not item_access_ok(item, good_urls)
             ):
                 continue
-        elif good_urls is not None and publication_access_url(item) not in good_urls:
+        elif good_urls is not None and not item_access_ok(item, good_urls):
             continue
 
         survivors.append((dataset, item, qid, slug))
@@ -1196,9 +1308,7 @@ def main(argv=None):
         page_dir = os.path.join(SITE_DIR, dataset, slug)
         os.makedirs(page_dir, exist_ok=True)
 
-        display_item = item
-        if health.get((item.get("homepage") or "").strip(), {}).get("status") == "unavailable":
-            display_item = {**item, "homepageUnavailable": True}
+        display_item = page_display_item(item, health)
         page_html = make_page(display_item, dataset, slug, page_urls=survivor_urls)
         page_path = Path(page_dir)/'index.html'
         if page_path.exists() and page_path.read_text() == page_html:
