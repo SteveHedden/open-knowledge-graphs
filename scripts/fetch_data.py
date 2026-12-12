@@ -61,7 +61,11 @@ from related_resources import (
 from uri_migrations import apply_migrations, load_migrations
 from wikidata_relationship_audit import DirectIriEdge, audit_document, truthy_item_edges
 
-WDQS_URL = "https://query.wikidata.org/sparql"
+WDQS_V1_URL = "https://query.wikidata.org/sparql"  # Blazegraph; supported through June 2027.
+WDQS_V2_URL = "https://query-next.wikidata.org/sparql"  # QLever.
+# Set WDQS_URL to WDQS_V2_URL to refresh from the QLever service. The queries
+# below are written to return the same parsed catalog from either endpoint.
+WDQS_URL = os.getenv("WDQS_URL") or WDQS_V1_URL
 WIKIDATA_API_URL = "https://www.wikidata.org/w/api.php"
 
 ROOT_DIR = Path(
@@ -168,12 +172,18 @@ def build_type_base_query(type_qid: str, mappings: SourceMappings) -> str:
         optional_direct_clause(mappings, "license", "license", ONTOLOGIES_DATASET, "iri"),
         optional_direct_clause(mappings, "partOfEntity", "partOfEntity", ONTOLOGIES_DATASET, "iri"),
         optional_union_clause(mappings, "creator", "creator", ONTOLOGIES_DATASET, "iri"),
+        optional_direct_clause(mappings, "creditedCreator", "creditedCreator", ONTOLOGIES_DATASET, "iri"),
+        optional_direct_clause(mappings, "developer", "developer", ONTOLOGIES_DATASET, "iri"),
+        optional_direct_clause(mappings, "publisher", "publisher", ONTOLOGIES_DATASET, "iri"),
+        optional_direct_clause(mappings, "maintainer", "maintainer", ONTOLOGIES_DATASET, "iri"),
+        optional_direct_clause(mappings, "standardsBody", "standardsBody", ONTOLOGIES_DATASET, "iri"),
+
     ]
     return f"""
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 
-SELECT DISTINCT ?item ?directType ?officialWebsite ?sourceCodeRepo ?documentation ?downloads ?namespaceURI ?license ?partOfEntity ?creator
+SELECT DISTINCT ?item ?directType ?officialWebsite ?sourceCodeRepo ?documentation ?downloads ?namespaceURI ?license ?partOfEntity ?creator ?creditedCreator ?developer ?publisher ?maintainer ?standardsBody
 WHERE {{
   ?item {path} wd:{type_qid} .
   OPTIONAL {{ ?item wdt:{direct_type_property} ?directType . }}
@@ -197,13 +207,19 @@ def build_inclusion_base_query(qids: tuple[str, ...], mappings: SourceMappings) 
         optional_direct_clause(mappings, "license", "license", ONTOLOGIES_DATASET, "iri"),
         optional_direct_clause(mappings, "partOfEntity", "partOfEntity", ONTOLOGIES_DATASET, "iri"),
         optional_union_clause(mappings, "creator", "creator", ONTOLOGIES_DATASET, "iri"),
+        optional_direct_clause(mappings, "creditedCreator", "creditedCreator", ONTOLOGIES_DATASET, "iri"),
+        optional_direct_clause(mappings, "developer", "developer", ONTOLOGIES_DATASET, "iri"),
+        optional_direct_clause(mappings, "publisher", "publisher", ONTOLOGIES_DATASET, "iri"),
+        optional_direct_clause(mappings, "maintainer", "maintainer", ONTOLOGIES_DATASET, "iri"),
+        optional_direct_clause(mappings, "standardsBody", "standardsBody", ONTOLOGIES_DATASET, "iri"),
+
     ]
     values = " ".join(f"wd:{qid}" for qid in sorted(qids))
     return f"""
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 
-SELECT DISTINCT ?item ?directType ?officialWebsite ?sourceCodeRepo ?documentation ?downloads ?namespaceURI ?license ?partOfEntity ?creator
+SELECT DISTINCT ?item ?directType ?officialWebsite ?sourceCodeRepo ?documentation ?downloads ?namespaceURI ?license ?partOfEntity ?creator ?creditedCreator ?developer ?publisher ?maintainer ?standardsBody
 WHERE {{
   VALUES ?item {{ {values} }}
   OPTIONAL {{ ?item wdt:{direct_type_property} ?directType . }}
@@ -244,13 +260,19 @@ def build_software_base_query(qids: tuple[str, ...], mappings: SourceMappings) -
         optional_direct_clause(mappings, "license", "license", SOFTWARE_DATASET, "iri"),
         optional_direct_clause(mappings, "partOfEntity", "partOfEntity", SOFTWARE_DATASET, "iri"),
         optional_union_clause(mappings, "creator", "creator", SOFTWARE_DATASET, "iri"),
+        optional_direct_clause(mappings, "creditedCreator", "creditedCreator", SOFTWARE_DATASET, "iri"),
+        optional_direct_clause(mappings, "developer", "developer", SOFTWARE_DATASET, "iri"),
+        optional_direct_clause(mappings, "publisher", "publisher", SOFTWARE_DATASET, "iri"),
+        optional_direct_clause(mappings, "maintainer", "maintainer", SOFTWARE_DATASET, "iri"),
+        optional_direct_clause(mappings, "standardsBody", "standardsBody", SOFTWARE_DATASET, "iri"),
+
         optional_direct_clause(mappings, "programmingLanguage", "programmingLanguage", SOFTWARE_DATASET, "iri"),
     ]
     return f"""
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 
-SELECT DISTINCT ?item ?officialWebsite ?sourceCodeRepo ?documentation ?downloads ?license ?partOfEntity ?creator ?programmingLanguage
+SELECT DISTINCT ?item ?officialWebsite ?sourceCodeRepo ?documentation ?downloads ?license ?partOfEntity ?creator ?creditedCreator ?developer ?publisher ?maintainer ?standardsBody ?programmingLanguage
 WHERE {{
   {software_item_scope(qids)}
   ?item wdt:{instance_of} ?directType .
@@ -259,12 +281,12 @@ WHERE {{
 """
 
 
-def build_software_version_query(qids: tuple[str, ...], mappings: SourceMappings) -> str:
+def build_software_version_query(qids: tuple[str, ...], mappings: SourceMappings) -> list[str]:
     version_property = wikidata_property(mappings, "version", SOFTWARE_DATASET, "string")
     publication_date_property = wikidata_property(
         mappings, "publicationDate", SOFTWARE_DATASET, "date-time"
     )
-    return release_metadata.query(software_item_scope(qids), version_property, publication_date_property)
+    return metadata_queries(release_metadata, software_item_scope(qids), version_property, publication_date_property)
 
 
 def eligible_relationship_targets(mapping, mappings, path=None):
@@ -343,7 +365,7 @@ def fetch_software_batches(session, qids, mappings, query_builder, label):
         batch = tuple(ordered[start:start + SOFTWARE_QUERY_BATCH_SIZE])
         batch_label = f"{label} batch {start // SOFTWARE_QUERY_BATCH_SIZE + 1} ({len(batch)} items)"
         logging.info("Querying Wikidata for %s", batch_label)
-        output.extend(run_wdqs_query(session, query_builder(batch, mappings), batch_label))
+        output.extend(run_wdqs_queries(session, query_builder(batch, mappings), batch_label))
     return output
 
 
@@ -364,7 +386,7 @@ def fetch_resource_releases(session, rows, mappings):
     for start in range(0, len(qids), 100):
         if start: time.sleep(QUERY_PAUSE_SECONDS)
         scope = "VALUES ?item { " + " ".join("wd:"+q for q in qids[start:start+100]) + " }"
-        output.extend(run_wdqs_query(session, release_metadata.query(scope,
+        output.extend(run_wdqs_queries(session, metadata_queries(release_metadata, scope,
             wikidata_property(mappings,"version",ONTOLOGIES_DATASET,"string"),
             wikidata_property(mappings,"publicationDate",ONTOLOGIES_DATASET,"date-time")), "resource release query"))
     return output
@@ -390,6 +412,7 @@ class ResourceRecord:
     source_types: set[str] = field(default_factory=set)
     uses_entities: set[str] = field(default_factory=set)
     creators: set[str] = field(default_factory=set)
+    organization_roles: dict[str, set[str]] = field(default_factory=dict)
     programming_languages: set[str] = field(default_factory=set)
     detail_statements: list[dict] = field(default_factory=list)
     release: dict | None = None
@@ -689,11 +712,55 @@ def run_wdqs_query(session: requests.Session, query: str, label: str) -> list[di
 
         try:
             payload = response.json()
-            return payload["results"]["bindings"]
-        except (ValueError, KeyError, TypeError) as exc:
+            return normalize_bindings(payload["results"]["bindings"])
+        except (ValueError, KeyError, TypeError, AttributeError) as exc:
             raise WDQSError(f"{label}: malformed JSON response") from exc
 
     raise WDQSError(f"{label}: request attempts exhausted")
+
+
+def metadata_queries(module, *args) -> list[str]:
+    """Keep v1's single request; use QLever-safe parts for other endpoints.
+
+    Custom endpoints use the portable split form because their backend is not
+    known. The current production endpoint avoids extra requests and pauses.
+    """
+    if WDQS_URL.rstrip("/") == WDQS_V1_URL:
+        return [module.query(*args)]
+    return module.queries(*args)
+
+
+def run_wdqs_queries(session: requests.Session, queries: str | list[str], label: str) -> list[dict]:
+    """Run the parts of one logical query in order; any failed part fails the whole."""
+    if isinstance(queries, str):
+        queries = [queries]
+    rows: list[dict] = []
+    for index, query in enumerate(queries):
+        if index:
+            time.sleep(QUERY_PAUSE_SECONDS)
+        part = label if len(queries) == 1 else f"{label} part {index + 1}/{len(queries)}"
+        rows.extend(run_wdqs_query(session, query, part))
+    return rows
+
+
+XSD_DECIMAL = "http://www.w3.org/2001/XMLSchema#decimal"
+INTEGRAL_DECIMAL_RE = re.compile(r"^([+-]?\d+)\.0+$")
+
+
+def normalize_bindings(bindings: list[dict]) -> list[dict]:
+    """Give WDQS v1 and v2 results one lexical form.
+
+    QLever (v2) writes integral xsd:decimal values as "2580.0" where
+    Blazegraph (v1) writes "2580". Values are equal; the text is not, and it
+    feeds displayed labels and content digests.
+    """
+    for row in bindings:
+        for binding in row.values():
+            if binding.get("datatype") == XSD_DECIMAL:
+                match = INTEGRAL_DECIMAL_RE.match(binding.get("value", ""))
+                if match:
+                    binding["value"] = match.group(1)
+    return bindings
 
 
 def fetch_direct_iri_edges(
@@ -1062,6 +1129,11 @@ def parse_ontology_rows(
             part_of_label = label_for_entity(part_of_iri_raw, labels)
             record.part_of_labels.add(part_of_label)
 
+        for role in ('creditedCreator', 'developer', 'publisher', 'maintainer', 'standardsBody'):
+            value = entity_binding_value(row, role)
+            if value:
+                record.organization_roles.setdefault(role, set()).add(canonical_entity_iri(value))
+
         creator_iri_raw = entity_binding_value(row, "creator")
         if creator_iri_raw:
             creator_iri = canonical_entity_iri(creator_iri_raw)
@@ -1117,6 +1189,11 @@ def parse_software_rows(
             record.part_of_entities.add(canonical_entity_iri(part_of_iri_raw))
             part_of_label = label_for_entity(part_of_iri_raw, labels)
             record.part_of_labels.add(part_of_label)
+
+        for role in ('creditedCreator', 'developer', 'publisher', 'maintainer', 'standardsBody'):
+            value = entity_binding_value(row, role)
+            if value:
+                record.organization_roles.setdefault(role, set()).add(canonical_entity_iri(value))
 
         creator_iri_raw = entity_binding_value(row, "creator")
         if creator_iri_raw:
@@ -1572,6 +1649,10 @@ def build_graph(
             part_of = sorted(record.part_of_labels)[0]
             graph.add((resource_iri, OKG.partOf, Literal(part_of)))
 
+        for role, identities in sorted(record.organization_roles.items()):
+            for identity in sorted(identities):
+                graph.add((resource_iri, OKG[role], URIRef(identity)))
+
         for creator_iri in sorted(record.creators):
             creator_label = creator_labels.get(creator_iri)
             local_creator_iri = mint_creator_iri(creator_label, creator_iri)
@@ -1780,7 +1861,7 @@ def run(dataset="all") -> int:
         direct_iri_edges = fetch_direct_iri_edges(session, captured_cohort)
         detail_rows = []
         for cohort in chunked(sorted(captured_cohort), 50):
-            detail_rows.extend(run_wdqs_query(session, detail_metadata.query(cohort), "detail statement query"))
+            detail_rows.extend(run_wdqs_queries(session, metadata_queries(detail_metadata, cohort), "detail statement query"))
             time.sleep(QUERY_PAUSE_SECONDS)
         detail_statements = detail_metadata.parse(detail_rows)
 

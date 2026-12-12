@@ -136,6 +136,19 @@ test('a missing new-profile schema fails closed without adopting legacy readines
   assert.equal(state.vectorGenerationId, null);
 });
 
+test('cleanup preserves the original seeding error through retirement', t => {
+  const {run, first, prepare}=fixture(t);
+  for (const profile of [legacy,small]) {
+    const q=prepare(profile);
+    run(q.write({generationId:'failed',status:'failed',counts:{total:1,ontologies:1,software:0},mutationIds:['write'],failureReason:'Missing vector'},'2026-12-10T00:00:00Z'));
+    run(q.retire({generationId:'failed',status:'retiring',mutationIds:['delete'],failureReason:'Cleanup timed out'}));
+    run(q.retire({generationId:'failed',status:'retired',mutationIds:['delete'],failureReason:null}));
+    const table=profile.legacy?'vector_generations':'vector_profile_generations';
+    assert.equal(first({sql:`SELECT failure_reason FROM ${table} WHERE generation_id = ?`,params:['failed']}).failure_reason,'Missing vector');
+  }
+});
+
+
 test('retiring inventory is isolated by embedding profile', t => {
   const {db, run, prepare} = fixture(t);
   const old = prepare(legacy), next = prepare(small);

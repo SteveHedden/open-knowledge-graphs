@@ -15,12 +15,35 @@ import catalog_snapshot as catalog
 from publication_privacy import is_private_path
 
 ASSETS = ('index.html', 'app.js', 'style.css', 'featured.json', 'contribute.js')
+OPTIONAL_ASSETS = ('about.html', 'og-image.png')
+
+def assets(source):
+    return ASSETS + tuple(n for n in OPTIONAL_ASSETS if (source / 'site' / n).exists())
+
 BADGES = {'release', 'metadata', 'popular'}
-SCOPED_FILES = {'site/' + p for p in ASSETS} | {
+SCOPED_FILES = {'site/' + p for p in ASSETS + OPTIONAL_ASSETS} | {
     'scripts/homepage_release.py', 'tests/test_homepage_release.py',
     'tests/catalog_browser.test.js', 'docs/homepage-publishing.md',
     '.github/workflows/publish-homepage.yml', '.github/workflows/validate.yml',
 }
+
+
+def rollback_baseline(repository):
+    """Pin the latest verified homepage only when it belongs to the live data."""
+    def git(*args):
+        return subprocess.check_output(['git', *args], cwd=repository)
+
+    baseline = git('rev-parse', 'catalog-current^{commit}').decode().strip()
+    exists = subprocess.run(['git', 'rev-parse', '--verify', '--quiet',
+                             'refs/tags/homepage-current^{commit}'],
+                            cwd=repository, capture_output=True)
+    if exists.returncode:
+        return baseline
+    homepage = exists.stdout.decode().strip()
+    for name in ('data/manifest.json', 'data/jobs/manifest.json'):
+        if git('show', f'{baseline}:{name}') != git('show', f'{homepage}:{name}'):
+            return baseline
+    return homepage
 
 
 def validate_selection(source, baseline):
@@ -35,6 +58,7 @@ def validate_selection(source, baseline):
         records = json.loads((baseline / f'data/{filename}.json').read_text())['items']
         ids = {r.get('wikidataId', '').rsplit('/', 1)[-1] for r in records}
         seen = set()
+        seen_badges = set()
         for entry in entries:
             if not isinstance(entry, dict) or not set(entry) <= {'qid', 'badge'}:
                 raise ValueError(f'{kind}: invalid entry')
@@ -43,6 +67,10 @@ def validate_selection(source, baseline):
                 raise ValueError(f'{kind}: unknown or duplicate live catalog ID {qid}')
             if 'badge' in entry and entry['badge'] not in BADGES:
                 raise ValueError(f'{kind}: unknown badge {entry["badge"]}')
+            if "badge" in entry:
+                if entry["badge"] in seen_badges:
+                    raise ValueError(f'{kind}: each badge may appear at most once')
+                seen_badges.add(entry["badge"])
             seen.add(qid)
     return config
 
@@ -50,7 +78,7 @@ def validate_selection(source, baseline):
 def protected(root):
     return {p: catalog.sha256_file(root / p)
             for p in catalog.deployed_files(root, include_manifest=True)
-            if p not in {'site/' + name for name in ASSETS}
+            if p not in {'site/' + name for name in ASSETS + OPTIONAL_ASSETS}
             and p != catalog.HOMEPAGE_MANIFEST_PATH and not is_private_path(p)}
 
 
@@ -71,14 +99,14 @@ def stage(source, baseline, destination):
     for root in (source, baseline):
         if destination == root or root in destination.parents:
             raise ValueError('Candidate must be outside source and baseline')
-    for name in ASSETS:
+    for name in assets(source):
         if not (source / 'site' / name).is_file() or (source / 'site' / name).is_symlink():
             raise ValueError(f'Missing or symlink homepage asset: {name}')
     verify_baseline(baseline)
     validate_selection(source, baseline)
     before = protected(baseline)
     catalog.prepare_staging(baseline, destination)
-    for name in ASSETS:
+    for name in assets(source):
         shutil.copy2(source / 'site' / name, destination / 'site' / name)
     index = destination / 'site/index.html'
     content = index.read_text()
@@ -92,7 +120,7 @@ def stage(source, baseline, destination):
     if protected(destination) != before:
         raise ValueError('Homepage release changed protected catalog data or detail pages')
     previous = catalog.read_manifest(baseline)
-    hashes = {f'site/{name}': catalog.sha256_file(destination / 'site' / name) for name in ASSETS}
+    hashes = {f'site/{name}': catalog.sha256_file(destination / 'site' / name) for name in assets(source)}
     overlay = {
         'schemaVersion': '1.0.0',
         'catalogGenerationId': previous['generationId'],
@@ -112,7 +140,8 @@ def verify_live(root, base_url):
     import requests
     for attempt in range(12):
         try:
-            for name in (*ASSETS, 'homepage-manifest.json'):
+            names = (*assets(root), 'homepage-manifest.json') if (root / catalog.HOMEPAGE_MANIFEST_PATH).exists() else assets(root)
+            for name in names:
                 url = base_url.rstrip('/') + '/' + ('' if name == 'index.html' else name)
                 response = requests.get(url, params={'homepage_check': str(time.time_ns())}, timeout=20)
                 response.raise_for_status()
@@ -131,7 +160,7 @@ def verify_live(root, base_url):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('command', choices=['stage', 'validate', 'classify', 'verify-live'])
+    p.add_argument('command', choices=['stage', 'validate', 'classify', 'verify-live', 'rollback-baseline'])
     p.add_argument('--source', type=Path, default=Path('.'))
     p.add_argument('--baseline', type=Path)
     p.add_argument('--destination', type=Path)
@@ -139,6 +168,9 @@ def main():
     p.add_argument('--base-url')
     p.add_argument('--output-file', type=Path)
     args = p.parse_args()
+    if args.command == 'rollback-baseline':
+        print(rollback_baseline(args.source))
+        return
     if args.command == 'classify':
         files = subprocess.check_output(['git', 'diff', '--name-only', args.base, 'HEAD'], cwd=args.source, text=True).splitlines()
         result = {'homepage_only': bool(files) and bool(set(files) & {'site/' + n for n in ASSETS}) and set(files) <= SCOPED_FILES}

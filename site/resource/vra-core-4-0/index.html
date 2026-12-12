@@ -40,6 +40,11 @@
   "mentions": [
     {
       "@type": "DefinedTermSet",
+      "@id": "https://openknowledgegraphs.com/resource/preservation-metadata-implementation-strategies/",
+      "name": "Preservation Metadata: Implementation Strategies"
+    },
+    {
+      "@type": "DefinedTermSet",
       "@id": "https://openknowledgegraphs.com/resource/electronic-theses-and-dissertations-metadata-standard/",
       "name": "Electronic Theses and Dissertations Metadata Standard"
     },
@@ -57,21 +62,29 @@
       "@type": "DefinedTermSet",
       "@id": "https://openknowledgegraphs.com/resource/marc-21/",
       "name": "MARC 21"
-    },
-    {
-      "@type": "DefinedTermSet",
-      "@id": "https://openknowledgegraphs.com/resource/marc-standards/",
-      "name": "MARC standards"
     }
   ],
   "https://openknowledgegraphs.com/ontology#recommendation": [
+    {
+      "@id": "https://openknowledgegraphs.com/resource/vra-core-4-0/#recommendation-cb7af46a677e91d9c75e",
+      "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
+      "https://openknowledgegraphs.com/ontology#recommendationTarget": {
+        "@id": "https://openknowledgegraphs.com/resource/preservation-metadata-implementation-strategies/"
+      },
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 1,
+      "https://openknowledgegraphs.com/ontology#targetTitle": "Preservation Metadata: Implementation Strategies",
+      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"http://www.wikidata.org/entity/Q131454\",\"predicate\":\"https://openknowledgegraphs.com/ontology#maintainer\",\"subject\":\"https://openknowledgegraphs.com/resource/vra-core-4-0/\"},{\"object\":\"http://www.wikidata.org/entity/Q131454\",\"predicate\":\"https://openknowledgegraphs.com/ontology#developer\",\"subject\":\"https://openknowledgegraphs.com/resource/preservation-metadata-implementation-strategies/\"}]",
+      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_organization",
+      "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
+      "https://openknowledgegraphs.com/ontology#reasonText": "Shared organization: Library of Congress (this resource: maintained by; related resource: developed by)"
+    },
     {
       "@id": "https://openknowledgegraphs.com/resource/vra-core-4-0/#recommendation-f594498a331a4f95bfde",
       "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
         "@id": "https://openknowledgegraphs.com/resource/electronic-theses-and-dissertations-metadata-standard/"
       },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 1,
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 2,
       "https://openknowledgegraphs.com/ontology#targetTitle": "Electronic Theses and Dissertations Metadata Standard",
       "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#LibraryCulturalHeritage\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/vra-core-4-0/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#LibraryCulturalHeritage\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/electronic-theses-and-dissertations-metadata-standard/\"}]",
       "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
@@ -84,7 +97,7 @@
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
         "@id": "https://openknowledgegraphs.com/resource/encoded-archival-context/"
       },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 2,
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 3,
       "https://openknowledgegraphs.com/ontology#targetTitle": "Encoded Archival Context",
       "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#LibraryCulturalHeritage\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/vra-core-4-0/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#LibraryCulturalHeritage\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/encoded-archival-context/\"}]",
       "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
@@ -97,7 +110,7 @@
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
         "@id": "https://openknowledgegraphs.com/resource/lifecycle-data-requirements-guide/"
       },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 3,
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 4,
       "https://openknowledgegraphs.com/ontology#targetTitle": "Lifecycle Data Requirements Guide",
       "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#LibraryCulturalHeritage\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/vra-core-4-0/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#LibraryCulturalHeritage\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/lifecycle-data-requirements-guide/\"}]",
       "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
@@ -110,22 +123,9 @@
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
         "@id": "https://openknowledgegraphs.com/resource/marc-21/"
       },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 4,
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 5,
       "https://openknowledgegraphs.com/ontology#targetTitle": "MARC 21",
       "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#LibraryCulturalHeritage\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/vra-core-4-0/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#LibraryCulturalHeritage\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/marc-21/\"}]",
-      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
-      "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
-      "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Library & Cultural Heritage"
-    },
-    {
-      "@id": "https://openknowledgegraphs.com/resource/vra-core-4-0/#recommendation-5c2111a17497c88eb6c5",
-      "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
-      "https://openknowledgegraphs.com/ontology#recommendationTarget": {
-        "@id": "https://openknowledgegraphs.com/resource/marc-standards/"
-      },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 5,
-      "https://openknowledgegraphs.com/ontology#targetTitle": "MARC standards",
-      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#LibraryCulturalHeritage\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/vra-core-4-0/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#LibraryCulturalHeritage\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/marc-standards/\"}]",
       "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
       "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
       "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Library & Cultural Heritage"
@@ -274,6 +274,9 @@
   text-decoration: none;
   transition: border-color .15s, box-shadow .15s;
 }
+.detail-related-card .detail-related-support {
+    display: block; font-size: 0.85em; font-weight: normal;
+}
 .detail-related-card .detail-related-reason {
   color: var(--text-muted);
   font-size: .78rem;
@@ -391,7 +394,7 @@
       <div class="detail-related">
         <h2 class="detail-related-heading">Related resources</h2>
         <div class="detail-related-links">
-          <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/electronic-theses-and-dissertations-metadata-standard/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Electronic Theses and Dissertations Metadata Standard</span><span class="detail-related-context">Library &amp; Cultural Heritage</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/encoded-archival-context/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Encoded Archival Context</span><span class="detail-related-context">Library &amp; Cultural Heritage</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/lifecycle-data-requirements-guide/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Lifecycle Data Requirements Guide</span><span class="detail-related-context">Library &amp; Cultural Heritage</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/marc-21/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">MARC 21</span><span class="detail-related-context">Library &amp; Cultural Heritage</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/marc-standards/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">MARC standards</span><span class="detail-related-context">Library &amp; Cultural Heritage</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
+          <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/preservation-metadata-implementation-strategies/"><span class="detail-related-reason">Shared organization</span><span class="detail-related-title">Preservation Metadata: Implementation Strategies</span><span class="detail-related-context">Library of Congress (this resource: maintained by; related resource: developed by)</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/electronic-theses-and-dissertations-metadata-standard/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Electronic Theses and Dissertations Metadata Standard</span><span class="detail-related-context">Library &amp; Cultural Heritage</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/encoded-archival-context/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Encoded Archival Context</span><span class="detail-related-context">Library &amp; Cultural Heritage</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/lifecycle-data-requirements-guide/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Lifecycle Data Requirements Guide</span><span class="detail-related-context">Library &amp; Cultural Heritage</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/marc-21/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">MARC 21</span><span class="detail-related-context">Library &amp; Cultural Heritage</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
         </div>
       </div>
 

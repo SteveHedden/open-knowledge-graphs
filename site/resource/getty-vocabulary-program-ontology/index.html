@@ -30,7 +30,7 @@
   "@id": "https://openknowledgegraphs.com/resource/getty-vocabulary-program-ontology/",
   "name": "Getty Vocabulary Program ontology",
   "description": "ontology for Getty's art and cultural heritage vocabularies",
-  "url": "http://vocab.getty.edu/ontology",
+  "url": "https://openknowledgegraphs.com/resource/getty-vocabulary-program-ontology/",
   "sameAs": "https://www.wikidata.org/wiki/Q54877414",
   "alternateName": "GVP ontology",
   "isPartOf": {
@@ -90,7 +90,8 @@
       "https://openknowledgegraphs.com/ontology#reasonCode": "used_by",
       "https://openknowledgegraphs.com/ontology#reasonDirection": "reverse",
       "https://openknowledgegraphs.com/ontology#reasonText": "Used by",
-      "https://openknowledgegraphs.com/ontology#evidenceSources": "[{\"kind\":\"wikidata\",\"predicate\":\"http://www.wikidata.org/prop/direct/P2283\",\"source\":\"https://www.wikidata.org/wiki/Q25344041\",\"target\":\"http://www.wikidata.org/entity/Q54877414\"}]"
+      "https://openknowledgegraphs.com/ontology#evidenceSources": "[{\"kind\":\"wikidata\",\"predicate\":\"http://www.wikidata.org/prop/direct/P2283\",\"source\":\"https://www.wikidata.org/wiki/Q25344041\",\"target\":\"http://www.wikidata.org/entity/Q54877414\"}]",
+      "https://openknowledgegraphs.com/ontology#supportingReasons": "[{\"code\":\"shared_organization\",\"organization\":\"http://www.wikidata.org/entity/Q11203476\",\"path\":[{\"object\":\"http://www.wikidata.org/entity/Q11203476\",\"predicate\":\"https://openknowledgegraphs.com/ontology#creditedCreator\",\"subject\":\"https://openknowledgegraphs.com/resource/getty-vocabulary-program-ontology/\"},{\"object\":\"http://www.wikidata.org/entity/Q11203476\",\"predicate\":\"https://openknowledgegraphs.com/ontology#creditedCreator\",\"subject\":\"https://openknowledgegraphs.com/resource/thesaurus-of-geographic-names-lod-dataset/\"}],\"registryUrl\":\"https://openknowledgegraphs.com/organization/getty-research-institute/\",\"text\":\"Also created by Getty Research Institute\"}]"
     },
     {
       "@id": "https://openknowledgegraphs.com/resource/getty-vocabulary-program-ontology/#recommendation-f4ffe03acdf242a81cb3",
@@ -143,22 +144,6 @@
       "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
       "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
       "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Library & Cultural Heritage"
-    }
-  ],
-  "subjectOf": [
-    {
-      "@type": "WebSite",
-      "url": "http://vocab.getty.edu/ontology",
-      "about": {
-        "@id": "https://openknowledgegraphs.com/resource/getty-vocabulary-program-ontology/"
-      },
-      "inLanguage": [
-        {
-          "@type": "Language",
-          "name": "English",
-          "sameAs": "http://www.wikidata.org/entity/Q1860"
-        }
-      ]
     }
   ],
   "identifier": [
@@ -306,6 +291,9 @@
   text-decoration: none;
   transition: border-color .15s, box-shadow .15s;
 }
+.detail-related-card .detail-related-support {
+    display: block; font-size: 0.85em; font-weight: normal;
+}
 .detail-related-card .detail-related-reason {
   color: var(--text-muted);
   font-size: .78rem;
@@ -413,7 +401,7 @@
 
 
       <div class="detail-links">
-        <a href="http://vocab.getty.edu/ontology" data-link-type="homepage" target="_blank" rel="noopener noreferrer">Homepage &nearr;</a>
+
         <a href="https://www.wikidata.org/wiki/Q54877414" data-link-type="wikidata" target="_blank" rel="noopener noreferrer">Wikidata &nearr;</a>
         <a href="http://vocab.getty.edu/ontology#" data-link-type="source" target="_blank" rel="noopener noreferrer">Source &nearr;</a>
       </div>
@@ -423,7 +411,7 @@
       <div class="detail-related">
         <h2 class="detail-related-heading">Related resources</h2>
         <div class="detail-related-links">
-          <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/thesaurus-of-geographic-names-lod-dataset/"><span class="detail-related-reason">Used by</span><span class="detail-related-title">Thesaurus of Geographic Names LOD Dataset</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/audio-commons-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Audio Commons Ontology</span><span class="detail-related-context">Library &amp; Cultural Heritage</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/bffi-data-model/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">BFFI Data Model</span><span class="detail-related-context">Library &amp; Cultural Heritage</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/bibframe/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">BIBFRAME</span><span class="detail-related-context">Library &amp; Cultural Heritage</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/bibliographic-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Bibliographic Ontology</span><span class="detail-related-context">Library &amp; Cultural Heritage</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
+          <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/thesaurus-of-geographic-names-lod-dataset/"><span class="detail-related-reason">Used by</span><span class="detail-related-title">Thesaurus of Geographic Names LOD Dataset</span><span class="detail-related-support">Also created by Getty Research Institute</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/audio-commons-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Audio Commons Ontology</span><span class="detail-related-context">Library &amp; Cultural Heritage</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/bffi-data-model/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">BFFI Data Model</span><span class="detail-related-context">Library &amp; Cultural Heritage</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/bibframe/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">BIBFRAME</span><span class="detail-related-context">Library &amp; Cultural Heritage</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/bibliographic-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Bibliographic Ontology</span><span class="detail-related-context">Library &amp; Cultural Heritage</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
         </div>
       </div>
 
@@ -432,7 +420,7 @@
       </div>
       <details class="detail-sources"><summary>Sources and details</summary><dl class="detail-properties"><div class="detail-property"><dt>Catalog identifiers</dt><dd><ul><li>BARTOC ID: 17993 <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q54877414-66C3CDCA-2D02-407B-A06F-8B251F8222BD">Wikidata statement</a></li></ul></dd></div>
 <div class="detail-property"><dt>Namespace identifiers</dt><dd><ul><li><a href="http://vocab.getty.edu/ontology#" target="_blank" rel="noopener noreferrer">http://vocab.getty.edu/ontology#</a> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q54877414-05c47b02-47ec-81bc-3371-60720e8a4020">Wikidata statement</a></li></ul></dd></div>
-<div class="detail-property"><dt>Official websites</dt><dd><ul><li><a href="http://vocab.getty.edu/ontology" target="_blank" rel="noopener noreferrer">http://vocab.getty.edu/ontology</a><ul class="detail-qualifiers"><li>language of work or name: <a href="http://www.wikidata.org/entity/Q1860" target="_blank" rel="noopener noreferrer">English</a></li></ul> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q54877414-a408a25c-4f96-5723-feff-7da46749391d">Wikidata statement</a></li></ul></dd></div></dl></details>
+<div class="detail-property"><dt>Official websites</dt><dd><ul><li>http://vocab.getty.edu/ontology (unavailable)<ul class="detail-qualifiers"><li>language of work or name: <a href="http://www.wikidata.org/entity/Q1860" target="_blank" rel="noopener noreferrer">English</a></li></ul> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q54877414-a408a25c-4f96-5723-feff-7da46749391d">Wikidata statement</a></li></ul></dd></div></dl></details>
     </main>
   </body>
 </html>

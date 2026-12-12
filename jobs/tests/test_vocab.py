@@ -84,9 +84,14 @@ def test_short_acronyms_are_bounded_case_sensitive(vocab_graph):
 def test_avoids_isolated_broad_terms(vocab_graph):
     """Terms like bare 'graph', 'knowledge', 'data', 'model', or 'ontology'
     in isolation would create obvious false positives and must not appear
-    as standalone match terms."""
-    banned = {"graph", "knowledge", "data", "model", "models", "ontology"}
+    as standalone match terms. 'ontology' and 'ontologies' are allowed only
+    when scoped to the job title, where they name the job's subject."""
+    banned = {"graph", "knowledge", "data", "model", "models", "ontology", "ontologies"}
+    title_only_allowed = {"ontology", "ontologies"}
     for concept in vocab_graph.subjects(RDF.type, SKOS.Concept):
         for term in vocab_graph.objects(concept, KGJOBS.hasMatchTerm):
             text = str(vocab_graph.value(term, KGJOBS.termText)).strip().lower()
+            fields = {str(f) for f in vocab_graph.objects(term, KGJOBS.matchField)}
+            if text in title_only_allowed and fields == {"title"}:
+                continue
             assert text not in banned, f"isolated broad term found: {text!r}"

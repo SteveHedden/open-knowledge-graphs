@@ -37,12 +37,8 @@
     "name": "Open Knowledge Graphs",
     "url": "https://openknowledgegraphs.com"
   },
+  "version": "1.1.4",
   "mentions": [
-    {
-      "@type": "DefinedTermSet",
-      "@id": "https://openknowledgegraphs.com/resource/addiction-ontology-q138494181/",
-      "name": "Addiction Ontology"
-    },
     {
       "@type": "DefinedTermSet",
       "@id": "https://openknowledgegraphs.com/resource/alzheimer-s-disease-ontology/",
@@ -55,36 +51,28 @@
     },
     {
       "@type": "DefinedTermSet",
-      "@id": "https://openknowledgegraphs.com/resource/breast-cancer-grading-ontology/",
-      "name": "Breast Cancer Grading Ontology"
+      "@id": "https://openknowledgegraphs.com/resource/coronavirus-infectious-disease-ontology/",
+      "name": "Coronavirus Infectious Disease Ontology"
     },
     {
       "@type": "DefinedTermSet",
-      "@id": "https://openknowledgegraphs.com/resource/compositional-dietary-nutrition-ontology/",
-      "name": "Compositional Dietary Nutrition Ontology"
+      "@id": "https://openknowledgegraphs.com/resource/drug-drug-interaction-and-drug-drug-interaction-evidence-ontology/",
+      "name": "Drug-drug Interaction and Drug-drug Interaction Evidence Ontology"
+    },
+    {
+      "@type": "DefinedTermSet",
+      "@id": "https://openknowledgegraphs.com/resource/genotype-ontology/",
+      "name": "Genotype Ontology"
     }
   ],
   "https://openknowledgegraphs.com/ontology#recommendation": [
-    {
-      "@id": "https://openknowledgegraphs.com/resource/en-q138494233/#recommendation-cdc082cc45007a3c5bc4",
-      "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
-      "https://openknowledgegraphs.com/ontology#recommendationTarget": {
-        "@id": "https://openknowledgegraphs.com/resource/addiction-ontology-q138494181/"
-      },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 1,
-      "https://openknowledgegraphs.com/ontology#targetTitle": "Addiction Ontology",
-      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#LifeSciencesHealthcare\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/en-q138494233/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#LifeSciencesHealthcare\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/addiction-ontology-q138494181/\"}]",
-      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
-      "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
-      "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Life Sciences & Healthcare"
-    },
     {
       "@id": "https://openknowledgegraphs.com/resource/en-q138494233/#recommendation-d1fb69a63b7a2775df8a",
       "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
         "@id": "https://openknowledgegraphs.com/resource/alzheimer-s-disease-ontology/"
       },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 2,
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 1,
       "https://openknowledgegraphs.com/ontology#targetTitle": "Alzheimer's Disease Ontology",
       "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#LifeSciencesHealthcare\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/en-q138494233/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#LifeSciencesHealthcare\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/alzheimer-s-disease-ontology/\"}]",
       "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
@@ -97,7 +85,7 @@
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
         "@id": "https://openknowledgegraphs.com/resource/biological-imaging-methods-ontology/"
       },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 3,
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 2,
       "https://openknowledgegraphs.com/ontology#targetTitle": "Biological Imaging Methods Ontology",
       "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#LifeSciencesHealthcare\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/en-q138494233/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#LifeSciencesHealthcare\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/biological-imaging-methods-ontology/\"}]",
       "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
@@ -105,32 +93,55 @@
       "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Life Sciences & Healthcare"
     },
     {
-      "@id": "https://openknowledgegraphs.com/resource/en-q138494233/#recommendation-39da37a169135421b2f7",
+      "@id": "https://openknowledgegraphs.com/resource/en-q138494233/#recommendation-615fef2cbafb7391caba",
       "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
-        "@id": "https://openknowledgegraphs.com/resource/breast-cancer-grading-ontology/"
+        "@id": "https://openknowledgegraphs.com/resource/coronavirus-infectious-disease-ontology/"
       },
-      "https://openknowledgegraphs.com/ontology#recommendationRank": 4,
-      "https://openknowledgegraphs.com/ontology#targetTitle": "Breast Cancer Grading Ontology",
-      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#LifeSciencesHealthcare\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/en-q138494233/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#LifeSciencesHealthcare\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/breast-cancer-grading-ontology/\"}]",
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 3,
+      "https://openknowledgegraphs.com/ontology#targetTitle": "Coronavirus Infectious Disease Ontology",
+      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#LifeSciencesHealthcare\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/en-q138494233/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#LifeSciencesHealthcare\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/coronavirus-infectious-disease-ontology/\"}]",
       "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
       "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
       "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Life Sciences & Healthcare"
     },
     {
-      "@id": "https://openknowledgegraphs.com/resource/en-q138494233/#recommendation-752148cd511d5622b40b",
+      "@id": "https://openknowledgegraphs.com/resource/en-q138494233/#recommendation-aa91857346f69e597949",
       "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
       "https://openknowledgegraphs.com/ontology#recommendationTarget": {
-        "@id": "https://openknowledgegraphs.com/resource/compositional-dietary-nutrition-ontology/"
+        "@id": "https://openknowledgegraphs.com/resource/drug-drug-interaction-and-drug-drug-interaction-evidence-ontology/"
+      },
+      "https://openknowledgegraphs.com/ontology#recommendationRank": 4,
+      "https://openknowledgegraphs.com/ontology#targetTitle": "Drug-drug Interaction and Drug-drug Interaction Evidence Ontology",
+      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#LifeSciencesHealthcare\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/en-q138494233/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#LifeSciencesHealthcare\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/drug-drug-interaction-and-drug-drug-interaction-evidence-ontology/\"}]",
+      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
+      "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
+      "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Life Sciences & Healthcare"
+    },
+    {
+      "@id": "https://openknowledgegraphs.com/resource/en-q138494233/#recommendation-96a3f2c17d2dac809285",
+      "@type": "https://openknowledgegraphs.com/ontology#Recommendation",
+      "https://openknowledgegraphs.com/ontology#recommendationTarget": {
+        "@id": "https://openknowledgegraphs.com/resource/genotype-ontology/"
       },
       "https://openknowledgegraphs.com/ontology#recommendationRank": 5,
-      "https://openknowledgegraphs.com/ontology#targetTitle": "Compositional Dietary Nutrition Ontology",
-      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#LifeSciencesHealthcare\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/en-q138494233/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#LifeSciencesHealthcare\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/compositional-dietary-nutrition-ontology/\"}]",
+      "https://openknowledgegraphs.com/ontology#targetTitle": "Genotype Ontology",
+      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#LifeSciencesHealthcare\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/en-q138494233/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#LifeSciencesHealthcare\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/genotype-ontology/\"}]",
       "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
       "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
       "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Life Sciences & Healthcare"
     }
   ],
+  "license": {
+    "@type": "CreativeWork",
+    "name": "Creative Commons Attribution 4.0 International",
+    "sameAs": "http://www.wikidata.org/entity/Q20007257"
+  },
+  "releasedEvent": {
+    "@type": "PublicationEvent",
+    "startDate": "2026-03-17",
+    "name": "Release 1.1.4"
+  },
   "subjectOf": [
     {
       "@type": "WebSite",
@@ -160,6 +171,11 @@
         "@type": "WebPage",
         "url": "http://www.wikidata.org/entity/statement/Q138494233-9EDFD83E-2CBA-4226-A828-C776FA320F49",
         "description": "source code repository URL: https://github.com/endlessforms-info/GDO-GDOA"
+      },
+      {
+        "@type": "WebPage",
+        "url": "http://www.wikidata.org/entity/statement/Q138494233-FC84B4C2-A68F-44C0-88B7-D2812A18CF1F",
+        "description": "copyright license: Creative Commons Attribution 4.0 International"
       },
       {
         "@type": "WebPage",
@@ -274,6 +290,9 @@
   text-decoration: none;
   transition: border-color .15s, box-shadow .15s;
 }
+.detail-related-card .detail-related-support {
+    display: block; font-size: 0.85em; font-weight: normal;
+}
 .detail-related-card .detail-related-reason {
   color: var(--text-muted);
   font-size: .78rem;
@@ -385,20 +404,21 @@
         <a href="https://www.wikidata.org/wiki/Q138494233" data-link-type="wikidata" target="_blank" rel="noopener noreferrer">Wikidata &nearr;</a>
         <a href="https://github.com/endlessforms-info/GDO-GDOA" data-link-type="source" target="_blank" rel="noopener noreferrer">Source &nearr;</a>
       </div>
-
+      <dl class="detail-facts"><div><dt>Latest version</dt><dd>1.1.4</dd></div><div><dt>Released</dt><dd>2026-03-17</dd></div><div><dt>License</dt><dd>Creative Commons Attribution 4.0 International</dd></div></dl>
 
 
       <div class="detail-related">
         <h2 class="detail-related-heading">Related resources</h2>
         <div class="detail-related-links">
-          <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/addiction-ontology-q138494181/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Addiction Ontology</span><span class="detail-related-context">Life Sciences &amp; Healthcare</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/alzheimer-s-disease-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Alzheimer&#x27;s Disease Ontology</span><span class="detail-related-context">Life Sciences &amp; Healthcare</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/biological-imaging-methods-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Biological Imaging Methods Ontology</span><span class="detail-related-context">Life Sciences &amp; Healthcare</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/breast-cancer-grading-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Breast Cancer Grading Ontology</span><span class="detail-related-context">Life Sciences &amp; Healthcare</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/compositional-dietary-nutrition-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Compositional Dietary Nutrition Ontology</span><span class="detail-related-context">Life Sciences &amp; Healthcare</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
+          <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/alzheimer-s-disease-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Alzheimer&#x27;s Disease Ontology</span><span class="detail-related-context">Life Sciences &amp; Healthcare</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/biological-imaging-methods-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Biological Imaging Methods Ontology</span><span class="detail-related-context">Life Sciences &amp; Healthcare</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/coronavirus-infectious-disease-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Coronavirus Infectious Disease Ontology</span><span class="detail-related-context">Life Sciences &amp; Healthcare</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/drug-drug-interaction-and-drug-drug-interaction-evidence-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Drug-drug Interaction and Drug-drug Interaction Evidence Ontology</span><span class="detail-related-context">Life Sciences &amp; Healthcare</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/genotype-ontology/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Genotype Ontology</span><span class="detail-related-context">Life Sciences &amp; Healthcare</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
         </div>
       </div>
 
       <div class="detail-jobs-link">
         <a href="https://openknowledgegraphs.com/?tab=jobs&amp;q=Graphic%20Descriptor%20Ontology%20Anatomy%20Extension">See job postings mentioning Graphic Descriptor Ontology Anatomy Extension &rarr;</a>
       </div>
-      <details class="detail-sources"><summary>Sources and details</summary><dl class="detail-properties"><div class="detail-property"><dt>Official websites</dt><dd><ul><li><a href="https://bioportal.bioontology.org/ontologies/GDOA" target="_blank" rel="noopener noreferrer">https://bioportal.bioontology.org/ontologies/GDOA</a> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q138494233-FF8476C7-9534-4A50-8EBC-65F8F3440433">Wikidata statement</a></li></ul></dd></div>
+      <details class="detail-sources"><summary>Sources and details</summary><dl class="detail-properties"><div class="detail-property"><dt>Licenses</dt><dd><ul><li><a href="http://www.wikidata.org/entity/Q20007257" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International</a> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q138494233-FC84B4C2-A68F-44C0-88B7-D2812A18CF1F">Wikidata statement</a></li></ul></dd></div>
+<div class="detail-property"><dt>Official websites</dt><dd><ul><li><a href="https://bioportal.bioontology.org/ontologies/GDOA" target="_blank" rel="noopener noreferrer">https://bioportal.bioontology.org/ontologies/GDOA</a> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q138494233-FF8476C7-9534-4A50-8EBC-65F8F3440433">Wikidata statement</a></li></ul></dd></div>
 <div class="detail-property"><dt>Source repositories</dt><dd><ul><li><a href="https://github.com/endlessforms-info/GDO-GDOA" target="_blank" rel="noopener noreferrer">https://github.com/endlessforms-info/GDO-GDOA</a> <a class="detail-statement-source" href="http://www.wikidata.org/entity/statement/Q138494233-9EDFD83E-2CBA-4226-A828-C776FA320F49">Wikidata statement</a></li></ul></dd></div></dl></details>
     </main>
   </body>

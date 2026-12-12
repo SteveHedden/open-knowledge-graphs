@@ -6,12 +6,88 @@ import sys
 import subprocess
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import homepage_release as release
 import catalog_snapshot as catalog
 from test_catalog_snapshot import ROOT, make_catalog, finalize, write
+
+
+class RollbackBaselineTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.git('init', '-q')
+        self.git('config', 'user.name', 'Test')
+        self.git('config', 'user.email', 'test@example.test')
+        write(self.root / 'data/manifest.json', '{"generationId":"catalog-a"}')
+        write(self.root / 'data/jobs/manifest.json', '{"generationId":"jobs-a"}')
+        write(self.root / 'site/featured.json', 'old highlights')
+        self.catalog = self.commit()
+        self.git('tag', 'catalog-current')
+
+    def git(self, *args):
+        return subprocess.check_output(['git', *args], cwd=self.root, text=True).strip()
+
+    def commit(self):
+        self.git('add', '.')
+        self.git('commit', '-qm', 'fixture')
+        return self.git('rev-parse', 'HEAD')
+
+    def homepage(self):
+        write(self.root / 'site/featured.json', 'today highlights including fastrdf')
+        commit = self.commit()
+        self.git('tag', 'homepage-current')
+        return commit
+
+    def test_catalog_without_independent_homepage(self):
+        self.assertEqual(release.rollback_baseline(self.root), self.catalog)
+
+    def test_preserves_newer_homepage_and_pins_immutable_commit(self):
+        homepage = self.homepage()
+        target = release.rollback_baseline(self.root)
+        self.assertEqual(target, homepage)
+        self.assertIn('fastrdf', self.git('show', f'{target}:site/featured.json'))
+        self.git('tag', '-f', 'homepage-current', self.catalog)
+        self.assertEqual(self.git('show', f'{target}:site/featured.json'),
+                         'today highlights including fastrdf')
+
+    def test_old_homepage_cannot_override_new_catalog(self):
+        self.homepage()
+        write(self.root / 'data/manifest.json', '{"generationId":"catalog-b"}')
+        newer = self.commit()
+        self.git('tag', '-f', 'catalog-current')
+        self.assertEqual(release.rollback_baseline(self.root), newer)
+
+    def test_jobs_manifest_must_also_match(self):
+        write(self.root / 'data/jobs/manifest.json', '{"generationId":"jobs-b"}')
+        self.homepage()
+        self.assertEqual(release.rollback_baseline(self.root), self.catalog)
+
+
+class LiveHomepageVerificationTests(unittest.TestCase):
+    def test_rejects_old_highlights_even_when_catalog_generation_matches(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in release.ASSETS:
+                write(root / 'site' / name, 'current ' + name)
+            write(root / catalog.MANIFEST_PATH, '{"generationId":"unchanged"}')
+            responses = {'/': b'current index.html', '/data/manifest.json': b'{"generationId":"unchanged"}'}
+            responses.update({'/' + name: ('current ' + name).encode() for name in release.ASSETS})
+
+            def get(url, **kwargs):
+                return SimpleNamespace(content=responses[url.removeprefix('https://example.test')],
+                                       raise_for_status=lambda: None)
+
+            with patch('requests.get', side_effect=get), patch('time.sleep'):
+                # Historical catalog releases without a homepage sidecar work too.
+                release.verify_live(root, 'https://example.test')
+                responses['/featured.json'] = b'yesterday highlights'
+                with self.assertRaisesRegex(ValueError, 'featured.json'):
+                    release.verify_live(root, 'https://example.test')
 
 
 class SelectionTests(unittest.TestCase):
@@ -33,6 +109,16 @@ class SelectionTests(unittest.TestCase):
         self.config['software'].reverse()
         self.config['software'][0]['badge'] = 'metadata'
         self.assertEqual(self.validate(), self.config)
+
+    def test_each_badge_is_unique_per_column(self):
+        for kind in ('resources', 'software'):
+            self.config[kind][0]['badge'] = 'metadata'
+        self.assertEqual(self.validate(), self.config)
+        for kind in ('resources', 'software'):
+            self.config[kind][1]['badge'] = 'metadata'
+            with self.assertRaisesRegex(ValueError, 'at most once'):
+                self.validate()
+            self.config[kind][1].pop('badge')
 
     def test_unknown_duplicate_wrong_catalog_or_badge_rejected(self):
         for entry in [{'qid': 'Q999'}, {'qid': 'Q2'}, {'qid': 'Q6'}, {'qid': 'Q1', 'badge': 'sponsored'}]:
@@ -86,6 +172,26 @@ class IsolationTests(unittest.TestCase):
         self.assertIn('?v=', (self.dest / 'site/index.html').read_text())
         self.assertEqual((self.dest / 'site/app.js').read_text(), '// homepage')
         self.assertEqual((self.dest / 'site/contribute.js').read_text(), '// contribution form')
+
+    def test_new_about_page_is_verified_without_changing_catalog(self):
+        write(self.source / 'site/about.html', '<h1>About OKG</h1>')
+        release.stage(self.source, self.baseline, self.dest)
+        self.assertEqual((self.dest / catalog.MANIFEST_PATH).read_bytes(),
+                         (self.baseline / catalog.MANIFEST_PATH).read_bytes())
+        catalog.verify_all_manifests(self.dest)
+        write(self.dest / 'site/about.html', 'tampered')
+        with self.assertRaises(catalog.SnapshotError):
+            catalog.verify_all_manifests(self.dest)
+
+    def test_social_image_is_verified_without_changing_catalog(self):
+        write(self.source / 'site/og-image.png', 'new social image')
+        release.stage(self.source, self.baseline, self.dest)
+        self.assertEqual((self.dest / catalog.MANIFEST_PATH).read_bytes(),
+                         (self.baseline / catalog.MANIFEST_PATH).read_bytes())
+        catalog.verify_all_manifests(self.dest)
+        write(self.dest / 'site/og-image.png', 'tampered')
+        with self.assertRaises(catalog.SnapshotError):
+            catalog.verify_all_manifests(self.dest)
 
     def test_overlay_cannot_hide_catalog_or_homepage_corruption(self):
         release.stage(self.source, self.baseline, self.dest)
@@ -144,31 +250,3 @@ class IsolationTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
-
-
-ACTION = ROOT / ".github/actions/deploy-pages-with-retry"
-
-class RetryTests(unittest.TestCase):
-    def test_only_terminal_service_failure_is_retryable(self):
-        script = r'''
-const assert = require('node:assert/strict');
-const retry = require(process.argv[1]);
-(async () => {
- const context = {repo:{owner:'owner',repo:'repo'},sha:'trigger-sha'};
- const core = {info(){},warning(){}};
- for (const status of ['deployment_failed','deployment_content_failed','succeed','queued','in_progress','',undefined]) {
-  const github = {request:async (route,args) => {
-   assert.equal(route,'GET /repos/{owner}/{repo}/pages/deployments/{pages_deployment_id}');
-   assert.deepEqual(args,{owner:'owner',repo:'repo',pages_deployment_id:'trigger-sha'});
-   return {data:{status}};
-  }};
-  assert.equal(await retry({github,context,core}),status==='deployment_failed');
- }
- for (const status of [403,404,429,500]) {
-  const github={request:async()=>{throw {status};}};
-  assert.equal(await retry({github,context,core}),false);
- }
-})().catch(e=>{console.error(e);process.exit(1)});
-'''
-        subprocess.run(['node','-e',script,str(ACTION/'retry-status.cjs')],check=True)
-

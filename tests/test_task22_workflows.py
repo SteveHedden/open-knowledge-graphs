@@ -246,6 +246,18 @@ class Task22WorkflowContractTests(unittest.TestCase):
             )
 
     def test_automatic_rollback_restores_exact_worker_and_pre_advance_baseline(self) -> None:
+        baseline = step_block(self.publish, 'Record run start and baseline')
+        self.assertIn('homepage_release.py rollback-baseline', baseline)
+        materialize = step_block(self.publish, 'Materialize last live-verified comparison baseline')
+        self.assertIn('steps.run.outputs.baseline_commit', materialize)
+        self.assertIn('homepage_release.py verify-live', materialize)
+        for name in ('Upload automatic rollback Pages artifact',
+                     'Redeploy catalog-current automatically — Redeploy pre-publication Pages baseline automatically'):
+            block = step_block(self.publish, name)
+            self.assertIn("steps.candidate_deploy.outcome == 'success' || steps.candidate_deploy.outcome == 'failure'", block)
+        smoke = step_block(self.publish, 'Verify automatic rollback live')
+        self.assertIn("steps.candidate_deploy.outcome == 'skipped'", smoke)
+        self.assertIn('homepage_release.py verify-live', smoke)
         ordered_steps = (
             "Capture pre-publication API Worker deployment",
             "Restore pre-publication API Worker deployment automatically",
@@ -328,17 +340,25 @@ class Task22WorkflowContractTests(unittest.TestCase):
         self.assertIn("catalog-current catalog-previous", prune)
         self.assertIn("RETAIN_GENERATIONS", prune)
         self.assertIn("vectors:prune", prune)
-        self.assertIn("continue-on-error: true", prune)
+
+    def test_slow_vector_prune_does_not_fail_a_live_publication(self) -> None:
+        prune = step_block(
+            self.publish,
+            "Prune vector generations older than catalog-current and catalog-previous",
+        )
+        self.assertIn("id: prune_vectors", prune)
         self.assertIn("steps.changes.outputs.changed == 'false'", prune)
+        setup = step_block(self.publish, "Set up Node for retained-generation cleanup")
+        self.assertIn("steps.changes.outputs.changed == 'false'", setup)
+        self.assertIn("continue-on-error: true", prune)
         report = step_block(self.publish, "Report publication outcome")
-        self.assertIn("vector_cleanup.outputs.cleanup_status", report)
-        alert = step_block(self.publish, "Report cleanup failure separately")
-        self.assertIn("steps.vector_cleanup.outcome == 'failure'", alert)
-        self.assertIn("::error::", alert)
+        self.assertIn("vectorPruneOutcome", report)
+        self.assertIn("prune_vectors.outputs.cleanup_status", report)
+        self.assertIn("Vector prune incomplete", report)
 
     def test_pull_request_ci_runs_api_mcp_and_workflow_contracts(self) -> None:
         validate = VALIDATE_PATH.read_text(encoding="utf-8")
-        self.assertIn("python -m unittest discover -s tests -v", validate)
+        self.assertIn("python -m pytest tests -q --durations=10", validate)
         self.assertIn("npm --prefix api test", validate)
         self.assertIn("python -m unittest discover -s mcp-server/tests -v", validate)
 

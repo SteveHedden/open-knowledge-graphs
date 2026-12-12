@@ -6,7 +6,10 @@ classifies job-posting records as qualified / review / not_match with
 field-level, explainable evidence.
 
 Rules:
-  qualified  -- at least one unnegated "strong" concept match.
+  qualified  -- at least one unnegated "strong" concept match. A match on
+                a term marked kgjobs:requiresCorroboration counts as strong
+                only when another concept also has unnegated evidence in
+                the record; otherwise it is contextual.
   review     -- no strong match, but at least two distinct unnegated
                 "contextual" concept matches.
   not_match  -- otherwise.
@@ -47,6 +50,8 @@ class MatchTerm:
     concept_label: str
     concept_scheme: str
     strength: str  # "strong" or "contextual"
+    requires_corroboration: bool = False
+    fields: tuple[str, ...] = ()  # empty: every field in FIELD_ORDER
 
 
 @dataclass(frozen=True)
@@ -88,6 +93,11 @@ def load_match_terms(vocab_path: Path) -> list[MatchTerm]:
             case_sensitive = graph.value(term_node, KGJOBS.caseSensitive)
             if term_text is None or case_sensitive is None:
                 continue
+            corroboration = graph.value(term_node, KGJOBS.requiresCorroboration)
+            fields = tuple(sorted(str(f) for f in graph.objects(term_node, KGJOBS.matchField)))
+            unknown = set(fields) - set(FIELD_ORDER)
+            if unknown:
+                raise ValueError(f"unknown kgjobs:matchField {sorted(unknown)} on term {term_text!r}")
             terms.append(
                 MatchTerm(
                     text=str(term_text),
@@ -96,6 +106,8 @@ def load_match_terms(vocab_path: Path) -> list[MatchTerm]:
                     concept_label=str(pref_label),
                     concept_scheme=scheme_label,
                     strength=str(strength),
+                    requires_corroboration=bool(corroboration is not None and corroboration.toPython()),
+                    fields=fields,
                 )
             )
 
@@ -122,6 +134,7 @@ def _is_negated(text: str, match_start: int) -> bool:
 
 def find_evidence(record: dict, terms: Iterable[MatchTerm]) -> list[Evidence]:
     evidence: list[Evidence] = []
+    uncorroborated: set[int] = set()
     terms = list(terms)
     normalized = {field: normalize(record.get(field)) for field in FIELD_ORDER}
     decisions = analyze_rdf(record)
@@ -139,11 +152,15 @@ def find_evidence(record: dict, terms: Iterable[MatchTerm]) -> list[Evidence]:
             continue
         text = normalized[field]
         for term in terms:
+            if term.fields and field not in term.fields:
+                continue
             pattern = _term_pattern(term)
             for m in pattern.finditer(text):
                 sense = senses.get((field, m.start(), m.end())) if term.concept_label == 'RDF' else None
-                if sense == 'robotics':
+                if sense in ('robotics', 'fuel'):
                     continue
+                if term.requires_corroboration:
+                    uncorroborated.add(len(evidence))
                 evidence.append(
                     Evidence(
                         concept_uri=term.concept_uri,
@@ -155,8 +172,27 @@ def find_evidence(record: dict, terms: Iterable[MatchTerm]) -> list[Evidence]:
                         negated=_is_negated(normalized[field], m.start()),
                     )
                 )
+    if uncorroborated:
+        evidence = _apply_corroboration(evidence, uncorroborated)
     evidence.sort(key=lambda e: (FIELD_ORDER.index(e.source_field), e.concept_uri, e.matched_phrase))
     return evidence
+
+
+def _apply_corroboration(evidence: list[Evidence], flagged: set[int]) -> list[Evidence]:
+    """Downgrade corroboration-required matches when nothing else supports them.
+
+    Support is any unnegated evidence from a term that does not itself require
+    corroboration: another concept, or another term of the same concept (for
+    example "Web Ontology Language" alongside "OWL").
+    """
+    if any(i not in flagged and not e.negated for i, e in enumerate(evidence)):
+        return evidence
+    return [
+        Evidence(e.concept_uri, e.concept_label, e.concept_scheme, "contextual",
+                 e.matched_phrase, e.source_field, e.negated)
+        if i in flagged else e
+        for i, e in enumerate(evidence)
+    ]
 
 
 def classify(evidence: list[Evidence]) -> str:

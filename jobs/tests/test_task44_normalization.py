@@ -211,6 +211,7 @@ def test_production_enrichment_and_temporary_publication_have_json_rdf_tag_parit
         record.update({
             "id": record_id, "sourceRecordId": record_id, "requisitionId": record_id,
             "title": f"Fixture {record_id}", "description": description,
+            "qualifications": "Experience with Web Ontology Language.",
             "canonicalUrl": f"https://jobs.sap.com/job/{record_id}/", "sourceUrl": f"https://jobs.sap.com/job/{record_id}/",
             "classification": "qualified", "evidence": [], "admission": {"decision": "accepted"},
             "firstSeenAt": "2026-08-31T00:00:00Z", "lastSeenAt": "2026-08-31T00:00:00Z",

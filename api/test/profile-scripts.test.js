@@ -67,7 +67,7 @@ test('script reads, reuse and pruning use only the selected index/profile', asyn
   console.warn = text => warnings.push(text);
   await prune();
   assert.equal((await readinessFor('G1')).status, 'retiring');
-  assert.match(warnings.at(-1), /Cleanup pending.*G1.*1 of 1/);
+  assert.match(warnings.at(-1), /Cleanup pending.*G1.*remaining=1 requested=1/);
   await prune();
   assert.match(warnings.at(-1), /Persistent cleanup backlog.*G1/);
   vectors.delete('G1:ontologies:Q1'); // provider completes asynchronously

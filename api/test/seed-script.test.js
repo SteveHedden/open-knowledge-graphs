@@ -657,8 +657,8 @@ test("vector listing bounds repeated cursor recovery by the verification deadlin
     }),
     /List vectors cursor appears to be corrupted/
   );
-  assert.equal(initialRequests, 4);
-  assert.equal(cursorRequests, 4);
+  assert.equal(initialRequests, 3);
+  assert.equal(cursorRequests, 3);
   assert.deepEqual(delays, [1000, 1000, 500]);
 });
 
@@ -777,4 +777,20 @@ test('inference retries reserve each attempt and budget exhaustion stops retryin
   sleepFn:async()=>{},logFn:()=>{},
  }),/budget exhausted/);
  assert.equal(calls,1);assert.equal(reservations,2);
+});
+
+test('slow but progressing visibility can exceed five minutes and still verifies exact inventory', async t => {
+  let time=0, calls=0;
+  const oldFetch=globalThis.fetch, oldNow=Date.now;
+  Date.now=()=>time;
+  t.after(()=>{globalThis.fetch=oldFetch;Date.now=oldNow;});
+  const ids=['G1:software:Q1','G1:software:Q2'];
+  globalThis.fetch=async(input,init)=>{
+    if(String(input).includes('/list')) return cloudflareResponse({vectors:ids.map(id=>({id})),isTruncated:false});
+    time+=240000; calls++;
+    const requested=JSON.parse(init.body).ids;
+    return cloudflareResponse(requested.slice(0,1).map(id=>({id,namespace:'G1',values:[1],metadata:{generationId:'G1',dataset:'software'}})));
+  };
+  assert.equal((await waitForExpectedVectors('G1',ids)).length,2);
+  assert.equal(calls,2);assert.equal(time,480000);
 });

@@ -88,7 +88,8 @@
       "https://openknowledgegraphs.com/ontology#reasonCode": "uses",
       "https://openknowledgegraphs.com/ontology#reasonDirection": "forward",
       "https://openknowledgegraphs.com/ontology#reasonText": "Uses",
-      "https://openknowledgegraphs.com/ontology#evidenceSources": "[{\"kind\":\"wikidata\",\"predicate\":\"http://www.wikidata.org/prop/direct/P2283\",\"source\":\"https://www.wikidata.org/wiki/Q25344041\",\"target\":\"http://www.wikidata.org/entity/Q54877414\"}]"
+      "https://openknowledgegraphs.com/ontology#evidenceSources": "[{\"kind\":\"wikidata\",\"predicate\":\"http://www.wikidata.org/prop/direct/P2283\",\"source\":\"https://www.wikidata.org/wiki/Q25344041\",\"target\":\"http://www.wikidata.org/entity/Q54877414\"}]",
+      "https://openknowledgegraphs.com/ontology#supportingReasons": "[{\"code\":\"shared_organization\",\"organization\":\"http://www.wikidata.org/entity/Q11203476\",\"path\":[{\"object\":\"http://www.wikidata.org/entity/Q11203476\",\"predicate\":\"https://openknowledgegraphs.com/ontology#creditedCreator\",\"subject\":\"https://openknowledgegraphs.com/resource/thesaurus-of-geographic-names-lod-dataset/\"},{\"object\":\"http://www.wikidata.org/entity/Q11203476\",\"predicate\":\"https://openknowledgegraphs.com/ontology#creditedCreator\",\"subject\":\"https://openknowledgegraphs.com/resource/getty-vocabulary-program-ontology/\"}],\"registryUrl\":\"https://openknowledgegraphs.com/organization/getty-research-institute/\",\"text\":\"Also created by Getty Research Institute\"}]"
     },
     {
       "@id": "https://openknowledgegraphs.com/resource/thesaurus-of-geographic-names-lod-dataset/#recommendation-7b584bc16f1f4ca79ee7",
@@ -98,10 +99,10 @@
       },
       "https://openknowledgegraphs.com/ontology#recommendationRank": 2,
       "https://openknowledgegraphs.com/ontology#targetTitle": "Getty Thesaurus of Geographic Names",
-      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"https://openknowledgegraphs.com/ontology#Geospatial\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/thesaurus-of-geographic-names-lod-dataset/\"},{\"object\":\"https://openknowledgegraphs.com/ontology#Geospatial\",\"predicate\":\"https://openknowledgegraphs.com/ontology#category\",\"subject\":\"https://openknowledgegraphs.com/resource/getty-thesaurus-of-geographic-names/\"}]",
-      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_category",
+      "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"http://www.wikidata.org/entity/Q11203476\",\"predicate\":\"https://openknowledgegraphs.com/ontology#publisher\",\"subject\":\"https://openknowledgegraphs.com/resource/thesaurus-of-geographic-names-lod-dataset/\"},{\"object\":\"http://www.wikidata.org/entity/Q11203476\",\"predicate\":\"https://openknowledgegraphs.com/ontology#publisher\",\"subject\":\"https://openknowledgegraphs.com/resource/getty-thesaurus-of-geographic-names/\"}]",
+      "https://openknowledgegraphs.com/ontology#reasonCode": "shared_organization",
       "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
-      "https://openknowledgegraphs.com/ontology#reasonText": "Same domain: Geospatial"
+      "https://openknowledgegraphs.com/ontology#reasonText": "Also published by Getty Research Institute"
     },
     {
       "@id": "https://openknowledgegraphs.com/resource/thesaurus-of-geographic-names-lod-dataset/#recommendation-b10f5d717bd1500f94f9",
@@ -303,6 +304,9 @@
   text-decoration: none;
   transition: border-color .15s, box-shadow .15s;
 }
+.detail-related-card .detail-related-support {
+    display: block; font-size: 0.85em; font-weight: normal;
+}
 .detail-related-card .detail-related-reason {
   color: var(--text-muted);
   font-size: .78rem;
@@ -421,7 +425,7 @@
       <div class="detail-related">
         <h2 class="detail-related-heading">Related resources</h2>
         <div class="detail-related-links">
-          <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/getty-vocabulary-program-ontology/"><span class="detail-related-reason">Uses</span><span class="detail-related-title">Getty Vocabulary Program ontology</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/getty-thesaurus-of-geographic-names/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Getty Thesaurus of Geographic Names</span><span class="detail-related-context">Geospatial</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/aiatsis-place-thesaurus/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">AIATSIS Place Thesaurus</span><span class="detail-related-context">Geospatial</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/icpsr-geographic-names-thesaurus/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">ICPSR Geographic Names Thesaurus</span><span class="detail-related-context">Geospatial</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/places-of-war/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Places of War</span><span class="detail-related-context">Geospatial</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
+          <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/getty-vocabulary-program-ontology/"><span class="detail-related-reason">Uses</span><span class="detail-related-title">Getty Vocabulary Program ontology</span><span class="detail-related-support">Also created by Getty Research Institute</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/getty-thesaurus-of-geographic-names/"><span class="detail-related-reason">Also published by Getty Research Institute</span><span class="detail-related-title">Getty Thesaurus of Geographic Names</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/aiatsis-place-thesaurus/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">AIATSIS Place Thesaurus</span><span class="detail-related-context">Geospatial</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/icpsr-geographic-names-thesaurus/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">ICPSR Geographic Names Thesaurus</span><span class="detail-related-context">Geospatial</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/resource/places-of-war/"><span class="detail-related-reason">Same domain</span><span class="detail-related-title">Places of War</span><span class="detail-related-context">Geospatial</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
         </div>
       </div>
 

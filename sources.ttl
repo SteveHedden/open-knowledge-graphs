@@ -2969,3 +2969,53 @@ src:include-Q138493827 a okg:SourceInclusion ;
     okg:sourceDataset src:WikidataDataset ;
     okg:sourceEntity wd:Q138493827 ;
     okg:targetTerm okg:Software .
+
+src:property-P170-creditedCreator a okg:SourcePropertyMapping ;
+    okg:cardinality "optional-many" ;
+    okg:catalogDataset <https://openknowledgegraphs.com/datasets/ontologies>, <https://openknowledgegraphs.com/datasets/software> ;
+    okg:normalizedField "creditedCreator" ;
+    okg:sortOrder 23 ;
+    okg:sourceDataset src:WikidataDataset ;
+    okg:sourcePropertyId "P170" ;
+    okg:targetTerm okg:creditedCreator ;
+    okg:valueKind "iri" .
+
+src:property-P178-developer a okg:SourcePropertyMapping ;
+    okg:cardinality "optional-many" ;
+    okg:catalogDataset <https://openknowledgegraphs.com/datasets/ontologies>, <https://openknowledgegraphs.com/datasets/software> ;
+    okg:normalizedField "developer" ;
+    okg:sortOrder 23 ;
+    okg:sourceDataset src:WikidataDataset ;
+    okg:sourcePropertyId "P178" ;
+    okg:targetTerm okg:developer ;
+    okg:valueKind "iri" .
+
+src:property-P123-publisher a okg:SourcePropertyMapping ;
+    okg:cardinality "optional-many" ;
+    okg:catalogDataset <https://openknowledgegraphs.com/datasets/ontologies>, <https://openknowledgegraphs.com/datasets/software> ;
+    okg:normalizedField "publisher" ;
+    okg:sortOrder 23 ;
+    okg:sourceDataset src:WikidataDataset ;
+    okg:sourcePropertyId "P123" ;
+    okg:targetTerm okg:publisher ;
+    okg:valueKind "iri" .
+
+src:property-P126-maintainer a okg:SourcePropertyMapping ;
+    okg:cardinality "optional-many" ;
+    okg:catalogDataset <https://openknowledgegraphs.com/datasets/ontologies>, <https://openknowledgegraphs.com/datasets/software> ;
+    okg:normalizedField "maintainer" ;
+    okg:sortOrder 23 ;
+    okg:sourceDataset src:WikidataDataset ;
+    okg:sourcePropertyId "P126" ;
+    okg:targetTerm okg:maintainer ;
+    okg:valueKind "iri" .
+
+src:property-P1462-standardsBody a okg:SourcePropertyMapping ;
+    okg:cardinality "optional-many" ;
+    okg:catalogDataset <https://openknowledgegraphs.com/datasets/ontologies>, <https://openknowledgegraphs.com/datasets/software> ;
+    okg:normalizedField "standardsBody" ;
+    okg:sortOrder 23 ;
+    okg:sourceDataset src:WikidataDataset ;
+    okg:sourcePropertyId "P1462" ;
+    okg:targetTerm okg:standardsBody ;
+    okg:valueKind "iri" .

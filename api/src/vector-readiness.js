@@ -95,7 +95,7 @@ export function readinessQueries(profile = embeddingProfile()) {
        VALUES (${placeholders}?, ?, ?, 0, 0, 0, '[]', ?, ?, NULL, ?, ?)
        ON CONFLICT(${conflict}) DO UPDATE SET status = excluded.status,
         retirement_mutation_ids = excluded.retirement_mutation_ids,
-        retired_at = excluded.retired_at, failure_reason = excluded.failure_reason`,
+        retired_at = excluded.retired_at, failure_reason = COALESCE(${table}.failure_reason, excluded.failure_reason)`,
       [generationId, generationId, status, JSON.stringify(mutationIds), new Date().toISOString(),
        status === "retired" ? new Date().toISOString() : null, failureReason ?? null]),
   };

@@ -90,7 +90,8 @@
       "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"http://www.wikidata.org/entity/Q3539533\",\"predicate\":\"https://openknowledgegraphs.com/ontology#sourceType\",\"subject\":\"https://openknowledgegraphs.com/software/apache-jena-fuseki/\"},{\"object\":\"http://www.wikidata.org/entity/Q3539533\",\"predicate\":\"https://openknowledgegraphs.com/ontology#sourceType\",\"subject\":\"https://openknowledgegraphs.com/software/apache-jena/\"}]",
       "https://openknowledgegraphs.com/ontology#reasonCode": "shared_source_type",
       "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
-      "https://openknowledgegraphs.com/ontology#reasonText": "Both classified as: triplestore"
+      "https://openknowledgegraphs.com/ontology#reasonText": "Both classified as: triplestore",
+      "https://openknowledgegraphs.com/ontology#supportingReasons": "[{\"code\":\"shared_organization\",\"organization\":\"http://www.wikidata.org/entity/Q489709\",\"path\":[{\"object\":\"http://www.wikidata.org/entity/Q489709\",\"predicate\":\"https://openknowledgegraphs.com/ontology#developer\",\"subject\":\"https://openknowledgegraphs.com/software/apache-jena-fuseki/\"},{\"object\":\"http://www.wikidata.org/entity/Q489709\",\"predicate\":\"https://openknowledgegraphs.com/ontology#developer\",\"subject\":\"https://openknowledgegraphs.com/software/apache-jena/\"}],\"registryUrl\":\"https://openknowledgegraphs.com/organization/apache-software-foundation/\",\"text\":\"Also developed by Apache Software Foundation\"}]"
     },
     {
       "@id": "https://openknowledgegraphs.com/software/apache-jena-fuseki/#recommendation-e22c4e611bca178682fb",
@@ -103,7 +104,8 @@
       "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"http://www.wikidata.org/entity/Q3539533\",\"predicate\":\"https://openknowledgegraphs.com/ontology#sourceType\",\"subject\":\"https://openknowledgegraphs.com/software/apache-jena-fuseki/\"},{\"object\":\"http://www.wikidata.org/entity/Q3539533\",\"predicate\":\"https://openknowledgegraphs.com/ontology#sourceType\",\"subject\":\"https://openknowledgegraphs.com/software/apache-marmotta/\"}]",
       "https://openknowledgegraphs.com/ontology#reasonCode": "shared_source_type",
       "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
-      "https://openknowledgegraphs.com/ontology#reasonText": "Both classified as: triplestore"
+      "https://openknowledgegraphs.com/ontology#reasonText": "Both classified as: triplestore",
+      "https://openknowledgegraphs.com/ontology#supportingReasons": "[{\"code\":\"shared_organization\",\"organization\":\"http://www.wikidata.org/entity/Q489709\",\"path\":[{\"object\":\"http://www.wikidata.org/entity/Q489709\",\"predicate\":\"https://openknowledgegraphs.com/ontology#developer\",\"subject\":\"https://openknowledgegraphs.com/software/apache-jena-fuseki/\"},{\"object\":\"http://www.wikidata.org/entity/Q489709\",\"predicate\":\"https://openknowledgegraphs.com/ontology#developer\",\"subject\":\"https://openknowledgegraphs.com/software/apache-marmotta/\"}],\"registryUrl\":\"https://openknowledgegraphs.com/organization/apache-software-foundation/\",\"text\":\"Also developed by Apache Software Foundation\"}]"
     },
     {
       "@id": "https://openknowledgegraphs.com/software/apache-jena-fuseki/#recommendation-b01bc78724e8f79ba21c",
@@ -116,7 +118,8 @@
       "https://openknowledgegraphs.com/ontology#evidencePath": "[{\"object\":\"http://www.wikidata.org/entity/Q3539533\",\"predicate\":\"https://openknowledgegraphs.com/ontology#sourceType\",\"subject\":\"https://openknowledgegraphs.com/software/apache-jena-fuseki/\"},{\"object\":\"http://www.wikidata.org/entity/Q3539533\",\"predicate\":\"https://openknowledgegraphs.com/ontology#sourceType\",\"subject\":\"https://openknowledgegraphs.com/software/apache-rya/\"}]",
       "https://openknowledgegraphs.com/ontology#reasonCode": "shared_source_type",
       "https://openknowledgegraphs.com/ontology#reasonDirection": "shared",
-      "https://openknowledgegraphs.com/ontology#reasonText": "Both classified as: triplestore"
+      "https://openknowledgegraphs.com/ontology#reasonText": "Both classified as: triplestore",
+      "https://openknowledgegraphs.com/ontology#supportingReasons": "[{\"code\":\"shared_organization\",\"organization\":\"http://www.wikidata.org/entity/Q489709\",\"path\":[{\"object\":\"http://www.wikidata.org/entity/Q489709\",\"predicate\":\"https://openknowledgegraphs.com/ontology#developer\",\"subject\":\"https://openknowledgegraphs.com/software/apache-jena-fuseki/\"},{\"object\":\"http://www.wikidata.org/entity/Q489709\",\"predicate\":\"https://openknowledgegraphs.com/ontology#developer\",\"subject\":\"https://openknowledgegraphs.com/software/apache-rya/\"}],\"registryUrl\":\"https://openknowledgegraphs.com/organization/apache-software-foundation/\",\"text\":\"Also developed by Apache Software Foundation\"}]"
     },
     {
       "@id": "https://openknowledgegraphs.com/software/apache-jena-fuseki/#recommendation-6c063fcb812e164d5712",
@@ -326,6 +329,9 @@
   text-decoration: none;
   transition: border-color .15s, box-shadow .15s;
 }
+.detail-related-card .detail-related-support {
+    display: block; font-size: 0.85em; font-weight: normal;
+}
 .detail-related-card .detail-related-reason {
   color: var(--text-muted);
   font-size: .78rem;
@@ -443,7 +449,7 @@
       <div class="detail-related">
         <h2 class="detail-related-heading">Related resources</h2>
         <div class="detail-related-links">
-          <a class="detail-related-card" href="https://openknowledgegraphs.com/software/apache-jena/"><span class="detail-related-reason">Both classified as</span><span class="detail-related-title">Apache Jena</span><span class="detail-related-context">triplestore</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/apache-marmotta/"><span class="detail-related-reason">Both classified as</span><span class="detail-related-title">Apache Marmotta</span><span class="detail-related-context">triplestore</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/apache-rya/"><span class="detail-related-reason">Both classified as</span><span class="detail-related-title">Apache Rya</span><span class="detail-related-context">triplestore</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/arcadedb/"><span class="detail-related-reason">Both classified as</span><span class="detail-related-title">ArcadeDB</span><span class="detail-related-context">graph database management system</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/orientdb/"><span class="detail-related-reason">Both classified as</span><span class="detail-related-title">OrientDB</span><span class="detail-related-context">graph database management system</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
+          <a class="detail-related-card" href="https://openknowledgegraphs.com/software/apache-jena/"><span class="detail-related-reason">Both classified as</span><span class="detail-related-title">Apache Jena</span><span class="detail-related-context">triplestore</span><span class="detail-related-support">Also developed by Apache Software Foundation</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/apache-marmotta/"><span class="detail-related-reason">Both classified as</span><span class="detail-related-title">Apache Marmotta</span><span class="detail-related-context">triplestore</span><span class="detail-related-support">Also developed by Apache Software Foundation</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/apache-rya/"><span class="detail-related-reason">Both classified as</span><span class="detail-related-title">Apache Rya</span><span class="detail-related-context">triplestore</span><span class="detail-related-support">Also developed by Apache Software Foundation</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/arcadedb/"><span class="detail-related-reason">Both classified as</span><span class="detail-related-title">ArcadeDB</span><span class="detail-related-context">graph database management system</span><span class="detail-related-arrow" aria-hidden="true">→</span></a> <a class="detail-related-card" href="https://openknowledgegraphs.com/software/orientdb/"><span class="detail-related-reason">Both classified as</span><span class="detail-related-title">OrientDB</span><span class="detail-related-context">graph database management system</span><span class="detail-related-arrow" aria-hidden="true">→</span></a>
         </div>
       </div>
 

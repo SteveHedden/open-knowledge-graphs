@@ -165,7 +165,9 @@ def test_first_refresh_migrates_legacy_source_iris_without_dropping_other_source
     runtime.mkdir()
     committed = json.loads((REPO_ROOT / "data" / "jobs" / "jobs.json").read_text())
     prior = [
-        dict(next(row for row in committed if row["sourceDataset"].endswith("/adzuna"))),
+        # Only published classifications are carried forward into jobs.json.
+        dict(next(row for row in committed if row["sourceDataset"].endswith("/adzuna")
+                  and row["classification"] in live_pipeline.PUBLISHED_CLASSIFICATIONS)),
         dict(next(row for row in committed if row["sourceDataset"].endswith("/first-party-graphwise"))),
     ]
     legacy_prefix = "https://openknowledgegraphs.com/prototypes/kg-jobs/source/"

@@ -43,6 +43,117 @@ TASK43_FIXED_8 = {
 
 TASK44_FIXED_4 = {"oracle", "salesforce", "servicenow", "workday"}
 
+# Historical membership is fixed; later registry additions are not part of Task 42.
+TASK42_ORGANIZATION_IDS = frozenset({
+    'academia-valenciana-de-la-llengua',
+    'african-studies-centre-leiden',
+    'agence-bibliographique-de-l-enseignement-superieur',
+    'allotrope-foundation',
+    'american-association-for-state-and-local-history',
+    'american-folklife-center',
+    'american-folklore-society',
+    'american-psychiatric-association',
+    'andalusian-institute-of-historical-heritage',
+    'apache-software-foundation',
+    'australian-institute-of-aboriginal-and-torres-strait-islander-studies',
+    'baidu',
+    'bibliographic-standards-committee-of-the-rare-books-and-manuscripts-section',
+    'biblioteca-nacional-de-espana',
+    'bibliotheque-de-l-universite-laval',
+    'bibliotheque-nationale-de-france',
+    'british-museum',
+    'canadian-heritage-information-network',
+    'centre-international-detude-des-textiles-anciens',
+    'cochrane',
+    'consejo-nacional-de-investigaciones-cientificas-y-tecnicas-centro-argentino-de-informacion-cientifica-y-tecnologica',
+    'creative-commons-uruguay',
+    'danish-bibliographic-centre',
+    'data-world',
+    'defense-logistics-agency',
+    'election-assistance-commission',
+    'elnet-consortium',
+    'embl-s-european-bioinformatics-institute',
+    'european-commission',
+    'european-holocaust-research-infrastructure',
+    'european-institute-for-gender-equality',
+    'finnish-terminology-centre-tsk',
+    'free-university-of-bozen-bolzano',
+    'french-interministerial-service-of-archives',
+    'general-services-administration',
+    'geoscience-terminology-working-group',
+    'german-national-library',
+    'getty-research-institute',
+    'helsinki-university-library',
+    'hp-labs',
+    'hungarian-academy-of-sciences',
+    'iab-technology-laboratory',
+    'ilo-library',
+    'institute-of-electrical-and-electronics-engineers',
+    'institute-of-scientific-and-technical-information',
+    'institute-of-scientific-and-technical-information-of-china',
+    'inter-university-consortium-for-political-and-social-research',
+    'international-commission-on-stratigraphy',
+    'laboratory-for-telecommunication-sciences',
+    'library-and-archives-canada',
+    'library-network-of-western-switzerland',
+    'library-of-congress',
+    'linux-foundation',
+    'mariano-moreno-national-library',
+    'metropolitan-museum-of-art',
+    'microsoft-research',
+    'ministry-of-justice',
+    'museum-of-the-city-of-rio-de-janeiro',
+    'national-library-of-australia',
+    'national-library-of-brazil',
+    'national-library-of-catalonia',
+    'national-library-of-colombia',
+    'national-library-of-finland',
+    'national-library-of-luxembourg',
+    'national-library-of-norway',
+    'national-library-of-portugal',
+    'national-library-of-romania',
+    'national-library-of-russia',
+    'national-library-of-the-czech-republic',
+    'national-library-of-uruguay',
+    'national-szechenyi-library',
+    'national-wildfire-coordinating-group',
+    'nfdi4culture',
+    'object-management-group',
+    'prime-minister-s-office',
+    'protein-information-resource',
+    'public-library-of-science',
+    'publications-office-of-the-european-union',
+    'regenstrief-institute',
+    'renaissance-computing-institute',
+    'rero',
+    'rhein-kreis-neuss',
+    'rimant-repertorium-instrumentorum-musicorum-antiquorum',
+    'royal-commission-on-the-historical-monuments-of-england',
+    'semantic-computing-research-group',
+    'sib-swiss-institute-of-bioinformatics',
+    'slovak-national-library',
+    'smithsonian-american-art-museum',
+    'sparna',
+    'stanford-university-school-of-medicine',
+    'state-treasury',
+    'swedish-competition-authority',
+    'swedish-institute-for-language-and-folklore',
+    'the-open-university',
+    'the-qa-company',
+    'united-nations-group-of-experts-on-geographical-names',
+    'united-states-national-library-of-medicine',
+    'university-of-bonn',
+    'university-of-maryland',
+    'university-of-north-carolina-at-chapel-hill',
+    'valencian-library',
+    'wikidata-editors',
+    'wikimedia-community',
+    'wikimedia-czech-republic',
+    'wikimedia-deutschland',
+    'wikimedia-uruguay',
+    'world-health-organization',
+})
+
 TASK42_SOURCE_KEYS = frozenset({
     "first-party-danish-bibliographic-centre",
     "first-party-embl-ebi",
@@ -107,13 +218,12 @@ def fixed_cohort() -> list[dict]:
     rows = [
         row for row in payload.get("organizations", [])
         if row.get("reviewStatus") == "evidence-reviewed"
-        and row.get("identifier") not in TASK39_PRODUCTION_12
-        and row.get("identifier") not in TASK41_FIXED_20
-        and row.get("identifier") not in TASK43_FIXED_8
-        and row.get("identifier") not in TASK44_FIXED_4
+        and row.get("identifier") in TASK42_ORGANIZATION_IDS
     ]
-    if len(rows) != 107:
-        raise AuditError(f"Task 42 cohort drifted: expected 107, found {len(rows)}")
+    actual = {row.get("identifier") for row in rows}
+    if len(rows) != 107 or actual != TASK42_ORGANIZATION_IDS:
+        missing = sorted(TASK42_ORGANIZATION_IDS - actual)
+        raise AuditError(f"Task 42 cohort drifted: expected 107, found {len(rows)}; missing: {missing}")
     linked = sum(bool(row.get("careersPage")) for row in rows)
     if linked != 85:
         raise AuditError(f"Task 42 careers-page baseline drifted: expected 85, found {linked}")

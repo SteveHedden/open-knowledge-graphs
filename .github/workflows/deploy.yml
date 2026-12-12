@@ -142,7 +142,7 @@ jobs:
 
       - name: Deploy rollback generation
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: ./.github/actions/deploy-pages-with-retry
         with:
           artifact_name: rollback-pages
 

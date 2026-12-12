@@ -2,6 +2,9 @@ name: Validate Catalog
 
 on:
   pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 10 * * *"
 
 permissions:
   contents: read
@@ -17,15 +20,35 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
+
+      - name: Fetch exact comparison and published snapshots
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
+        run: git fetch --no-tags --depth=1 origin "$BASE_SHA" refs/tags/catalog-current:refs/tags/catalog-current
 
       - name: Reject tracked private working records
         run: python3 scripts/publication_privacy.py
 
+      - name: Classify catalog-mention changes using the base branch policy
+        id: mention_scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+        shell: bash
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ] && git cat-file -e "$BASE_SHA:scripts/pr_validation_scope.py" 2>/dev/null; then
+            git show "$BASE_SHA:scripts/pr_validation_scope.py" > "$RUNNER_TEMP/pr-validation-scope.py"
+            python "$RUNNER_TEMP/pr-validation-scope.py" --repository . --base "$BASE_SHA" --output-file "$GITHUB_OUTPUT"
+          else
+            echo "mentions_only=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Classify UI-only changes using the base branch policy
         id: scope
+        if: github.event_name == 'pull_request'
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
         shell: bash
         run: |
           if git cat-file -e "$BASE_SHA:scripts/ui_release.py" 2>/dev/null; then
@@ -37,18 +60,20 @@ jobs:
 
       - name: Classify dedicated homepage release changes
         id: homepage_scope
+        if: github.event_name == 'pull_request'
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
         run: |
           python - <<'PYTHON'
           import os, subprocess
-          allowed = {'site/index.html', 'site/app.js', 'site/style.css', 'site/featured.json', 'site/contribute.js',
+          allowed = {'site/og-image.png', 'site/about.html', 'site/index.html', 'site/app.js', 'site/style.css', 'site/featured.json', 'site/contribute.js',
                      'scripts/homepage_release.py', 'tests/test_homepage_release.py',
                      'scripts/catalog_snapshot.py', 'tests/test_catalog_snapshot.py', 'tests/test_task22_workflows.py',
                      'tests/catalog_browser.test.js', 'docs/homepage-publishing.md',
                      '.github/workflows/publish-homepage.yml', '.github/workflows/validate.yml',
                      '.github/actions/deploy-pages-with-retry/action.yml',
-                     '.github/actions/deploy-pages-with-retry/retry-status.cjs'}
+                     '.github/actions/deploy-pages-with-retry/deploy.cjs',
+                     'tests/test_pages_deployment.py', 'tests/test_pages_deployment.cjs'}
           paths = set(subprocess.check_output(['git', 'diff', '--name-only', os.environ['BASE_SHA'], 'HEAD'], text=True).splitlines())
           homepage_only = bool(paths) and paths <= allowed and (any(p.startswith('site/') for p in paths) or 'scripts/homepage_release.py' in paths)
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
@@ -78,10 +103,14 @@ jobs:
           pip install -r requirements.txt
           pip install -r jobs/requirements.txt
 
+      - name: Run complete jobs suite for catalog-mention changes
+        if: steps.mention_scope.outputs.mentions_only == 'true'
+        run: python -m pytest jobs/tests -q -n 4 --dist loadfile --durations=10
+
       - name: Pin and verify published snapshot; build offline CI candidate
-        if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true'
+        if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true' && steps.mention_scope.outputs.mentions_only != 'true'
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
           PYTHONUNBUFFERED: "1"
         run: |
           published_sha=$(git rev-parse 'refs/tags/catalog-current^{commit}')
@@ -92,37 +121,37 @@ jobs:
 
       - name: Run regression tests
         working-directory: ${{ runner.temp }}/catalog-ci
-        if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true'
-        run: python -m unittest discover -s tests -v
+        if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true' && steps.mention_scope.outputs.mentions_only != 'true'
+        run: python -m pytest tests -q --durations=10
 
       - name: Run KG Jobs tests
         working-directory: ${{ runner.temp }}/catalog-ci
-        if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true'
-        run: python -m pytest jobs/tests -q --durations=10
+        if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true' && steps.mention_scope.outputs.mentions_only != 'true'
+        run: python -m pytest jobs/tests -q -n 4 --dist loadfile --durations=10
 
       - name: Run generation-aware API and Vectorize tests
         working-directory: ${{ runner.temp }}/catalog-ci
-        if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true'
+        if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true' && steps.mention_scope.outputs.mentions_only != 'true'
         run: npm --prefix api test
 
       - name: Run local MCP generation and fallback tests
         working-directory: ${{ runner.temp }}/catalog-ci
-        if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true'
+        if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true' && steps.mention_scope.outputs.mentions_only != 'true'
         run: python -m unittest discover -s mcp-server/tests -v
 
       - name: Validate catalog against the base branch
         working-directory: ${{ runner.temp }}/catalog-ci
-        if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true'
-        run: python scripts/validate_catalog.py --baseline-ref "${{ github.event.pull_request.base.sha }}"
+        if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true' && steps.mention_scope.outputs.mentions_only != 'true'
+        run: python scripts/validate_catalog.py --baseline-ref "${{ github.event.pull_request.base.sha || github.sha }}"
 
       - name: Validate shared classification evidence and projections
         working-directory: ${{ runner.temp }}/catalog-ci
-        if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true'
+        if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true' && steps.mention_scope.outputs.mentions_only != 'true'
         run: python scripts/validate_shared_tags.py
 
       - name: Verify transactional snapshot manifest
         working-directory: ${{ runner.temp }}/catalog-ci
-        if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true'
+        if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true' && steps.mention_scope.outputs.mentions_only != 'true'
         run: python scripts/catalog_snapshot.py verify --root .
 
       - name: Install UI validation dependencies
@@ -138,7 +167,7 @@ jobs:
       - name: Verify UI candidate against unchanged base datasets
         if: steps.scope.outputs.ui_only == 'true' && steps.homepage_scope.outputs.homepage_only != 'true'
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
         run: |
           git worktree add --detach "$RUNNER_TEMP/ui-baseline" "$BASE_SHA"
           python scripts/ui_release.py stage --repository . --baseline "$RUNNER_TEMP/ui-baseline" --destination "$RUNNER_TEMP/ui-candidate" --started-at "$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
@@ -147,6 +176,7 @@ jobs:
         if: steps.homepage_scope.outputs.homepage_only == 'true'
         run: |
           python -m unittest discover -s tests -p test_homepage_release.py -v
+          python -m unittest discover -s tests -p test_pages_deployment.py -v
           python -m unittest discover -s tests -p test_catalog_snapshot.py -v
           python -m unittest discover -s tests -p test_task22_workflows.py -v
           python scripts/homepage_release.py validate --source .

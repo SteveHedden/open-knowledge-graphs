@@ -54,7 +54,7 @@ def test_queries_request_declared_link_properties():
         assert 'wdt:P953 ?downloads' in query
 
 
-def test_optional_sections_are_safe_and_do_not_change_page_eligibility():
+def test_optional_sections_are_safe_and_documentation_can_supply_access():
     assert pages.render_resource_links({}) == ''
     item = {'title': 'Example', 'description': 'A sufficiently descriptive ontology.',
             'documentation': ['javascript:alert(1)', 'https://[bad', 'https://example.org/?a="quoted"&b=2'],
@@ -62,7 +62,10 @@ def test_optional_sections_are_safe_and_do_not_change_page_eligibility():
     html = pages.render_resource_links(item)
     assert 'javascript:' not in html and 'data:text/html' not in html and 'https://[bad' not in html
     assert '&quot;quoted&quot;&amp;b=2' in html
-    assert not pages.passes_content_filter(item)  # Links do not substitute for a homepage.
+    # Verified documentation is an existing access route; download-only links
+    # still cannot substitute for a homepage, repository or documentation.
+    assert pages.passes_content_filter(item)
+    assert not pages.passes_content_filter({**item, 'documentation': []})
 
 
 def test_catalog_validation_rejects_non_array_or_relative_link_values():
