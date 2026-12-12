@@ -712,9 +712,24 @@ def run_wdqs_query(session: requests.Session, query: str, label: str) -> list[di
 
         try:
             payload = response.json()
+        except ValueError as exc:
+            # WDQS can return a truncated/non-JSON body with a successful HTTP
+            # status. Retry within the same budget as transport/server failures;
+            # never accept the partial response or log its contents.
+            if attempt == MAX_REQUEST_ATTEMPTS:
+                raise WDQSError(f"{label}: malformed JSON response after retries") from exc
+            delay = float(BASE_BACKOFF_SECONDS * (2 ** (attempt - 1)))
+            logging.warning(
+                "%s: malformed JSON response (HTTP %s); retrying in %.1fs",
+                label, response.status_code, delay,
+            )
+            time.sleep(delay)
+            continue
+
+        try:
             return normalize_bindings(payload["results"]["bindings"])
         except (ValueError, KeyError, TypeError, AttributeError) as exc:
-            raise WDQSError(f"{label}: malformed JSON response") from exc
+            raise WDQSError(f"{label}: malformed JSON response structure") from exc
 
     raise WDQSError(f"{label}: request attempts exhausted")
 
