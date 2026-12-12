@@ -127,3 +127,46 @@ test("a later delete failure preserves earlier mutation IDs in the retiring audi
   assert.deepEqual(statuses.map(({ status }) => status), ["retiring", "retiring"]);
   assert.deepEqual(statuses.at(-1).mutationIds, ["mutation-1"]);
 });
+
+test("delayed deletion is reported pending and a later generation still gets cleaned", async () => {
+  const { CleanupPendingError } = await import('../src/retention.js');
+  const states = [], pending = [];
+  const result = await retireObsoleteGenerations({
+    vectorIds: ['G1:software:Q1', 'G2:software:Q2'], retainedGenerations: ['G3'],
+    pendingGenerations: [{generation_id: 'G1', retirement_mutation_ids: '["old"]', failure_reason: 'timeout'}],
+    markStatus: async state => states.push({...state, mutationIds: [...state.mutationIds]}),
+    deleteBatch: async () => 'new',
+    waitUntilAbsent: async ids => { if (ids[0].startsWith('G1:')) throw new CleanupPendingError('1 remains'); },
+    onPending: async state => pending.push(state),
+  });
+  assert.deepEqual(result.map(x => x.generationId), ['G2']);
+  assert.equal(pending[0].repeated, true);
+  assert.equal(pending[0].generationId, 'G1');
+  assert.deepEqual(states.filter(x => x.generationId === 'G1').at(-1).mutationIds, ['old', 'new']);
+  assert.equal(states.filter(x => x.generationId === 'G1').at(-1).status, 'retiring');
+});
+
+test("next run reconciles disappeared pending generations without deleting protected ones", async () => {
+  const states = [], deleted = [];
+  await retireObsoleteGenerations({
+    vectorIds: ['G3:software:Q3', 'G2:software:Q2'], retainedGenerations: ['G3', 'G2'],
+    pendingGenerations: ['G1','G2','G3'].map(generation_id => ({generation_id, retirement_mutation_ids: '["original"]'})),
+    markStatus: async state => states.push(state),
+    deleteBatch: async ids => deleted.push(ids), waitUntilAbsent: async ids => assert.deepEqual(ids, []),
+  });
+  assert.deepEqual(deleted, []);
+  assert.deepEqual([...new Set(states.map(x => x.generationId))], ['G1']);
+  assert.equal(states.at(-1).status, 'retired');
+  assert.deepEqual(states.at(-1).mutationIds, ['original']);
+});
+
+test("next run retries only remaining obsolete IDs", async () => {
+  const deleted = [];
+  await retireObsoleteGenerations({
+    vectorIds: ['G1:software:Q2', 'G2:software:Q3'], retainedGenerations: ['G2'],
+    pendingGenerations: [{generation_id: 'G1', retirement_mutation_ids: '[]', failure_reason: 'pending'}],
+    markStatus: async () => {}, deleteBatch: async ids => { deleted.push(ids); return 'retry'; },
+    waitUntilAbsent: async () => {},
+  });
+  assert.deepEqual(deleted, [['G1:software:Q2']]);
+});

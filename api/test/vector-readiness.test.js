@@ -147,3 +147,14 @@ test('cleanup preserves the original seeding error through retirement', t => {
     assert.equal(first({sql:`SELECT failure_reason FROM ${table} WHERE generation_id = ?`,params:['failed']}).failure_reason,'Missing vector');
   }
 });
+
+
+test('retiring inventory is isolated by embedding profile', t => {
+  const {db, run, prepare} = fixture(t);
+  const old = prepare(legacy), next = prepare(small);
+  run(old.retire({generationId: 'old', status: 'retiring', mutationIds: ['delete'], failureReason: 'pending'}));
+  run(next.retire({generationId: 'new', status: 'retiring', mutationIds: [], failureReason: null}));
+  const rows = q => db.prepare(q.sql).all(...q.params);
+  assert.deepEqual(rows(old.retiring()).map(x => x.generation_id), ['old']);
+  assert.deepEqual(rows(next.retiring()).map(x => x.generation_id), ['new']);
+});

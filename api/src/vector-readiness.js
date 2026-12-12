@@ -64,6 +64,9 @@ export function readinessQueries(profile = embeddingProfile()) {
             VALUES (?, ?, ?, ?) ON CONFLICT(profile_id) DO NOTHING`,
       params: [profile.id, profile.index, profile.model, profile.dimensions],
     },
+    retiring: () => query(
+      `SELECT generation_id, retirement_mutation_ids, failure_reason FROM ${table}
+       WHERE ${scope}status = 'retiring'`),
     current: (generationId) => query(
       `SELECT generation_id, status, vector_count, ontology_count, software_count, verified_at
        FROM ${table} WHERE ${scope}generation_id = ? LIMIT 1`, [generationId]),

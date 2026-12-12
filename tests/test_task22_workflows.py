@@ -347,9 +347,13 @@ class Task22WorkflowContractTests(unittest.TestCase):
             "Prune vector generations older than catalog-current and catalog-previous",
         )
         self.assertIn("id: prune_vectors", prune)
+        self.assertIn("steps.changes.outputs.changed == 'false'", prune)
+        setup = step_block(self.publish, "Set up Node for retained-generation cleanup")
+        self.assertIn("steps.changes.outputs.changed == 'false'", setup)
         self.assertIn("continue-on-error: true", prune)
         report = step_block(self.publish, "Report publication outcome")
         self.assertIn("vectorPruneOutcome", report)
+        self.assertIn("prune_vectors.outputs.cleanup_status", report)
         self.assertIn("Vector prune incomplete", report)
 
     def test_pull_request_ci_runs_api_mcp_and_workflow_contracts(self) -> None:

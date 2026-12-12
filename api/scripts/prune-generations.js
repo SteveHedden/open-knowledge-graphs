@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 
+import { appendFileSync } from "node:fs";
 import { visibilityBudget } from "../src/visibility-budget.js";
 import { fileURLToPath } from "node:url";
 import {
+  CleanupPendingError,
   MAX_DELETE_BATCH_SIZE,
   retireObsoleteGenerations,
 } from "../src/retention.js";
@@ -100,7 +102,7 @@ export async function waitUntilAbsent(ids, {
     if (!pending.size) return;
     await sleep(Math.max(0, Math.min(VERIFY_INTERVAL_MS, budget.deadline - now())));
   }
-  throw new Error(`Vector cleanup timed out: remaining=${pending.size} requested=${ids.length}${lastError ? ': '+lastError.message : ''}`);
+  throw new CleanupPendingError(`Vector cleanup timed out: remaining=${pending.size} requested=${ids.length}${lastError ? ': '+lastError.message : ''}`);
 }
 
 export async function main() {
@@ -112,19 +114,27 @@ export async function main() {
   const retained = retainedGenerations();
   await ensureReadinessTable();
   await assertRetainedReady(retained);
+  const query = readinessQueries(ACTIVE_PROFILE).retiring();
+  const result = await d1Query(query.sql, query.params);
+  const pendingGenerations = Array.isArray(result) ? result[0]?.results || [] : result?.results || [];
   const vectorIds = await listAllVectorIds();
+  let pending = 0;
   const retired = await retireObsoleteGenerations({
     vectorIds,
     retainedGenerations: retained,
+    pendingGenerations,
+    onPending: async ({ generationId, repeated, message }) => {
+      pending += 1;
+      const text = `${repeated ? "Persistent cleanup backlog" : "Cleanup pending"}: ${generationId}: ${message}. Will retry on the next publication run.`;
+      console.warn(`${process.env.GITHUB_ACTIONS ? (repeated ? "::error::" : "::warning::") : ""}${text.replace(/[\r\n]/g, " ")}`);
+      if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `- ${text}\n`);
+    },
     markStatus,
     deleteBatch,
     waitUntilAbsent,
   });
-  console.log(
-    retired.length
-      ? `Retired ${retired.length} old generations; retained ${retained.join(", ")}`
-      : `No obsolete generation-qualified vectors; retained ${retained.join(", ")}`
-  );
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `cleanup_status=${pending ? "pending" : "complete"}\n`);
+  console.log(`Cleanup: ${retired.length} retired, ${pending} pending; retained ${retained.join(", ")}`);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
