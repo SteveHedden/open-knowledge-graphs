@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T12:09:22Z",
+  "generatedAt": "2026-12-12T12:23:15Z",
   "items": [
     {
       "aliases": [],
@@ -6420,6 +6420,80 @@
         }
       ],
       "wikidataId": "https://www.wikidata.org/wiki/Q141978299"
+    },
+    {
+      "aliases": [],
+      "canonicalUrl": "https://openknowledgegraphs.com/software/burp/",
+      "categories": [],
+      "description": "Basic and Unassuming RML Processor",
+      "detailStatements": [
+        {
+          "label": "MIT License",
+          "property": "http://www.wikidata.org/entity/P275",
+          "propertyLabel": "copyright license",
+          "qualifiers": [],
+          "rank": "http://wikiba.se/ontology#NormalRank",
+          "statement": "http://www.wikidata.org/entity/statement/Q142467868-416c18fa-45df-47ac-ff6b-8c450e695ba3",
+          "value": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q334661"
+          }
+        },
+        {
+          "label": "https://github.com/kg-construct/BURP",
+          "property": "http://www.wikidata.org/entity/P1324",
+          "propertyLabel": "source code repository URL",
+          "qualifiers": [
+            {
+              "label": "Git",
+              "property": "http://www.wikidata.org/entity/P8423",
+              "propertyLabel": "version control system",
+              "value": {
+                "type": "uri",
+                "value": "http://www.wikidata.org/entity/Q186055"
+              }
+            },
+            {
+              "label": "GitHub",
+              "property": "http://www.wikidata.org/entity/P10627",
+              "propertyLabel": "web interface software",
+              "value": {
+                "type": "uri",
+                "value": "http://www.wikidata.org/entity/Q364"
+              }
+            }
+          ],
+          "rank": "http://wikiba.se/ontology#NormalRank",
+          "statement": "http://www.wikidata.org/entity/statement/Q142467868-48fd718b-49b1-2713-7513-d5456612ca7c",
+          "value": {
+            "type": "uri",
+            "value": "https://github.com/kg-construct/BURP"
+          }
+        }
+      ],
+      "licenses": [
+        "MIT License"
+      ],
+      "programmingLanguages": [
+        "Java"
+      ],
+      "sharedTags": {
+        "activities": [],
+        "assessment": {
+          "limitedText": true,
+          "status": "pending",
+          "vocabularyVersion": "1.0.0"
+        },
+        "domains": [],
+        "tools": []
+      },
+      "sourceRepo": "https://github.com/kg-construct/BURP",
+      "title": "BURP",
+      "types": [
+        "Software"
+      ],
+      "uses": [],
+      "wikidataId": "https://www.wikidata.org/wiki/Q142467868"
     },
     {
       "aliases": [],
@@ -15300,7 +15374,10 @@
         "fast-graphrag"
       ],
       "canonicalUrl": "https://openknowledgegraphs.com/software/fast-graphrag/",
-      "categories": [],
+      "categories": [
+        "General / Cross-domain"
+      ],
+      "category": "General / Cross-domain",
       "description": "software framework for knowledge graph construction and retrieval-augmented generation",
       "detailStatements": [
         {
@@ -15332,15 +15409,64 @@
         "MIT License"
       ],
       "sharedTags": {
-        "activities": [],
+        "activities": [
+          {
+            "broader": [
+              "https://openknowledgegraphs.com/vocabularies/activities/rag"
+            ],
+            "catalogPages": [],
+            "evidence": {
+              "field": "description",
+              "method": "human-review",
+              "phrase": "software framework for knowledge graph construction and retrieval-augmented generation",
+              "reviewState": "reviewed",
+              "source": "https://github.com/circlemind-ai/fast-graphrag/blob/23b3a1bef64338faf9f35c521a20465dbd09419f/README.md",
+              "vocabularyVersion": "1.0.0"
+            },
+            "id": "https://openknowledgegraphs.com/vocabularies/activities/graphrag",
+            "label": "GraphRAG"
+          },
+          {
+            "broader": [
+              "https://openknowledgegraphs.com/vocabularies/activities/knowledge-modeling"
+            ],
+            "catalogPages": [],
+            "evidence": {
+              "field": "description",
+              "method": "human-review",
+              "phrase": "software framework for knowledge graph construction and retrieval-augmented generation",
+              "reviewState": "reviewed",
+              "source": "https://github.com/circlemind-ai/fast-graphrag/blob/23b3a1bef64338faf9f35c521a20465dbd09419f/README.md",
+              "vocabularyVersion": "1.0.0"
+            },
+            "id": "https://openknowledgegraphs.com/vocabularies/activities/knowledge-graph-construction",
+            "label": "Knowledge graph construction"
+          }
+        ],
         "assessment": {
           "limitedText": false,
           "status": "pending",
           "vocabularyVersion": "1.0.0"
         },
-        "domains": [],
+        "domains": [
+          {
+            "broader": [],
+            "catalogPages": [],
+            "evidence": {
+              "field": "review",
+              "method": "human-review",
+              "phrase": "Reviewed primary project documentation for issue 635. The framework constructs graphs for retrieval and LLM grounding over user-supplied corpora across subject areas. Construction is an activity; the primary software type is AI Agent Tooling. No vertical domain is inferred from examples or benchmarks.",
+              "reviewState": "reviewed",
+              "source": "https://github.com/circlemind-ai/fast-graphrag/blob/23b3a1bef64338faf9f35c521a20465dbd09419f/README.md",
+              "vocabularyVersion": "1.0.0"
+            },
+            "id": "https://openknowledgegraphs.com/ontology#GeneralCrossDomain",
+            "label": "General / Cross-domain"
+          }
+        ],
         "tools": []
       },
+      "softwareType": "AI Agent Tooling",
       "sourceRepo": "https://github.com/circlemind-ai/fast-graphrag",
       "title": "Fast GraphRAG",
       "types": [
@@ -15957,6 +16083,9 @@
       "licenses": [
         "GNU Affero General Public License"
       ],
+      "programmingLanguages": [
+        "C++"
+      ],
       "releaseDate": "2026-08-12",
       "releaseDatePrecision": "day",
       "sharedTags": {
@@ -15980,7 +16109,7 @@
         ],
         "assessment": {
           "limitedText": true,
-          "status": "complete",
+          "status": "pending",
           "vocabularyVersion": "1.0.0"
         },
         "domains": [
@@ -16018,7 +16147,6 @@
           }
         ]
       },
-      "softwareType": "RDF Data Mapping / ETL",
       "sourceRepo": "https://github.com/wintechis/flex-rml",
       "title": "FlexRML",
       "types": [
@@ -16029,7 +16157,7 @@
           "id": "http://www.wikidata.org/entity/Q108249512",
           "sources": [
             {
-              "assignment": "https://openknowledgegraphs.com/tag-assignments/528b25926b20fe566d4979dfceac4d86f3b881825847164d09ff818b62f97986",
+              "assignment": "https://openknowledgegraphs.com/tag-assignments/45d977c1f77dbbdcd980c8a9f1aedd22797dd1bbc432bd7efb18b0da84507064",
               "field": "description",
               "kind": "classification",
               "method": "entity-match+contextual-v2:gpt-5.4-2026-03-05:source-boundaries-4",
@@ -20151,7 +20279,10 @@
         "graphifyy"
       ],
       "canonicalUrl": "https://openknowledgegraphs.com/software/graphify/",
-      "categories": [],
+      "categories": [
+        "Technology & Web"
+      ],
+      "category": "Technology & Web",
       "creators": [
         {
           "name": "Graphify Labs",
@@ -20338,21 +20469,100 @@
       "releaseDate": "2026-04-05",
       "releaseDatePrecision": "day",
       "sharedTags": {
-        "activities": [],
+        "activities": [
+          {
+            "broader": [],
+            "catalogPages": [],
+            "evidence": {
+              "field": "review",
+              "method": "human-review",
+              "phrase": "Reviewed primary project documentation for issue 635. The CLI produces a persistent queryable graph as a separate artifact; its codebase subject supports Technology & Web, and its agent-facing graph supplies persistent context.",
+              "reviewState": "reviewed",
+              "source": "https://github.com/Graphify-Labs/graphify/blob/10e7522ede1b4ddd1421bdc6c710988dfe9bc35a/README.md",
+              "vocabularyVersion": "1.0.0"
+            },
+            "id": "https://openknowledgegraphs.com/vocabularies/activities/agent-memory",
+            "label": "AI agent memory and context"
+          },
+          {
+            "broader": [
+              "https://openknowledgegraphs.com/vocabularies/activities/knowledge-modeling"
+            ],
+            "catalogPages": [],
+            "evidence": {
+              "field": "review",
+              "method": "human-review",
+              "phrase": "Reviewed primary project documentation for issue 635. The CLI produces a persistent queryable graph as a separate artifact; its codebase subject supports Technology & Web, and its agent-facing graph supplies persistent context.",
+              "reviewState": "reviewed",
+              "source": "https://github.com/Graphify-Labs/graphify/blob/10e7522ede1b4ddd1421bdc6c710988dfe9bc35a/README.md",
+              "vocabularyVersion": "1.0.0"
+            },
+            "id": "https://openknowledgegraphs.com/vocabularies/activities/knowledge-graph-construction",
+            "label": "Knowledge graph construction"
+          }
+        ],
         "assessment": {
           "limitedText": false,
           "status": "pending",
           "vocabularyVersion": "1.0.0"
         },
-        "domains": [],
-        "tools": []
+        "domains": [
+          {
+            "broader": [],
+            "catalogPages": [],
+            "evidence": {
+              "field": "review",
+              "method": "human-review",
+              "phrase": "Reviewed primary project documentation for issue 635. The CLI produces a persistent queryable graph as a separate artifact; its codebase subject supports Technology & Web, and its agent-facing graph supplies persistent context.",
+              "reviewState": "reviewed",
+              "source": "https://github.com/Graphify-Labs/graphify/blob/10e7522ede1b4ddd1421bdc6c710988dfe9bc35a/README.md",
+              "vocabularyVersion": "1.0.0"
+            },
+            "id": "https://openknowledgegraphs.com/ontology#TechnologyWeb",
+            "label": "Technology & Web"
+          }
+        ],
+        "tools": [
+          {
+            "broader": [],
+            "catalogPages": [],
+            "evidence": {
+              "field": "programmingLanguages",
+              "method": "human-review",
+              "phrase": "Python",
+              "reviewState": "reviewed",
+              "source": "https://github.com/Graphify-Labs/graphify/blob/10e7522ede1b4ddd1421bdc6c710988dfe9bc35a/README.md",
+              "vocabularyVersion": "1.0.0"
+            },
+            "id": "https://openknowledgegraphs.com/entities/python",
+            "label": "Python"
+          }
+        ]
       },
+      "softwareType": "Knowledge Graph Construction",
       "sourceRepo": "https://github.com/Graphify-Labs/graphify",
       "title": "Graphify",
       "types": [
         "Software"
       ],
-      "uses": [],
+      "uses": [
+        {
+          "id": "https://openknowledgegraphs.com/entities/python",
+          "sources": [
+            {
+              "assignment": "https://openknowledgegraphs.com/tag-assignments/af5ff558ae2a0837ed443517172b93e506aac5e986c7766d0b442a8b09e83e9d",
+              "field": "programmingLanguages",
+              "kind": "classification",
+              "method": "human-review",
+              "quote": "Python",
+              "relation": "supports",
+              "reviewState": "reviewed",
+              "source": "https://github.com/Graphify-Labs/graphify/blob/10e7522ede1b4ddd1421bdc6c710988dfe9bc35a/README.md",
+              "target": "https://openknowledgegraphs.com/entities/python"
+            }
+          ]
+        }
+      ],
       "wikidataId": "https://www.wikidata.org/wiki/Q141604074"
     },
     {
@@ -21085,7 +21295,7 @@
           "id": "http://www.wikidata.org/entity/Q54872",
           "sources": [
             {
-              "assignment": "https://openknowledgegraphs.com/tag-assignments/275c0ee07d3d93f7230eddd60a1d86312d6513b348f0b7a4130d44014273727e",
+              "assignment": "https://openknowledgegraphs.com/tag-assignments/10ab370035903a6e2069f2161ce75a16417f20a3fc9a9a868844a292301998fa",
               "field": "description",
               "kind": "classification",
               "method": "human-review",
@@ -21101,7 +21311,7 @@
           "id": "https://openknowledgegraphs.com/entities/javascript",
           "sources": [
             {
-              "assignment": "https://openknowledgegraphs.com/tag-assignments/f0bbc2e078542885fed25c09193cca22ed58326249c8f8f30bb8d35fe1ccd95f",
+              "assignment": "https://openknowledgegraphs.com/tag-assignments/b958fdbb38e3ab1857e3d2631e8c9474631eadccbcb67ba249399c52e603a416",
               "field": "description",
               "kind": "classification",
               "method": "human-review",
@@ -22647,7 +22857,10 @@
         "HippoRAG 2"
       ],
       "canonicalUrl": "https://openknowledgegraphs.com/software/hipporag/",
-      "categories": [],
+      "categories": [
+        "General / Cross-domain"
+      ],
+      "category": "General / Cross-domain",
       "description": "software framework for knowledge graph construction and retrieval-augmented generation",
       "detailStatements": [
         {
@@ -22683,15 +22896,64 @@
         "MIT License"
       ],
       "sharedTags": {
-        "activities": [],
+        "activities": [
+          {
+            "broader": [
+              "https://openknowledgegraphs.com/vocabularies/activities/rag"
+            ],
+            "catalogPages": [],
+            "evidence": {
+              "field": "description",
+              "method": "human-review",
+              "phrase": "software framework for knowledge graph construction and retrieval-augmented generation",
+              "reviewState": "reviewed",
+              "source": "https://github.com/OSU-NLP-Group/HippoRAG/blob/d5c8329422e0a0b834a15874545cb6a74b4f9b26/README.md",
+              "vocabularyVersion": "1.0.0"
+            },
+            "id": "https://openknowledgegraphs.com/vocabularies/activities/graphrag",
+            "label": "GraphRAG"
+          },
+          {
+            "broader": [
+              "https://openknowledgegraphs.com/vocabularies/activities/knowledge-modeling"
+            ],
+            "catalogPages": [],
+            "evidence": {
+              "field": "description",
+              "method": "human-review",
+              "phrase": "software framework for knowledge graph construction and retrieval-augmented generation",
+              "reviewState": "reviewed",
+              "source": "https://github.com/OSU-NLP-Group/HippoRAG/blob/d5c8329422e0a0b834a15874545cb6a74b4f9b26/README.md",
+              "vocabularyVersion": "1.0.0"
+            },
+            "id": "https://openknowledgegraphs.com/vocabularies/activities/knowledge-graph-construction",
+            "label": "Knowledge graph construction"
+          }
+        ],
         "assessment": {
           "limitedText": false,
           "status": "pending",
           "vocabularyVersion": "1.0.0"
         },
-        "domains": [],
+        "domains": [
+          {
+            "broader": [],
+            "catalogPages": [],
+            "evidence": {
+              "field": "review",
+              "method": "human-review",
+              "phrase": "Reviewed primary project documentation for issue 635. The framework constructs graphs for retrieval and LLM grounding over user-supplied corpora across subject areas. Construction is an activity; the primary software type is AI Agent Tooling. No vertical domain is inferred from examples or benchmarks.",
+              "reviewState": "reviewed",
+              "source": "https://github.com/OSU-NLP-Group/HippoRAG/blob/d5c8329422e0a0b834a15874545cb6a74b4f9b26/README.md",
+              "vocabularyVersion": "1.0.0"
+            },
+            "id": "https://openknowledgegraphs.com/ontology#GeneralCrossDomain",
+            "label": "General / Cross-domain"
+          }
+        ],
         "tools": []
       },
+      "softwareType": "AI Agent Tooling",
       "sourceRepo": "https://github.com/OSU-NLP-Group/HippoRAG",
       "title": "HippoRAG",
       "types": [
@@ -23171,7 +23433,10 @@
     {
       "aliases": [],
       "canonicalUrl": "https://openknowledgegraphs.com/software/hpo-explorer/",
-      "categories": [],
+      "categories": [
+        "Healthcare"
+      ],
+      "category": "Healthcare",
       "description": "Java software prototype for querying Human Phenotype Ontology terms and their ancestor relationships",
       "detailStatements": [
         {
@@ -23208,7 +23473,24 @@
           "status": "pending",
           "vocabularyVersion": "1.0.0"
         },
-        "domains": [],
+        "domains": [
+          {
+            "broader": [
+              "https://openknowledgegraphs.com/ontology#LifeSciencesHealthcare"
+            ],
+            "catalogPages": [],
+            "evidence": {
+              "field": "description",
+              "method": "human-review",
+              "phrase": "Human Phenotype Ontology terms",
+              "reviewState": "reviewed",
+              "source": "https://github.com/openknowledgegraphs/open-knowledge-graphs/issues/555",
+              "vocabularyVersion": "1.0.0"
+            },
+            "id": "https://openknowledgegraphs.com/ontology#Healthcare",
+            "label": "Healthcare"
+          }
+        ],
         "tools": []
       },
       "sourceRepo": "https://github.com/EduardVar/HPO-Explorer",
@@ -25976,7 +26258,10 @@
         "openspg-kag"
       ],
       "canonicalUrl": "https://openknowledgegraphs.com/software/kag/",
-      "categories": [],
+      "categories": [
+        "General / Cross-domain"
+      ],
+      "category": "General / Cross-domain",
       "description": "software framework for knowledge graph construction and retrieval-augmented generation",
       "detailStatements": [
         {
@@ -26011,15 +26296,64 @@
         "Apache License 2.0"
       ],
       "sharedTags": {
-        "activities": [],
+        "activities": [
+          {
+            "broader": [
+              "https://openknowledgegraphs.com/vocabularies/activities/rag"
+            ],
+            "catalogPages": [],
+            "evidence": {
+              "field": "description",
+              "method": "human-review",
+              "phrase": "software framework for knowledge graph construction and retrieval-augmented generation",
+              "reviewState": "reviewed",
+              "source": "https://github.com/OpenSPG/KAG/blob/e162ce1884ae9f5d7357091f18be9d2d722c5834/README.md",
+              "vocabularyVersion": "1.0.0"
+            },
+            "id": "https://openknowledgegraphs.com/vocabularies/activities/graphrag",
+            "label": "GraphRAG"
+          },
+          {
+            "broader": [
+              "https://openknowledgegraphs.com/vocabularies/activities/knowledge-modeling"
+            ],
+            "catalogPages": [],
+            "evidence": {
+              "field": "description",
+              "method": "human-review",
+              "phrase": "software framework for knowledge graph construction and retrieval-augmented generation",
+              "reviewState": "reviewed",
+              "source": "https://github.com/OpenSPG/KAG/blob/e162ce1884ae9f5d7357091f18be9d2d722c5834/README.md",
+              "vocabularyVersion": "1.0.0"
+            },
+            "id": "https://openknowledgegraphs.com/vocabularies/activities/knowledge-graph-construction",
+            "label": "Knowledge graph construction"
+          }
+        ],
         "assessment": {
           "limitedText": false,
           "status": "pending",
           "vocabularyVersion": "1.0.0"
         },
-        "domains": [],
+        "domains": [
+          {
+            "broader": [],
+            "catalogPages": [],
+            "evidence": {
+              "field": "review",
+              "method": "human-review",
+              "phrase": "Reviewed primary project documentation for issue 635. The framework constructs graphs for retrieval and LLM grounding over user-supplied corpora across subject areas. Construction is an activity; the primary software type is AI Agent Tooling. No vertical domain is inferred from examples or benchmarks.",
+              "reviewState": "reviewed",
+              "source": "https://github.com/OpenSPG/KAG/blob/e162ce1884ae9f5d7357091f18be9d2d722c5834/README.md",
+              "vocabularyVersion": "1.0.0"
+            },
+            "id": "https://openknowledgegraphs.com/ontology#GeneralCrossDomain",
+            "label": "General / Cross-domain"
+          }
+        ],
         "tools": []
       },
+      "softwareType": "AI Agent Tooling",
       "sourceRepo": "https://github.com/OpenSPG/KAG",
       "title": "KAG",
       "types": [
@@ -28501,7 +28835,10 @@
         "lightrag-hku"
       ],
       "canonicalUrl": "https://openknowledgegraphs.com/software/lightrag/",
-      "categories": [],
+      "categories": [
+        "General / Cross-domain"
+      ],
+      "category": "General / Cross-domain",
       "description": "software framework for knowledge graph construction and retrieval-augmented generation",
       "detailStatements": [
         {
@@ -28536,15 +28873,64 @@
         "MIT License"
       ],
       "sharedTags": {
-        "activities": [],
+        "activities": [
+          {
+            "broader": [
+              "https://openknowledgegraphs.com/vocabularies/activities/rag"
+            ],
+            "catalogPages": [],
+            "evidence": {
+              "field": "description",
+              "method": "human-review",
+              "phrase": "software framework for knowledge graph construction and retrieval-augmented generation",
+              "reviewState": "reviewed",
+              "source": "https://github.com/HKUDS/LightRAG/blob/f33d049d5f0355aa2273afc13fd06df9244b780d/README.md",
+              "vocabularyVersion": "1.0.0"
+            },
+            "id": "https://openknowledgegraphs.com/vocabularies/activities/graphrag",
+            "label": "GraphRAG"
+          },
+          {
+            "broader": [
+              "https://openknowledgegraphs.com/vocabularies/activities/knowledge-modeling"
+            ],
+            "catalogPages": [],
+            "evidence": {
+              "field": "description",
+              "method": "human-review",
+              "phrase": "software framework for knowledge graph construction and retrieval-augmented generation",
+              "reviewState": "reviewed",
+              "source": "https://github.com/HKUDS/LightRAG/blob/f33d049d5f0355aa2273afc13fd06df9244b780d/README.md",
+              "vocabularyVersion": "1.0.0"
+            },
+            "id": "https://openknowledgegraphs.com/vocabularies/activities/knowledge-graph-construction",
+            "label": "Knowledge graph construction"
+          }
+        ],
         "assessment": {
           "limitedText": false,
           "status": "pending",
           "vocabularyVersion": "1.0.0"
         },
-        "domains": [],
+        "domains": [
+          {
+            "broader": [],
+            "catalogPages": [],
+            "evidence": {
+              "field": "review",
+              "method": "human-review",
+              "phrase": "Reviewed primary project documentation for issue 635. The framework constructs graphs for retrieval and LLM grounding over user-supplied corpora across subject areas. Construction is an activity; the primary software type is AI Agent Tooling. No vertical domain is inferred from examples or benchmarks.",
+              "reviewState": "reviewed",
+              "source": "https://github.com/HKUDS/LightRAG/blob/f33d049d5f0355aa2273afc13fd06df9244b780d/README.md",
+              "vocabularyVersion": "1.0.0"
+            },
+            "id": "https://openknowledgegraphs.com/ontology#GeneralCrossDomain",
+            "label": "General / Cross-domain"
+          }
+        ],
         "tools": []
       },
+      "softwareType": "AI Agent Tooling",
       "sourceRepo": "https://github.com/HKUDS/LightRAG",
       "title": "LightRAG",
       "types": [
@@ -28767,6 +29153,7 @@
       "licenses": [
         "MIT License"
       ],
+      "partOf": "OpenLink AI Agent Skills Collection",
       "sharedTags": {
         "activities": [],
         "assessment": {
@@ -30677,6 +31064,120 @@
       ],
       "uses": [],
       "wikidataId": "https://www.wikidata.org/wiki/Q140706220"
+    },
+    {
+      "aliases": [
+        "mappingloom-rs, AlgeMapLoom, AlgeMapLoom-rs"
+      ],
+      "canonicalUrl": "https://openknowledgegraphs.com/software/mappingloom/",
+      "categories": [],
+      "description": "CLI translator from RML and ShExML to mapping algebra",
+      "detailStatements": [
+        {
+          "label": "https://github.com/RMLio/mappingloom-rs",
+          "property": "http://www.wikidata.org/entity/P1324",
+          "propertyLabel": "source code repository URL",
+          "qualifiers": [],
+          "rank": "http://wikiba.se/ontology#NormalRank",
+          "statement": "http://www.wikidata.org/entity/statement/Q142468290-34da207a-4510-5593-5474-a2f36f1d0802",
+          "value": {
+            "type": "uri",
+            "value": "https://github.com/RMLio/mappingloom-rs"
+          }
+        },
+        {
+          "label": "MIT License",
+          "property": "http://www.wikidata.org/entity/P275",
+          "propertyLabel": "copyright license",
+          "qualifiers": [],
+          "rank": "http://wikiba.se/ontology#NormalRank",
+          "statement": "http://www.wikidata.org/entity/statement/Q142468290-44ae5349-459d-8fa1-6be7-459cb15f27f8",
+          "value": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q334661"
+          }
+        }
+      ],
+      "licenses": [
+        "MIT License"
+      ],
+      "programmingLanguages": [
+        "Rust"
+      ],
+      "sharedTags": {
+        "activities": [],
+        "assessment": {
+          "limitedText": true,
+          "status": "pending",
+          "vocabularyVersion": "1.0.0"
+        },
+        "domains": [],
+        "tools": []
+      },
+      "sourceRepo": "https://github.com/RMLio/mappingloom-rs",
+      "title": "MappingLoom",
+      "types": [
+        "Software"
+      ],
+      "uses": [],
+      "wikidataId": "https://www.wikidata.org/wiki/Q142468290"
+    },
+    {
+      "aliases": [
+        "MappingWeaver-Java"
+      ],
+      "canonicalUrl": "https://openknowledgegraphs.com/software/mappingweaver/",
+      "categories": [],
+      "description": "A data-to-RDF mapping engine powered by MappingLoom.",
+      "detailStatements": [
+        {
+          "label": "MIT License",
+          "property": "http://www.wikidata.org/entity/P275",
+          "propertyLabel": "copyright license",
+          "qualifiers": [],
+          "rank": "http://wikiba.se/ontology#NormalRank",
+          "statement": "http://www.wikidata.org/entity/statement/Q142468223-47d396d6-4a64-1360-53c5-88749b3ef5d5",
+          "value": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q334661"
+          }
+        },
+        {
+          "label": "https://github.com/RMLio/MappingWeaver-java",
+          "property": "http://www.wikidata.org/entity/P1324",
+          "propertyLabel": "source code repository URL",
+          "qualifiers": [],
+          "rank": "http://wikiba.se/ontology#NormalRank",
+          "statement": "http://www.wikidata.org/entity/statement/Q142468223-5876be22-4f91-80f1-73e6-36fc241906ef",
+          "value": {
+            "type": "uri",
+            "value": "https://github.com/RMLio/MappingWeaver-java"
+          }
+        }
+      ],
+      "licenses": [
+        "MIT License"
+      ],
+      "programmingLanguages": [
+        "Java"
+      ],
+      "sharedTags": {
+        "activities": [],
+        "assessment": {
+          "limitedText": true,
+          "status": "pending",
+          "vocabularyVersion": "1.0.0"
+        },
+        "domains": [],
+        "tools": []
+      },
+      "sourceRepo": "https://github.com/RMLio/MappingWeaver-java",
+      "title": "MappingWeaver",
+      "types": [
+        "Software"
+      ],
+      "uses": [],
+      "wikidataId": "https://www.wikidata.org/wiki/Q142468223"
     },
     {
       "aliases": [
@@ -37860,7 +38361,10 @@
         "OntoCode Ontology Platform"
       ],
       "canonicalUrl": "https://openknowledgegraphs.com/software/ontocode-studio/",
-      "categories": [],
+      "categories": [
+        "Technology & Web"
+      ],
+      "category": "Technology & Web",
       "description": "OWL and RDF ontology editing platform with web, desktop and Visual Studio Code interfaces",
       "detailStatements": [
         {
@@ -37914,9 +38418,25 @@
           "status": "pending",
           "vocabularyVersion": "1.0.0"
         },
-        "domains": [],
+        "domains": [
+          {
+            "broader": [],
+            "catalogPages": [],
+            "evidence": {
+              "field": "description",
+              "method": "human-review",
+              "phrase": "OWL and RDF ontology editing platform with web, desktop and Visual Studio Code interfaces",
+              "reviewState": "reviewed",
+              "source": "https://openknowledgegraphs.com/software/ontocode-studio/",
+              "vocabularyVersion": "1.0.0"
+            },
+            "id": "https://openknowledgegraphs.com/ontology#TechnologyWeb",
+            "label": "Technology & Web"
+          }
+        ],
         "tools": []
       },
+      "softwareType": "Ontology Engineering",
       "sourceRepo": "https://github.com/The-Self-Research-Institute/ontocode",
       "title": "OntoCode Studio",
       "types": [
@@ -43067,6 +43587,70 @@
         }
       ],
       "wikidataId": "https://www.wikidata.org/wiki/Q138644309"
+    },
+    {
+      "aliases": [
+        "OPAL AI Agent Skills Collection"
+      ],
+      "canonicalUrl": "https://openknowledgegraphs.com/software/openlink-ai-agent-skills-collection/",
+      "categories": [],
+      "creators": [
+        {
+          "name": "OpenLink Software",
+          "type": "Organization",
+          "wikidataId": "https://www.wikidata.org/wiki/Q5848375"
+        }
+      ],
+      "description": "collection of reusable AI agent skills for RDF, Linked Data and knowledge graph workflows",
+      "detailStatements": [
+        {
+          "label": "MIT License",
+          "property": "http://www.wikidata.org/entity/P275",
+          "propertyLabel": "copyright license",
+          "qualifiers": [],
+          "rank": "http://wikiba.se/ontology#NormalRank",
+          "statement": "http://www.wikidata.org/entity/statement/Q142501510-05AF8B3D-7A29-4262-A38C-9983BA7DB67E",
+          "value": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q334661"
+          }
+        },
+        {
+          "label": "https://github.com/OpenLinkSoftware/ai-agent-skills",
+          "property": "http://www.wikidata.org/entity/P1324",
+          "propertyLabel": "source code repository URL",
+          "qualifiers": [],
+          "rank": "http://wikiba.se/ontology#NormalRank",
+          "statement": "http://www.wikidata.org/entity/statement/Q142501510-37BEC682-43CE-446D-9453-57DC56B6EC99",
+          "value": {
+            "type": "uri",
+            "value": "https://github.com/OpenLinkSoftware/ai-agent-skills"
+          }
+        }
+      ],
+      "documentation": [
+        "https://github.com/OpenLinkSoftware/ai-agent-skills/blob/main/README.md"
+      ],
+      "licenses": [
+        "MIT License"
+      ],
+      "sharedTags": {
+        "activities": [],
+        "assessment": {
+          "limitedText": false,
+          "status": "pending",
+          "vocabularyVersion": "1.0.0"
+        },
+        "domains": [],
+        "tools": []
+      },
+      "sourceRepo": "https://github.com/OpenLinkSoftware/ai-agent-skills",
+      "title": "OpenLink AI Agent Skills Collection",
+      "types": [
+        "Software"
+      ],
+      "uses": [],
+      "wikidataId": "https://www.wikidata.org/wiki/Q142501510"
     },
     {
       "aliases": [],
@@ -49891,6 +50475,61 @@
       "wikidataId": "https://www.wikidata.org/wiki/Q135466410"
     },
     {
+      "aliases": [],
+      "canonicalUrl": "https://openknowledgegraphs.com/software/pyrml/",
+      "categories": [],
+      "description": "pyRML is a Python based engine for processing RML files.",
+      "detailStatements": [
+        {
+          "label": "https://github.com/anuzzolese/pyrml",
+          "property": "http://www.wikidata.org/entity/P1324",
+          "propertyLabel": "source code repository URL",
+          "qualifiers": [],
+          "rank": "http://wikiba.se/ontology#NormalRank",
+          "statement": "http://www.wikidata.org/entity/statement/Q142468352-cc4d30f5-4c3a-0e66-ea35-0b23086acaa6",
+          "value": {
+            "type": "uri",
+            "value": "https://github.com/anuzzolese/pyrml"
+          }
+        },
+        {
+          "label": "Apache License 2.0",
+          "property": "http://www.wikidata.org/entity/P275",
+          "propertyLabel": "copyright license",
+          "qualifiers": [],
+          "rank": "http://wikiba.se/ontology#NormalRank",
+          "statement": "http://www.wikidata.org/entity/statement/Q142468352-e3939fe4-44e0-2cbe-0353-a2ee869d1226",
+          "value": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q13785927"
+          }
+        }
+      ],
+      "licenses": [
+        "Apache License 2.0"
+      ],
+      "programmingLanguages": [
+        "Python"
+      ],
+      "sharedTags": {
+        "activities": [],
+        "assessment": {
+          "limitedText": true,
+          "status": "pending",
+          "vocabularyVersion": "1.0.0"
+        },
+        "domains": [],
+        "tools": []
+      },
+      "sourceRepo": "https://github.com/anuzzolese/pyrml",
+      "title": "pyRML",
+      "types": [
+        "Software"
+      ],
+      "uses": [],
+      "wikidataId": "https://www.wikidata.org/wiki/Q142468352"
+    },
+    {
       "aliases": [
         "PySHACL",
         "pyshacl"
@@ -52009,7 +52648,7 @@
           "id": "https://openknowledgegraphs.com/entities/python",
           "sources": [
             {
-              "assignment": "https://openknowledgegraphs.com/tag-assignments/19168f134be8a0a0d3681c25a9d3b391d7704084d6e9b7365b6b8cb29ae67e67",
+              "assignment": "https://openknowledgegraphs.com/tag-assignments/b1e7355aae304a32b3af49b1d0adede22192fd55fc90f54aa788a9055244b9bb",
               "field": "description",
               "kind": "classification",
               "method": "human-review",
@@ -52585,6 +53224,64 @@
       "wikidataId": "https://www.wikidata.org/wiki/Q124653458"
     },
     {
+      "aliases": [],
+      "canonicalUrl": "https://openknowledgegraphs.com/software/rdf-to-text/",
+      "categories": [],
+      "description": "JavaScript library for translating RDF datasets into human-language text",
+      "detailStatements": [
+        {
+          "label": "https://github.com/doga/rdf-to-text",
+          "property": "http://www.wikidata.org/entity/P1324",
+          "propertyLabel": "source code repository URL",
+          "qualifiers": [],
+          "rank": "http://wikiba.se/ontology#NormalRank",
+          "statement": "http://www.wikidata.org/entity/statement/Q142501823-28BE83F4-F956-4825-AFF3-8F76057B6311",
+          "value": {
+            "type": "uri",
+            "value": "https://github.com/doga/rdf-to-text"
+          }
+        },
+        {
+          "label": "Apache License 2.0",
+          "property": "http://www.wikidata.org/entity/P275",
+          "propertyLabel": "copyright license",
+          "qualifiers": [],
+          "rank": "http://wikiba.se/ontology#NormalRank",
+          "statement": "http://www.wikidata.org/entity/statement/Q142501823-9EEC1098-FF27-42A3-BDD8-40BF30B31169",
+          "value": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q13785927"
+          }
+        }
+      ],
+      "documentation": [
+        "https://github.com/doga/rdf-to-text/blob/main/README.md"
+      ],
+      "licenses": [
+        "Apache License 2.0"
+      ],
+      "programmingLanguages": [
+        "JavaScript"
+      ],
+      "sharedTags": {
+        "activities": [],
+        "assessment": {
+          "limitedText": true,
+          "status": "pending",
+          "vocabularyVersion": "1.0.0"
+        },
+        "domains": [],
+        "tools": []
+      },
+      "sourceRepo": "https://github.com/doga/rdf-to-text",
+      "title": "RDF to text",
+      "types": [
+        "Software"
+      ],
+      "uses": [],
+      "wikidataId": "https://www.wikidata.org/wiki/Q142501823"
+    },
+    {
       "aliases": [
         "OpenRefine RDF extension",
         "RDF Transform for OpenRefine"
@@ -52825,6 +53522,89 @@
         }
       ],
       "wikidataId": "https://www.wikidata.org/wiki/Q140646519"
+    },
+    {
+      "aliases": [],
+      "canonicalUrl": "https://openknowledgegraphs.com/software/rdf-viewer/",
+      "categories": [],
+      "description": "browser extension that displays RDF ontologies and datasets as human-readable HTML",
+      "detailStatements": [
+        {
+          "label": "Apache License 2.0",
+          "property": "http://www.wikidata.org/entity/P275",
+          "propertyLabel": "copyright license",
+          "qualifiers": [],
+          "rank": "http://wikiba.se/ontology#NormalRank",
+          "statement": "http://www.wikidata.org/entity/statement/Q142501825-75D05AD8-1867-4AC8-B508-72EA73EC5B7F",
+          "value": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q13785927"
+          }
+        },
+        {
+          "label": "https://chromewebstore.google.com/detail/rdf-viewer/faagocbckgmgaihajdohdogcjglpeccc",
+          "property": "http://www.wikidata.org/entity/P856",
+          "propertyLabel": "official website",
+          "qualifiers": [],
+          "rank": "http://wikiba.se/ontology#NormalRank",
+          "statement": "http://www.wikidata.org/entity/statement/Q142501825-C011DC78-B33F-4986-ABE2-61C92C90A110",
+          "value": {
+            "type": "uri",
+            "value": "https://chromewebstore.google.com/detail/rdf-viewer/faagocbckgmgaihajdohdogcjglpeccc"
+          }
+        },
+        {
+          "label": "https://github.com/doga/rdf-viewer-chrome-extension",
+          "property": "http://www.wikidata.org/entity/P1324",
+          "propertyLabel": "source code repository URL",
+          "qualifiers": [],
+          "rank": "http://wikiba.se/ontology#NormalRank",
+          "statement": "http://www.wikidata.org/entity/statement/Q142501825-E139E38A-5BE8-47D4-BB32-2D86C769C86B",
+          "value": {
+            "type": "uri",
+            "value": "https://github.com/doga/rdf-viewer-chrome-extension"
+          }
+        }
+      ],
+      "documentation": [
+        "https://github.com/doga/rdf-viewer-chrome-extension/blob/main/README.md"
+      ],
+      "homepage": "https://chromewebstore.google.com/detail/rdf-viewer/faagocbckgmgaihajdohdogcjglpeccc",
+      "licenses": [
+        "Apache License 2.0"
+      ],
+      "programmingLanguages": [
+        "JavaScript"
+      ],
+      "sharedTags": {
+        "activities": [],
+        "assessment": {
+          "limitedText": false,
+          "status": "pending",
+          "vocabularyVersion": "1.0.0"
+        },
+        "domains": [],
+        "tools": []
+      },
+      "sourceRepo": "https://github.com/doga/rdf-viewer-chrome-extension",
+      "title": "RDF Viewer",
+      "types": [
+        "Software"
+      ],
+      "uses": [
+        {
+          "id": "http://www.wikidata.org/entity/Q142501823",
+          "sources": [
+            {
+              "kind": "wikidata",
+              "predicate": "http://www.wikidata.org/prop/direct/P2283",
+              "source": "https://www.wikidata.org/wiki/Q142501825",
+              "target": "http://www.wikidata.org/entity/Q142501823"
+            }
+          ]
+        }
+      ],
+      "wikidataId": "https://www.wikidata.org/wiki/Q142501825"
     },
     {
       "aliases": [],
@@ -57204,6 +57984,74 @@
     },
     {
       "aliases": [],
+      "canonicalUrl": "https://openknowledgegraphs.com/software/rete/",
+      "categories": [],
+      "description": "software for publishing and querying RDF graphs in standalone files",
+      "detailStatements": [
+        {
+          "label": "https://caviri.github.io/rete/",
+          "property": "http://www.wikidata.org/entity/P856",
+          "propertyLabel": "official website",
+          "qualifiers": [],
+          "rank": "http://wikiba.se/ontology#NormalRank",
+          "statement": "http://www.wikidata.org/entity/statement/Q142502299-12CB01C7-3120-4225-B556-67F38F05B6D2",
+          "value": {
+            "type": "uri",
+            "value": "https://caviri.github.io/rete/"
+          }
+        },
+        {
+          "label": "Apache License 2.0",
+          "property": "http://www.wikidata.org/entity/P275",
+          "propertyLabel": "copyright license",
+          "qualifiers": [],
+          "rank": "http://wikiba.se/ontology#NormalRank",
+          "statement": "http://www.wikidata.org/entity/statement/Q142502299-7E1FD294-07BD-44E3-9595-047384E23B1C",
+          "value": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q13785927"
+          }
+        },
+        {
+          "label": "https://github.com/caviri/rete",
+          "property": "http://www.wikidata.org/entity/P1324",
+          "propertyLabel": "source code repository URL",
+          "qualifiers": [],
+          "rank": "http://wikiba.se/ontology#NormalRank",
+          "statement": "http://www.wikidata.org/entity/statement/Q142502299-E680AE00-5030-4262-805E-F25DF0850F7B",
+          "value": {
+            "type": "uri",
+            "value": "https://github.com/caviri/rete"
+          }
+        }
+      ],
+      "documentation": [
+        "https://caviri.github.io/rete/docs/"
+      ],
+      "homepage": "https://caviri.github.io/rete/",
+      "licenses": [
+        "Apache License 2.0"
+      ],
+      "sharedTags": {
+        "activities": [],
+        "assessment": {
+          "limitedText": true,
+          "status": "pending",
+          "vocabularyVersion": "1.0.0"
+        },
+        "domains": [],
+        "tools": []
+      },
+      "sourceRepo": "https://github.com/caviri/rete",
+      "title": "rete",
+      "types": [
+        "Software"
+      ],
+      "uses": [],
+      "wikidataId": "https://www.wikidata.org/wiki/Q142502299"
+    },
+    {
+      "aliases": [],
       "canonicalUrl": "https://openknowledgegraphs.com/software/riq/",
       "categories": [
         "Technology & Web"
@@ -59519,7 +60367,7 @@
           "id": "http://www.wikidata.org/entity/Q1686799",
           "sources": [
             {
-              "assignment": "https://openknowledgegraphs.com/tag-assignments/c781a67b2ad7eea0a6968e2569cd38936a3c429b87a2fa78289f332e3d514a86",
+              "assignment": "https://openknowledgegraphs.com/tag-assignments/7699589172088126331e5998175d664c88f0556a49013059c99dfb27c8952d78",
               "field": "description",
               "kind": "classification",
               "method": "entity-match+contextual-v2:gpt-5.4-2026-03-05:source-boundaries-4",
@@ -59535,7 +60383,7 @@
           "id": "http://www.wikidata.org/entity/Q54872",
           "sources": [
             {
-              "assignment": "https://openknowledgegraphs.com/tag-assignments/957dca4e839fb87c066e683af756460a44f8d8d12f1c09ceff6963e79283cfee",
+              "assignment": "https://openknowledgegraphs.com/tag-assignments/2be66bb8b3e223ce7d97febf22f901017f5279a08fb61b2e598774119bca1be7",
               "field": "description",
               "kind": "classification",
               "method": "entity-match+contextual-v2:gpt-5.4-2026-03-05:source-boundaries-4",
@@ -70904,6 +71752,82 @@
       "wikidataId": "https://www.wikidata.org/wiki/Q140431883"
     },
     {
+      "aliases": [
+        "TinyRML"
+      ],
+      "canonicalUrl": "https://openknowledgegraphs.com/software/tiny-rml/",
+      "categories": [],
+      "description": "The package tinyrml is an implementation of a subset of RML and R2RML with some helpful extended features. It is intended to be used as a Python package/library, and accepts Python iterables (of dicts) as input.",
+      "detailStatements": [
+        {
+          "label": "https://gitlab.com/smasw/tinyrml",
+          "property": "http://www.wikidata.org/entity/P1324",
+          "propertyLabel": "source code repository URL",
+          "qualifiers": [
+            {
+              "label": "Git",
+              "property": "http://www.wikidata.org/entity/P8423",
+              "propertyLabel": "version control system",
+              "value": {
+                "type": "uri",
+                "value": "http://www.wikidata.org/entity/Q186055"
+              }
+            },
+            {
+              "label": "GitLab",
+              "property": "http://www.wikidata.org/entity/P10627",
+              "propertyLabel": "web interface software",
+              "value": {
+                "type": "uri",
+                "value": "http://www.wikidata.org/entity/Q16639197"
+              }
+            }
+          ],
+          "rank": "http://wikiba.se/ontology#NormalRank",
+          "statement": "http://www.wikidata.org/entity/statement/Q142467972-985868fa-4ac7-98a5-bf34-829c1376a7c0",
+          "value": {
+            "type": "uri",
+            "value": "https://gitlab.com/smasw/tinyrml"
+          }
+        },
+        {
+          "label": "3-clause BSD License",
+          "property": "http://www.wikidata.org/entity/P275",
+          "propertyLabel": "copyright license",
+          "qualifiers": [],
+          "rank": "http://wikiba.se/ontology#NormalRank",
+          "statement": "http://www.wikidata.org/entity/statement/Q142467972-a9538ee2-483b-fe5d-8dfb-4977e4f7a65c",
+          "value": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q18491847"
+          }
+        }
+      ],
+      "licenses": [
+        "3-clause BSD License"
+      ],
+      "programmingLanguages": [
+        "Python"
+      ],
+      "sharedTags": {
+        "activities": [],
+        "assessment": {
+          "limitedText": false,
+          "status": "pending",
+          "vocabularyVersion": "1.0.0"
+        },
+        "domains": [],
+        "tools": []
+      },
+      "sourceRepo": "https://gitlab.com/smasw/tinyrml",
+      "title": "Tiny RML",
+      "types": [
+        "Software"
+      ],
+      "uses": [],
+      "wikidataId": "https://www.wikidata.org/wiki/Q142467972"
+    },
+    {
       "aliases": [],
       "canonicalUrl": "https://openknowledgegraphs.com/software/titan/",
       "categories": [
@@ -73356,7 +74280,7 @@
           "id": "https://openknowledgegraphs.com/entities/cypher",
           "sources": [
             {
-              "assignment": "https://openknowledgegraphs.com/tag-assignments/e990b28f83de83280eaf9dd09cced4128e15fe0e6d7bf1df542f02b6d7795ab1",
+              "assignment": "https://openknowledgegraphs.com/tag-assignments/4b37763d0b9a8cff93a69366e39fb501b2a3a1e51c4f2c91abc3e0abb9d039d9",
               "field": "description",
               "kind": "classification",
               "method": "entity-match+contextual-v2:gpt-5.4-2026-03-05:source-boundaries-4",
@@ -77755,7 +78679,7 @@
           "id": "https://openknowledgegraphs.com/entities/javascript",
           "sources": [
             {
-              "assignment": "https://openknowledgegraphs.com/tag-assignments/a47e01ccc6b060003c4305815e168b5397667e4899cbaf0992013c84c083636c",
+              "assignment": "https://openknowledgegraphs.com/tag-assignments/28c121112ab0237c7c7035c1287180436ab31a85d081c6d6f759be47675f095b",
               "field": "programmingLanguages",
               "kind": "classification",
               "method": "entity-match+contextual-v2:gpt-5.4-2026-03-05:source-boundaries-4",
