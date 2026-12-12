@@ -3019,3 +3019,14 @@ src:property-P1462-standardsBody a okg:SourcePropertyMapping ;
     okg:sourcePropertyId "P1462" ;
     okg:targetTerm okg:standardsBody ;
     okg:valueKind "iri" .
+
+# Reviewed resource inclusion for the industrial vocabulary request in issue #659.
+src:include-Q60740694 a okg:SourceInclusion ;
+    dcterms:description "IEC CDD provides a shared repository of standardized product dictionaries, including classes, properties, units and stable identifiers. Catalog its reusable dictionary content as ControlledVocabulary while preserving the upstream registry identity; this does not admit metadata registries generally or assert an open license."@en ;
+    dcterms:source <https://tc3.iec.ch/tc-activity/common-data-dictionary-cdd/> ;
+    rdfs:seeAlso <https://github.com/openknowledgegraphs/open-knowledge-graphs/issues/659> ;
+    okg:catalogDataset <https://openknowledgegraphs.com/datasets/ontologies> ;
+    okg:projectionValue "ControlledVocabulary" ;
+    okg:sourceDataset src:WikidataDataset ;
+    okg:sourceEntity wd:Q60740694 ;
+    okg:targetTerm okg:ControlledVocabulary .
