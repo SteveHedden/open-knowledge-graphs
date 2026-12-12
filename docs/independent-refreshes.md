@@ -231,3 +231,14 @@ existing ready generations and publication rollback; retries cannot bypass the
 allowance. Usage counters are separate from immutable generation readiness.
 These controls supplement product spending limits, not an account-wide invoice
 cap. See the API README for concrete limits and failure behavior.
+
+## External scheduler preparation
+
+A separate, disabled Cloudflare scheduler is maintained in
+[`scheduler/`](../scheduler/README.md) for issue #586. It can dispatch the existing
+combined refresh and reconcile daily attempts without changing acquisition or
+publication. The optional `scheduler_key` input identifies its runs; ordinary
+manual runs leave that input empty. The current GitHub cron remains the active
+schedule until a reviewed cutover removes it and activates the Worker. Deployment,
+credential provisioning, duplicate handling, verification and rollback are covered
+in the scheduler's runbook; merging the preparation does not activate it.
