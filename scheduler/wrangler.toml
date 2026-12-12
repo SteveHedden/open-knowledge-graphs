@@ -1,0 +1,23 @@
+name = "okg-refresh-scheduler"
+main = "src/entry.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+
+[vars]
+ENABLED = "false"
+
+# Activate only after removing GitHub's native cron; see README.md.
+[triggers]
+crons = []
+
+[[durable_objects.bindings]]
+name = "REFRESH_COORDINATOR"
+class_name = "RefreshCoordinator"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RefreshCoordinator"]
+
+[observability]
+enabled = true

@@ -1,4 +1,5 @@
 name: Refresh Resources Software and Jobs
+run-name: ${{ inputs.scheduler_key && format('Nightly catalog refresh {0}', inputs.scheduler_key) || 'Refresh Resources Software and Jobs' }}
 
 on:
   schedule:
@@ -6,6 +7,12 @@ on:
     # purpose: GitHub delays or drops scheduled runs most often at :00.
     - cron: "17 6 * * *"
   workflow_dispatch:
+    inputs:
+      scheduler_key:
+        description: Nightly scheduler date for dispatch reconciliation (leave empty for manual runs)
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: write

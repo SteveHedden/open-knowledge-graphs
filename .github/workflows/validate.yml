@@ -134,6 +134,9 @@ jobs:
         if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true' && steps.mention_scope.outputs.mentions_only != 'true'
         run: npm --prefix api test
 
+      - name: Test nightly refresh scheduler
+        run: npm --prefix scheduler test
+
       - name: Run local MCP generation and fallback tests
         working-directory: ${{ runner.temp }}/catalog-ci
         if: steps.scope.outputs.ui_only != 'true' && steps.homepage_scope.outputs.homepage_only != 'true' && steps.mention_scope.outputs.mentions_only != 'true'
