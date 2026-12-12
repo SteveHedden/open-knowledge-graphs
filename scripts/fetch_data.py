@@ -61,7 +61,11 @@ from related_resources import (
 from uri_migrations import apply_migrations, load_migrations
 from wikidata_relationship_audit import DirectIriEdge, audit_document, truthy_item_edges
 
-WDQS_URL = "https://query.wikidata.org/sparql"
+WDQS_V1_URL = "https://query.wikidata.org/sparql"  # Blazegraph; supported through June 2027.
+WDQS_V2_URL = "https://query-next.wikidata.org/sparql"  # QLever.
+# Set WDQS_URL to WDQS_V2_URL to refresh from the QLever service. The queries
+# below are written to return the same parsed catalog from either endpoint.
+WDQS_URL = os.getenv("WDQS_URL") or WDQS_V1_URL
 WIKIDATA_API_URL = "https://www.wikidata.org/w/api.php"
 
 ROOT_DIR = Path(
@@ -277,12 +281,12 @@ WHERE {{
 """
 
 
-def build_software_version_query(qids: tuple[str, ...], mappings: SourceMappings) -> str:
+def build_software_version_query(qids: tuple[str, ...], mappings: SourceMappings) -> list[str]:
     version_property = wikidata_property(mappings, "version", SOFTWARE_DATASET, "string")
     publication_date_property = wikidata_property(
         mappings, "publicationDate", SOFTWARE_DATASET, "date-time"
     )
-    return release_metadata.query(software_item_scope(qids), version_property, publication_date_property)
+    return metadata_queries(release_metadata, software_item_scope(qids), version_property, publication_date_property)
 
 
 def eligible_relationship_targets(mapping, mappings, path=None):
@@ -361,7 +365,7 @@ def fetch_software_batches(session, qids, mappings, query_builder, label):
         batch = tuple(ordered[start:start + SOFTWARE_QUERY_BATCH_SIZE])
         batch_label = f"{label} batch {start // SOFTWARE_QUERY_BATCH_SIZE + 1} ({len(batch)} items)"
         logging.info("Querying Wikidata for %s", batch_label)
-        output.extend(run_wdqs_query(session, query_builder(batch, mappings), batch_label))
+        output.extend(run_wdqs_queries(session, query_builder(batch, mappings), batch_label))
     return output
 
 
@@ -382,7 +386,7 @@ def fetch_resource_releases(session, rows, mappings):
     for start in range(0, len(qids), 100):
         if start: time.sleep(QUERY_PAUSE_SECONDS)
         scope = "VALUES ?item { " + " ".join("wd:"+q for q in qids[start:start+100]) + " }"
-        output.extend(run_wdqs_query(session, release_metadata.query(scope,
+        output.extend(run_wdqs_queries(session, metadata_queries(release_metadata, scope,
             wikidata_property(mappings,"version",ONTOLOGIES_DATASET,"string"),
             wikidata_property(mappings,"publicationDate",ONTOLOGIES_DATASET,"date-time")), "resource release query"))
     return output
@@ -708,11 +712,55 @@ def run_wdqs_query(session: requests.Session, query: str, label: str) -> list[di
 
         try:
             payload = response.json()
-            return payload["results"]["bindings"]
-        except (ValueError, KeyError, TypeError) as exc:
+            return normalize_bindings(payload["results"]["bindings"])
+        except (ValueError, KeyError, TypeError, AttributeError) as exc:
             raise WDQSError(f"{label}: malformed JSON response") from exc
 
     raise WDQSError(f"{label}: request attempts exhausted")
+
+
+def metadata_queries(module, *args) -> list[str]:
+    """Keep v1's single request; use QLever-safe parts for other endpoints.
+
+    Custom endpoints use the portable split form because their backend is not
+    known. The current production endpoint avoids extra requests and pauses.
+    """
+    if WDQS_URL.rstrip("/") == WDQS_V1_URL:
+        return [module.query(*args)]
+    return module.queries(*args)
+
+
+def run_wdqs_queries(session: requests.Session, queries: str | list[str], label: str) -> list[dict]:
+    """Run the parts of one logical query in order; any failed part fails the whole."""
+    if isinstance(queries, str):
+        queries = [queries]
+    rows: list[dict] = []
+    for index, query in enumerate(queries):
+        if index:
+            time.sleep(QUERY_PAUSE_SECONDS)
+        part = label if len(queries) == 1 else f"{label} part {index + 1}/{len(queries)}"
+        rows.extend(run_wdqs_query(session, query, part))
+    return rows
+
+
+XSD_DECIMAL = "http://www.w3.org/2001/XMLSchema#decimal"
+INTEGRAL_DECIMAL_RE = re.compile(r"^([+-]?\d+)\.0+$")
+
+
+def normalize_bindings(bindings: list[dict]) -> list[dict]:
+    """Give WDQS v1 and v2 results one lexical form.
+
+    QLever (v2) writes integral xsd:decimal values as "2580.0" where
+    Blazegraph (v1) writes "2580". Values are equal; the text is not, and it
+    feeds displayed labels and content digests.
+    """
+    for row in bindings:
+        for binding in row.values():
+            if binding.get("datatype") == XSD_DECIMAL:
+                match = INTEGRAL_DECIMAL_RE.match(binding.get("value", ""))
+                if match:
+                    binding["value"] = match.group(1)
+    return bindings
 
 
 def fetch_direct_iri_edges(
@@ -1813,7 +1861,7 @@ def run(dataset="all") -> int:
         direct_iri_edges = fetch_direct_iri_edges(session, captured_cohort)
         detail_rows = []
         for cohort in chunked(sorted(captured_cohort), 50):
-            detail_rows.extend(run_wdqs_query(session, detail_metadata.query(cohort), "detail statement query"))
+            detail_rows.extend(run_wdqs_queries(session, metadata_queries(detail_metadata, cohort), "detail statement query"))
             time.sleep(QUERY_PAUSE_SECONDS)
         detail_statements = detail_metadata.parse(detail_rows)
 
