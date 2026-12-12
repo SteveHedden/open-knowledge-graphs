@@ -1,0 +1,75 @@
+name: Live Health Check
+
+# Hourly: the site manifest and API /health serve one generation (no search
+# budget used). Daily: the full publication verifier, including every MCP tool
+# (about a dozen searches). Failures are tracked by Track Workflow Failures.
+on:
+  schedule:
+    - cron: "41 * * * *"
+    - cron: "23 9 * * *"
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Also run the full API and MCP search verification
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: live-health-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Basic live health
+    outputs:
+      generation_id: ${{ steps.live.outputs.generation_id }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check site and API generations
+        id: live
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python .github/workflows/scripts/live_health_check.py
+
+      - name: Confirm basic health passed
+        if: steps.live.outputs.generation_id != ''
+        run: echo "Basic site and API health verified."
+
+  search:
+    name: Full search health
+    needs: check
+    if: needs.check.outputs.generation_id != '' && (github.event.schedule == '23 9 * * *' || inputs.full == true)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Recheck before search verification
+        id: live
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python .github/workflows/scripts/live_health_check.py
+      - name: Install MCP server for the full check
+        if: steps.live.outputs.generation_id != ''
+        run: python -m pip install -e mcp-server
+      - name: Verify API search and every MCP tool
+        if: steps.live.outputs.generation_id != ''
+        run: >-
+          python .github/workflows/scripts/verify_task22_surfaces.py
+          --generation-id "${{ steps.live.outputs.generation_id }}"
+          --allow-embedding-fallback
+          --timeout-seconds 300

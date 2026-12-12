@@ -111,7 +111,8 @@ jobs:
           echo "started_at=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> "$GITHUB_OUTPUT"
           if git rev-parse --verify --quiet 'refs/tags/catalog-current^{commit}' >/dev/null; then
             echo "baseline_ref=catalog-current" >> "$GITHUB_OUTPUT"
-            echo "baseline_commit=$(git rev-parse 'catalog-current^{commit}')" >> "$GITHUB_OUTPUT"
+            baseline_commit=$(python scripts/homepage_release.py rollback-baseline --source .)
+            echo "baseline_commit=$baseline_commit" >> "$GITHUB_OUTPUT"
           else
             echo "baseline_ref=HEAD" >> "$GITHUB_OUTPUT"
             echo "baseline_commit=$(git rev-parse 'HEAD^{commit}')" >> "$GITHUB_OUTPUT"
@@ -132,11 +133,14 @@ jobs:
         shell: bash
         run: |
           if [[ "${{ steps.run.outputs.baseline_ref }}" == "catalog-current" ]]; then
-            git worktree add --detach "$RUNNER_TEMP/published-baseline" catalog-current
+            git worktree add --detach "$RUNNER_TEMP/published-baseline" "${{ steps.run.outputs.baseline_commit }}"
           else
             git worktree add --detach "$RUNNER_TEMP/published-baseline" HEAD
           fi
           echo "path=$RUNNER_TEMP/published-baseline" >> "$GITHUB_OUTPUT"
+          if [[ "${{ steps.run.outputs.baseline_ref }}" == "catalog-current" ]]; then
+            python scripts/homepage_release.py verify-live --source "$RUNNER_TEMP/published-baseline" --base-url https://openknowledgegraphs.com
+          fi
 
       - name: Stage UI assets over the verified live datasets
         if: inputs.ui_only == true
@@ -178,6 +182,7 @@ jobs:
           python scripts/generate_pages.py
           --membership-baseline "${{ steps.published_baseline.outputs.path }}"
           --refresh-shared-projections
+          --reuse-assembled-projections
 
       - name: Refresh page links and verify shared projections
         if: (github.event_name != 'workflow_dispatch' || inputs.initialize_semantic_search != true) && inputs.ui_only != true
@@ -446,7 +451,7 @@ jobs:
         if: steps.changes.outputs.changed == 'true' && steps.candidate_pages_upload.outcome == 'success'
         id: candidate_deploy
         continue-on-error: true
-        uses: actions/deploy-pages@v4
+        uses: ./.github/actions/deploy-pages-with-retry
         with:
           artifact_name: candidate-pages
 
@@ -481,8 +486,20 @@ jobs:
           --generation-id "${{ steps.manifest.outputs.generation_id }}"
           --commit "${{ steps.commit.outputs.sha }}"
 
+      - name: Set up Node for retained-generation cleanup
+        if: steps.changes.outputs.changed == 'false'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - name: Prune vector generations older than catalog-current and catalog-previous
-        if: steps.successful_tags.outcome == 'success'
+        if: steps.successful_tags.outcome == 'success' || steps.changes.outputs.changed == 'false'
+        id: prune_vectors
+        # Vectorize deletes are asynchronous and can outlast the verification
+        # window. The generation is already live and tagged here, so a slow
+        # delete must not mark the publication failed. Later publication runs,
+        # including no-change runs, reconcile and retry pending cleanup.
+        continue-on-error: true
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -542,28 +559,29 @@ jobs:
             --destination "$RUNNER_TEMP/rollback-pages"
 
       - name: Upload automatic rollback Pages artifact
-        if: steps.rollback_prepare.outputs.available == 'true'
+        if: steps.rollback_prepare.outputs.available == 'true' && (steps.candidate_deploy.outcome == 'success' || steps.candidate_deploy.outcome == 'failure')
         uses: actions/upload-pages-artifact@v3
         with:
           name: rollback-pages
           path: ${{ runner.temp }}/rollback-pages
 
       - name: Redeploy catalog-current automatically — Redeploy pre-publication Pages baseline automatically
-        if: steps.rollback_prepare.outputs.available == 'true'
+        if: steps.rollback_prepare.outputs.available == 'true' && (steps.candidate_deploy.outcome == 'success' || steps.candidate_deploy.outcome == 'failure')
         id: rollback_deploy
         continue-on-error: true
-        uses: actions/deploy-pages@v4
+        uses: ./.github/actions/deploy-pages-with-retry
         with:
           artifact_name: rollback-pages
 
       - name: Verify automatic rollback live
-        if: steps.rollback_prepare.outputs.available == 'true' && steps.rollback_deploy.outcome == 'success'
+        if: steps.rollback_prepare.outputs.available == 'true' && (steps.rollback_deploy.outcome == 'success' || steps.candidate_deploy.outcome == 'skipped')
         id: rollback_smoke
         continue-on-error: true
-        run: >-
-          python "$RUNNER_TEMP/rollback-catalog/scripts/catalog_snapshot.py" smoke
-          --base-url "${{ steps.rollback_deploy.outputs.page_url }}"
-          --generation-id "${{ steps.rollback_prepare.outputs.generation_id }}"
+        run: |
+          python scripts/homepage_release.py verify-live --source "$RUNNER_TEMP/rollback-catalog" --base-url https://openknowledgegraphs.com
+          python "$RUNNER_TEMP/rollback-catalog/scripts/catalog_snapshot.py" smoke \
+            --base-url https://openknowledgegraphs.com \
+            --generation-id "${{ steps.rollback_prepare.outputs.generation_id }}"
 
       - name: Verify automatic rollback API, vector generation, and MCP tools
         if: steps.rollback_prepare.outputs.available == 'true' && steps.rollback_worker.outcome == 'success' && steps.rollback_smoke.outcome == 'success'
@@ -571,7 +589,7 @@ jobs:
         continue-on-error: true
         run: >-
           python .github/workflows/scripts/verify_task22_surfaces.py
-          --pages-base-url "${{ steps.rollback_deploy.outputs.page_url }}"
+          --pages-base-url "https://openknowledgegraphs.com"
           --api-base-url "https://api.openknowledgegraphs.com"
           --generation-id "${{ steps.rollback_prepare.outputs.generation_id }}"
           --allow-embedding-fallback
@@ -601,18 +619,15 @@ jobs:
           pages_changed="${{ steps.candidate_deploy.outcome == 'success' }}"
           live_verified="${{ steps.candidate_semantic.outcome == 'success' }}"
           rollback_attempted="${{ steps.rollback_deploy.outcome != 'skipped' }}"
+          if [[ "${{ steps.prune_vectors.outcome }}" == "failure" ]]; then
+            echo "::warning title=Vector prune incomplete::Old vector generations were not confirmed deleted; cleanup retries on the next publication run, including no-change runs."
+          fi
           rollback_succeeded="${{ steps.rollback_semantic.outcome == 'success' }}"
           worker_rollback_succeeded="${{ steps.rollback_worker.outcome == 'success' }}"
           bootstrap_requested="${{ github.event_name == 'workflow_dispatch' && inputs.initialize_semantic_search == true }}"
           bootstrap_verified="${{ steps.bootstrap_semantic.outcome == 'success' }}"
-          deployment_id="none"
-          rollback_deployment_id="none"
-          if [[ "$pages_attempted" == "true" ]]; then
-            deployment_id="candidate-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          fi
-          if [[ "$rollback_attempted" == "true" ]]; then
-            rollback_deployment_id="automatic-rollback-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          fi
+          deployment_id="${{ steps.candidate_deploy.outputs.deployment_id || 'none' }}"
+          rollback_deployment_id="${{ steps.rollback_deploy.outputs.deployment_id || 'none' }}"
           {
             echo "## Catalog publication"
             echo
@@ -629,6 +644,8 @@ jobs:
             echo "- rollbackSucceeded: $rollback_succeeded"
             echo "- semanticBootstrapRequested: $bootstrap_requested"
             echo "- semanticBootstrapVerified: $bootstrap_verified"
+            echo "- vectorCleanup: ${{ steps.prune_vectors.outputs.cleanup_status || steps.prune_vectors.outcome }}"
+            echo "- vectorPruneOutcome: ${{ steps.prune_vectors.outcome || 'skipped' }}"
             if [[ "$live_verified" == "true" ]]; then
               echo "- result: published successfully"
             elif [[ "${{ steps.changes.outputs.changed }}" != "true" ]]; then

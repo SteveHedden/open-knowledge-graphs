@@ -340,6 +340,7 @@ Targets pruned by page eligibility are absent from all page projections.
 ## CI/CD Pipeline
 
 See [independent refresh and publication operations](docs/independent-refreshes.md) for dataset ownership, schedules, compatibility and recovery.
+See [catalog performance](docs/catalog-performance.md) for cache boundaries, local measurements and reproduction commands.
 
 ### Data Refresh Workflow
 

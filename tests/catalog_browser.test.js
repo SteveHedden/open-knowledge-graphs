@@ -283,6 +283,10 @@ function buildDocument() {
   });
   append(document, softwareList, "button", { className: "category-pill" }).dataset.softwareType = "all";
 
+  const jobFreshness = append(document, body, "div", { id: "job-freshness-filters", hidden: true });
+  append(document, jobFreshness, "input", { id: "include-unconfirmed-jobs" }).checked = false;
+  append(document, jobFreshness, "span", { id: "unconfirmed-jobs-note" });
+
   for (const tabName of ["ontologies", "software", "jobs"]) {
     const tab = append(document, body, "button", {
       id: `tab-${tabName}`,
@@ -1115,6 +1119,11 @@ test("activity resolves QID variants and registered pages, labels dates, and exc
   software[0].latestVersion = "1.2";
   software[0].releaseDate = new Date().toISOString().slice(0, 10);
   const payloads = defaultPayloads(resources, software);
+  // This fixture tests identity resolution, independent of today's editorial picks.
+  payloads.featured = {
+    resources: [{ qid: "Q142336047" }, { qid: "Q25917172" }],
+    software: [{ qid: "Q142219047" }, { qid: "Q124653386" }],
+  };
   const today = new Date().toISOString().slice(0, 10);
   delete payloads.page_qids.resource[resources[1].wikidataId.split("/").pop()];
   payloads["catalog-events"] = {events: [...resources, ...software].map((item, i) => ({
@@ -1380,4 +1389,89 @@ test("featured configuration changes order without changing application code", a
   assert.equal(app.document.getElementById("new-software").querySelectorAll(".activity-title")[0].textContent, first.title);
   const request = app.fetchRequests.find(r => r.path === "./featured.json");
   assert.equal(request.options.cache, "no-cache");
+});
+
+test("jobs not confirmed by their source for 14 days are hidden by default and shown on request", async () => {
+  // The fake DOM is hand-built, so check the real homepage carries the same controls.
+  for (const id of ["job-freshness-filters", "include-unconfirmed-jobs", "unconfirmed-jobs-note"]) {
+    assert.match(SITE_SOURCE, new RegExp(`id="${id}"`));
+  }
+  assert.match(SITE_SOURCE, /<input id="include-unconfirmed-jobs" type="checkbox">/);
+  const daysAgo = (days) => new Date(Date.now() - days * 86400000).toISOString().replace(/\.\d+Z$/, "Z");
+  const today = new Date().toISOString().slice(0, 10);
+  const job = (id, extra) => ({
+    id, title: `${id} job`, classification: "qualified", active: true, datePosted: today,
+    canonicalUrl: `https://jobs.example.test/${id}`, hiringOrganization: "Fixture Labs", ...extra,
+  });
+  const payloads = defaultPayloads(syntheticItems(3, "Resource"), syntheticItems(3, "Software"));
+  payloads.jobs = [
+    job("fresh", { lastSeenAt: daysAgo(2) }),
+    job("boundary", { lastSeenAt: daysAgo(13) }),
+    job("stale", { lastSeenAt: daysAgo(20) }),
+    job("undated", {}),
+  ];
+  const app = await createApp({ payloads });
+  const titles = () => app.document.getElementById("jobs-table-body").children
+    .map((row) => row.children[0].children[0].textContent).sort();
+
+  // The homepage never features an unconfirmed posting.
+  const newJobs = app.document.getElementById("new-jobs").textContent;
+  assert.match(newJobs, /fresh job/);
+  assert.doesNotMatch(newJobs, /stale job/);
+
+  app.document.getElementById("tab-jobs").click();
+  assert.equal(app.document.getElementById("job-freshness-filters").hidden, false);
+  assert.deepEqual(titles(), ["boundary job", "fresh job", "undated job"]);
+  assert.equal(app.document.getElementById("unconfirmed-jobs-note").textContent,
+    "1 posting has not been confirmed by its source in the last 14 days and is hidden.");
+
+  const toggle = app.document.getElementById("include-unconfirmed-jobs");
+  toggle.checked = true;
+  toggle.dispatch("change");
+  assert.deepEqual(titles(), ["boundary job", "fresh job", "stale job", "undated job"]);
+  assert.match(app.window.location.search, /unconfirmed=include/);
+  const staleRow = app.document.getElementById("jobs-table-body").children
+    .find((row) => row.children[0].children[0].textContent === "stale job");
+  assert.match(staleRow.textContent, /Not confirmed by its source since .*; it may have closed/);
+  assert.equal(app.document.getElementById("unconfirmed-jobs-note").textContent,
+    "1 posting has not been confirmed by its source in the last 14 days.");
+
+  // Records are hidden, never retired: the source data is untouched.
+  assert.equal(payloads.jobs.find((record) => record.id === "stale").active, true);
+
+  const linked = await createApp({ payloads, search: "?tab=jobs&unconfirmed=include" });
+  assert.equal(linked.document.getElementById("include-unconfirmed-jobs").checked, true);
+  assert.equal(linked.document.getElementById("jobs-table-body").children.length, 4);
+
+  const ontologies = await createApp({ payloads });
+  assert.equal(ontologies.document.getElementById("job-freshness-filters").hidden, true);
+});
+
+test("entering the catalog scrolls without focusing an input or opening a mobile keyboard", () => {
+  const enhancement = APP_SOURCE.slice(APP_SOURCE.indexOf('// Progressively enhance the cover;'));
+  for (const reducedMotion of [false, true]) {
+    let click, scrolled, focused = false;
+    const cover = { style: {} };
+    const stage = {
+      offsetHeight: 1600,
+      getBoundingClientRect: () => ({ top: 0 }),
+      querySelector: selector => selector === '.cover-sticky' ? cover : {
+        addEventListener: (name, handler) => { click = handler; }
+      }
+    };
+    vm.runInNewContext(enhancement, {
+      document: {
+        querySelector: () => stage,
+        getElementById: id => id === 'catalog' ? {
+          scrollIntoView: options => { scrolled = options.behavior; }
+        } : { focus: () => { focused = true; } }
+      },
+      window: { innerHeight: 800 },
+      matchMedia: () => ({ matches: reducedMotion, addEventListener() {} }),
+      addEventListener() {}, requestAnimationFrame() {}, location: { search: '', hash: '' }
+    });
+    click({ preventDefault() {} });
+    assert.equal(scrolled, reducedMotion ? 'instant' : 'smooth');
+    assert.equal(focused, false);
+  }
 });

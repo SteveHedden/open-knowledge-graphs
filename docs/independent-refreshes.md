@@ -155,6 +155,25 @@ Actions records each acquisition/classification/build/deploy phase duration.
 Snapshot CLI phases additionally emit elapsed seconds; classification reports
 processed/uncached/reused records; page generation reports generated/reused counts.
 
+## Wikidata query service endpoint (WDQS v1 / v2)
+
+Refreshes query `https://query.wikidata.org/sparql` (WDQS v1, Blazegraph) by
+default. Wikidata's QLever-based WDQS v2 is at
+`https://query-next.wikidata.org/sparql`; v1 is supported until 30 June 2027
+(see Wikidata:SPARQL_query_service/WDQS_backend_update). To refresh from v2, set
+the repository variable `WDQS_URL` to the v2 URL; the resource and software
+refresh workflows pass it to `fetch_data.py`. An empty or unset value keeps v1.
+
+QLever evaluates an `OPTIONAL` block containing a variable predicate
+(`?statement ?property ?value` with a `FILTER`) on its own, over the whole graph,
+and times out. For v2 and custom endpoints, release and detail queries are sent as several
+parts (`release_metadata.queries`, `detail_metadata.queries`) whose rows parse
+exactly as the single query did; each part is required, and any failed part
+fails the refresh. The default v1 endpoint retains its single queries, avoiding
+additional requests and inter-part pauses. `run_wdqs_query` also rewrites integral `xsd:decimal` values
+(`2580.0` from v2) to the v1 form (`2580`) so digests do not change with the
+endpoint.
+
 ## Guarded semantic search resume (2026-12-07)
 
 `EMBEDDINGS_PAUSED=false` is set in the publication workflows and API Worker configuration. Semantic search uses the existing bge-base model (768 dimensions) on `okg-catalog`, with verified current and rollback generations. The smaller model performed worse in the targeted retrieval comparison and was not adopted.

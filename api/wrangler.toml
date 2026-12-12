@@ -17,3 +17,9 @@ index_name = "okg-catalog"
 binding = "DB"
 database_name = "okg-logs"
 database_id = "bd880501-9e56-4102-a810-975631aeb045"
+
+# Workers Logs: request and exception logs in the Cloudflare dashboard, within
+# the free plan's daily allowance. Used to diagnose failures that the live
+# health check and ops issues surface.
+[observability]
+enabled = true

@@ -46,6 +46,26 @@ the existing serialized refresh and stale-writer protections.
   `schema:dateModified` with day precision in RDF. It is not a posting date.
 - `retrievedAt` / `lastSeenAt`: acquisition observations, never posting dates.
 
+### Unconfirmed postings
+
+`lastSeenAt` is the last successful run of a posting's source that still listed it.
+When a source stops refreshing, its postings keep their old `lastSeenAt`. The site
+treats a posting as **unconfirmed** once `lastSeenAt` is more than 14 days before
+the viewer's current time:
+
+- The jobs list hides unconfirmed postings by default. **Include unconfirmed
+  postings** shows them (URL parameter `unconfirmed=include`). A note next to the
+  toggle gives the count.
+- Shown unconfirmed postings carry "Not confirmed by its source since <date>; it
+  may have closed".
+- The homepage's recent jobs never feature an unconfirmed posting.
+
+This hides; it does not retire. `active`, `classification` and the published
+records are unchanged, and a posting reappears as soon as its source confirms it
+again. A posting with no `lastSeenAt` is treated as confirmed. The check runs in
+the browser against the current date, like the `validThrough` expiry check, so
+postings age out even if the nightly refresh stops publishing.
+
 Workday's explicit `jobPostingInfo.startDate` remains the posting-date source.
 The retained September 20 and 21 responses prove all 67 observed Accenture changes
 were upstream `startDate` changes. We cannot infer whether these represent actual

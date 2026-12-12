@@ -291,6 +291,19 @@ def code_digest(repository):
                         and p not in ('site/sitemap.xml',) and (repository/p).is_file()})
 
 
+def page_code_digest(repository):
+    """Conservative page dependencies, excluding unrelated release surfaces.
+
+    Keep all Python helpers and policies: changes to admission, recommendations,
+    or rendering must invalidate reuse. API, MCP and homepage UI edits do not.
+    """
+    repository = Path(repository)
+    paths = git(repository, 'ls-files', 'scripts', 'vocabularies', 'validation',
+                'ontology.ttl', 'sources.ttl', 'site/detail-analytics.js').splitlines()
+    return tags.digest({p: catalog.sha256_file(repository/p) for p in paths
+                        if (repository/p).is_file()})
+
+
 def assemble(repository, root, pinned):
     selection = tags.read(pinned/'selection.json')
     old_vocab = tags.read(root/'data/tag-vocabularies.json')
@@ -381,7 +394,8 @@ def record_inputs(repository, root):
     # Called again after final page-link projection so the recorded fingerprints
     # describe the actual deployed data, not an intermediate assembly.
     effective = {kind: catalog.normalized_artifact_fingerprint(root, f'data/{STEMS[kind]}.json') for kind in KINDS}
-    tags.write_json(root/'data/publication-inputs.json', {'schemaVersion': 1, 'codeDigest': code_digest(repository), 'dataDigests': effective})
+    tags.write_json(root/'data/publication-inputs.json', {'schemaVersion': 1, 'codeDigest': code_digest(repository),
+                    'pageCodeDigest': page_code_digest(repository), 'dataDigests': effective})
 
 
 def hydrate(repository, root, pinned):

@@ -6,10 +6,12 @@ import json
 import re
 import unicodedata
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Callable
 
 from rdf_context import matching_projection
+from classifier import find_evidence, load_match_terms
 
 BASE_URL = "https://openknowledgegraphs.com"
 QID_RE = re.compile(r"Q\d+$")
@@ -56,6 +58,15 @@ class _Candidate:
     field_rank: int
     start: int
     end: int
+
+
+@lru_cache(maxsize=1)
+def _corroboration_vocabulary():
+    terms = load_match_terms(Path(__file__).resolve().parents[1] / "vocabularies" / "kg-jobs.ttl")
+    return (
+        {term.text.casefold() for term in terms if term.requires_corroboration},
+        tuple(term for term in terms if not term.requires_corroboration),
+    )
 
 
 def _normalized(value: str) -> str:
@@ -372,13 +383,30 @@ def _context_allows(
     record: dict[str, Any], term: MatchTerm, text: str, start: int, end: int
 ) -> bool:
     segment = _context_segment(text, start, end)
-    # Protected-characteristic lists are not requirements for a catalog resource.
-    if _policy_key(term.text) == "gender identity" and re.search(
-        r"(?i)\b(?:regardless of|without regard to|equal opportunity|"
-        r"(?:not|never) discriminate|protected by (?:applicable )?law)\b",
-        segment,
-    ):
-        return False
+    # EEO wording and protected-characteristic lists are not resource requirements.
+    if _policy_key(term.text) == "gender identity":
+        if re.search(
+            r"(?i)\b(?:regardless of|without (?:regard|attention) (?:to|for)|"
+            r"equal (?:employment )?opportunity|"
+            r"(?:not|never) discriminate|protected by (?:applicable )?law)\b",
+            segment,
+        ):
+            return False
+        # Sexual orientation also occurs in legitimate vocabulary requirements.
+        # Require another characteristic for the list heuristic, and preserve
+        # explicit references to the resource even when modeling such a list.
+        explicit_resource = re.search(
+            r"(?i)\bgender identity\s+(?:vocabulary|ontology|schema)\b", segment
+        )
+        if (
+            not explicit_resource
+            and re.search(r"(?i)\bsexual orientation\b", segment)
+            and re.search(
+                r"(?i)\b(?:race|colou?r|national origin|religion|disability|age)\b",
+                segment,
+            )
+        ):
+            return False
     # A common noun is not enough to identify the Foundation product. Require
     # an explicit product phrase at this occurrence, rather than graph/software
     # context elsewhere in the sentence (for example, "cloud foundation").
@@ -413,7 +441,8 @@ def catalog_mentions(
     projected_record: dict[str, Any] | None = None,
 ) -> list[dict[str, str]]:
     selected: list[_Candidate] = []
-    projected_record = matching_projection(projected_record if projected_record is not None else record)
+    evidence_record = projected_record if projected_record is not None else record
+    projected_record = matching_projection(evidence_record)
     for field, field_rank in FIELD_ORDER:
         text = record.get(field)
         if not isinstance(text, str) or not text:
@@ -450,6 +479,14 @@ def catalog_mentions(
             if not any(_overlap(candidate, existing) for existing in field_selected):
                 field_selected.append(candidate)
         selected.extend(field_selected)
+
+    # Use the classifier's vocabulary and negation/RDF handling for support.
+    # A contextual acronym alone must not assert a catalog technology identity.
+    guarded_aliases, supporting_terms = _corroboration_vocabulary()
+    if any(candidate.matched_phrase.casefold() in guarded_aliases for candidate in selected):
+        if not any(not evidence.negated for evidence in find_evidence(evidence_record, supporting_terms)):
+            selected = [candidate for candidate in selected
+                        if candidate.matched_phrase.casefold() not in guarded_aliases]
 
     selected.sort(
         key=lambda candidate: (

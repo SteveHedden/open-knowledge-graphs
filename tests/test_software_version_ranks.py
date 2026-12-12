@@ -31,7 +31,8 @@ class SoftwareVersionRanks(unittest.TestCase):
                 [ ps:P348 "99"; wb:rank wb:DeprecatedRank ] .
         ''', format='turtle')
         with patch.object(fetch_data, 'wikidata_property', side_effect=['P348', 'P577']):
-            query = fetch_data.build_software_version_query(('Q141112433',), None)
+            # Part 0 selects the versions and ranks; the other parts add qualifiers and references.
+            query = fetch_data.build_software_version_query(('Q141112433',), None)[0]
         results = graph.query(query)
         bindings = [{'item': {'value': str(r.item)}, 'version': {'value': str(r.version)},
                      'versionRank': {'value': str(r.versionRank)}} for r in results]

@@ -405,8 +405,7 @@ class CommittedPageTests(unittest.TestCase):
                     ],
                 }
 
-            if health.get((item.get("homepage") or "").strip(), {}).get("status") == "unavailable":
-                item = {**item, "homepageUnavailable": True}
+            item = generate_pages.page_display_item(item, health)
             rendered = generate_pages.make_page(item, dataset, slug, page_urls=survivor_urls)
             if page.read_text(encoding="utf-8") != rendered:
                 mismatches.append(str(page.relative_to(ROOT)))

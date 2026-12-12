@@ -183,6 +183,18 @@ kgjobs:caseSensitive a rdf:Property ;
     rdfs:domain kgjobs:MatchTerm ;
     rdfs:range xsd:boolean .
 
+kgjobs:requiresCorroboration a rdf:Property ;
+    rdfs:label "requires corroboration"@en ;
+    rdfs:comment "True if a match on this term counts at its concept's strength only when the record also has unnegated evidence for another vocabulary concept. Used for short acronyms that are also common organization or product names. Optional; absent means false."@en ;
+    rdfs:domain kgjobs:MatchTerm ;
+    rdfs:range xsd:boolean .
+
+kgjobs:matchField a rdf:Property ;
+    rdfs:label "match field"@en ;
+    rdfs:comment "Restricts a term to the named record field: title, description, qualifications or responsibilities. Repeat for more than one field. Used for words that identify a job when they name its subject in the title but are too broad in running text. Optional; absent means every field."@en ;
+    rdfs:domain kgjobs:MatchTerm ;
+    rdfs:range xsd:string .
+
 #################################################################
 # Properties on the source registry (sources.ttl)
 #################################################################
@@ -622,6 +634,16 @@ kgjobs:MatchTermShape a sh:NodeShape ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
         sh:datatype xsd:boolean ;
+    ] ;
+    sh:property [
+        sh:path kgjobs:requiresCorroboration ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:boolean ;
+    ] ;
+    sh:property [
+        sh:path kgjobs:matchField ;
+        sh:datatype xsd:string ;
+        sh:in ( "title" "description" "qualifications" "responsibilities" ) ;
     ] .
 
 kgjobs:EmployerShape a sh:NodeShape ;

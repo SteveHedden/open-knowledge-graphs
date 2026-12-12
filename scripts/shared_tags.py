@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse
 from collections import deque
+from copy import deepcopy
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
 import html
@@ -88,7 +89,34 @@ def fields(record,kind):
     return {k:normalize_evidence(', '.join(record[k]) if isinstance(record.get(k),list) else record.get(k)) for k in keys if record.get(k)}
 
 
+_VOCABULARY_CACHE = {}
+VOCABULARY_INPUTS = (
+    'vocabularies/categories.ttl', 'vocabularies/activities.ttl',
+    'vocabularies/supplementary-entities.ttl', 'data/tag-vocabularies.json',
+    'data/page_qids.json', 'data/ontologies.ttl', 'data/software.ttl',
+)
+
+
 def load_vocabulary(root):
+    """Reuse unchanged parsing, while returning independent mutable terms.
+
+    Hash bytes, not mtimes: edits that preserve timestamps must invalidate the
+    cache. Include the root because RDF relative IRIs resolve against its path.
+    Keep at most two catalogs (the candidate and its published predecessor).
+    """
+    root = Path(root).resolve()
+    key = (str(root), tuple((name, hashlib.sha256((root/name).read_bytes()).hexdigest()
+                            if (root/name).exists() else None)
+                           for name in VOCABULARY_INPUTS))
+    if key not in _VOCABULARY_CACHE:
+        value = _build_vocabulary(root)
+        if len(_VOCABULARY_CACHE) >= 2:
+            _VOCABULARY_CACHE.pop(next(iter(_VOCABULARY_CACHE)))
+        _VOCABULARY_CACHE[key] = value
+    return deepcopy(_VOCABULARY_CACHE[key])
+
+
+def _build_vocabulary(root):
     g=Graph(); terms={}
     for name,dim in [('categories.ttl','domains'),('activities.ttl','activities')]:
         v=Graph().parse(root/'vocabularies'/name);g+=v
@@ -254,8 +282,22 @@ def validate_response(assignments,record,terms):
     return out
 
 
+_OVERRIDES_CACHE={}
+
+
 def load_overrides(root):
-    path=root/'curation/tag-decisions.ttl';g=Graph().parse(path) if path.exists() else Graph();out={}
+    # Callers check corrections once per record, so parse each distinct file
+    # content once. Keyed by content digest, so edits are always seen.
+    path=Path(root)/'curation/tag-decisions.ttl'
+    data=path.read_bytes() if path.exists() else b''
+    key=hashlib.sha256(data).hexdigest()
+    if key not in _OVERRIDES_CACHE:
+        _OVERRIDES_CACHE.clear();_OVERRIDES_CACHE[key]=_parse_overrides(data)
+    return {k:dict(v) for k,v in _OVERRIDES_CACHE[key].items()}
+
+
+def _parse_overrides(data):
+    g=Graph().parse(data=data,format='turtle') if data else Graph();out={}
     for s in g.subjects(RDF.type,OKG.TagDecision):
         row={name:str(g.value(s,OKG[name]) or '') for name in ['tagSubject','tagTarget','tagDimension','reviewState','sourceField','supportingText','decisionReason']}
         row['decisionSource']=str(g.value(s,DCTERMS.source) or '')

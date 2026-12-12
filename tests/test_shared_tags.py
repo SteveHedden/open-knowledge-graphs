@@ -109,8 +109,18 @@ class SharedTagTests(unittest.TestCase):
     def test_refresh_reuses_cache_and_preserves_original_job_and_catalog(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory)
-            for relative in ['vocabularies/categories.ttl','vocabularies/activities.ttl','vocabularies/supplementary-entities.ttl','data/ontologies.ttl','data/software.ttl','data/ontologies.json','data/software.json','data/page_qids.json','curation/tag-decisions.ttl']:
+            for relative in ['vocabularies/categories.ttl','vocabularies/activities.ttl','vocabularies/supplementary-entities.ttl']:
                 dest=root/relative;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(ROOT/relative,dest)
+            # This exercises job assessment reuse and catalog non-mutation, not
+            # all production records. Other tests and CI validate the full data.
+            (root/'data').mkdir()
+            for stem in ('ontologies', 'software'):
+                graph=Graph();subject=URIRef(tags.BASE+'fixture/'+stem)
+                graph.add((subject,tags.OKG.title,tags.Literal('Unrelated '+stem)))
+                graph.add((subject,tags.OKG.wikidataId,URIRef('https://www.wikidata.org/wiki/'+('Q1' if stem=='ontologies' else 'Q2'))))
+                tags.write_rdf(root/'data'/f'{stem}.ttl',graph)
+                tags.write_json(root/'data'/f'{stem}.json',{'items':[]})
+            tags.write_json(root/'data/page_qids.json',{'resource':{},'software':{}})
             raw={'id':'fixture','title':'Engineer','description':'Python or Java experience preferred.','hiringOrganization':'Fixture employer','canonicalUrl':'https://example.com/job','sourceUrl':'https://example.com/job','classification':'review','active':True,'evidence':[]}
             jobs=root/'data/jobs';jobs.mkdir();tags.write_json(jobs/'jobs.json',[raw])
             graph=Graph();uri=URIRef(tags.subject(raw,'jobs'));graph.add((uri,tags.SCHEMA.description,tags.Literal(raw['description'])));tags.write_rdf(jobs/'jobs.ttl',graph)
